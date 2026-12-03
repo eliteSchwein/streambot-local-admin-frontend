@@ -257,6 +257,56 @@
               </v-text-field>
             </template>
 
+            <template v-if="camera.enabled && camera.local_urls">
+              <div class="text-caption text-medium-emphasis mb-2">
+                {{ $t('webcam.localUrls') }}
+              </div>
+              <v-text-field
+                :model-value="camera.local_urls.rtsp"
+                :label="$t('webcam.localRtspUrl')"
+                readonly
+                density="compact"
+                variant="outlined"
+                prepend-inner-icon="mdi-lan"
+                class="mb-2"
+                hide-details
+                @focus="selectAll"
+              >
+              </v-text-field>
+              <v-text-field
+                :model-value="camera.local_urls.webrtc"
+                :label="$t('webcam.localWebrtcUrl')"
+                readonly
+                density="compact"
+                variant="outlined"
+                prepend-inner-icon="mdi-web"
+                class="mb-4"
+                hide-details
+                @focus="selectAll"
+              >
+                <template #append-inner>
+                  <v-btn
+                    icon="mdi-open-in-new"
+                    size="x-small"
+                    variant="text"
+                    :href="camera.local_urls.webrtc"
+                    target="_blank"
+                    rel="noopener"
+                  />
+                </template>
+              </v-text-field>
+            </template>
+
+            <v-alert
+              v-if="camera.cloud_error"
+              type="warning"
+              variant="tonal"
+              density="compact"
+              class="mb-3"
+            >
+              {{ $t('webcam.cloudError', { reason: camera.cloud_error }) }}
+            </v-alert>
+
             <v-alert
               v-for="warning in camera.worker?.warnings ?? []"
               :key="warning"
