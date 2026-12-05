@@ -22,7 +22,8 @@
       "streamingServices": "Streaming-Dienste",
       "systemTools": "Systemwerkzeuge",
       "schw31nZone": "SCHW31N Zone",
-      "audio": "Audio"
+      "audio": "Audio",
+      "community": "Community"
     },
     "tabs": {
       "dashboard": "Dashboard",
@@ -46,7 +47,9 @@
       "rotatingscene": "Szenenwechsel",
       "settings": "Einstellungen",
       "system": "System",
-      "categories": "Kategorien"
+      "categories": "Kategorien",
+      "users": "Benutzer",
+      "money": "Währungssysteme"
     },
     "routes": {
       "dashboard": "Dashboard",
@@ -1012,6 +1015,9 @@
         "replace": "Text ersetzen",
         "pad": "Text auffüllen",
         "number": "Zahl formatieren"
+      },
+      "currency": {
+        "title": "Währung"
       }
     },
     "core": {
@@ -1406,6 +1412,27 @@
         "hideElement": "Element ausblenden",
         "target": "Ziel",
         "targetHint": "Vorhandenes Ziel auswählen oder ein neues eingeben."
+      },
+      "currency": {
+        "method": "Aktion",
+        "currency": "Währungssystem",
+        "user": "Benutzer",
+        "userHint": "Twitch-ID oder Loginname. Standard: der Benutzer, der das Makro ausgelöst hat",
+        "to": "Empfänger",
+        "amount": "Anzahl",
+        "limit": "Anzahl Benutzer",
+        "reason": "Grund (Verlauf)",
+        "resultVariable": "Ergebnis-Variable",
+        "resultHint": "Ergebnis-Felder: {variable}.success, {variable}.balance, {variable}.reason. \"Währung ausgeben\" zieht nur ab, wenn genug Guthaben da ist - prüfe {variable}.success in einer Bedingung.",
+        "methods": {
+          "get": "Guthaben abfragen",
+          "add": "Währung hinzufügen",
+          "remove": "Währung abziehen",
+          "set": "Guthaben setzen",
+          "spend": "Währung ausgeben",
+          "transfer": "Währung übertragen",
+          "top": "Bestenliste"
+        }
       }
     },
     "cleanup": {
@@ -3021,7 +3048,13 @@
       "permissions": "Berechtigungen",
       "stripEmotes": "Emotes entfernen",
       "stripUrls": "URLs entfernen",
-      "options": "Optionen"
+      "options": "Optionen",
+      "costs": "Kosten",
+      "addCost": "Kosten hinzufügen",
+      "costsHint": "Benutzer zahlen das beim Ausführen des Befehls. Ohne genug Guthaben wird der Befehl blockiert. Du (der Broadcaster) zahlst nie.",
+      "costsNoCurrencies": "Lege zuerst ein Währungssystem an, um Befehlen einen Preis zu geben.",
+      "costCurrency": "Währungssystem",
+      "costAmount": "Anzahl"
     },
     "fileDeleteConfirmDialog": {},
     "fileCopyDialog": {},
@@ -3356,5 +3389,122 @@
     "anyCoral": "Beliebiger freier Coral",
     "coralNumber": "Coral #{number} ({type})",
     "gpuNeedsInstall": "Privatsphäre-Unschärfe neu installieren"
+  },
+  "database": {
+    "users": {
+      "title": "Benutzer",
+      "description": "Jeder Chatter wird automatisch gespeichert. Klicke auf einen Benutzer, um ihm Assets für seine erste Nachricht pro Stream zu geben oder sein Guthaben zu ändern.",
+      "search": "Name oder ID suchen",
+      "sort": "Sortierung",
+      "sortOptions": {
+        "lastSeen": "Zuletzt gesehen",
+        "messages": "Nachrichten",
+        "name": "Name"
+      },
+      "columns": {
+        "user": "Benutzer",
+        "messages": "Nachrichten",
+        "assets": "Assets",
+        "balances": "Guthaben",
+        "lastSeen": "Zuletzt gesehen"
+      },
+      "empty": "Noch keine Benutzer. Benutzer werden beim Chatten angelegt.",
+      "resetGreetings": "Begrüßungen erneut abspielen",
+      "firstSeen": "Zuerst gesehen",
+      "tabs": {
+        "assets": "Assets",
+        "money": "Währung",
+        "history": "Verlauf"
+      },
+      "assetsDescription": "Alle angehakten Assets werden in dieser Reihenfolge bei der ersten Chatnachricht des Benutzers in jedem Stream abgespielt.",
+      "assetsEnabled": "Assets bei der ersten Nachricht abspielen",
+      "assetMissing": "Asset nicht gefunden",
+      "addAsset": "Asset hinzufügen",
+      "notes": "Notizen",
+      "amount": "Anzahl",
+      "balanceActions": {
+        "add": "Hinzufügen",
+        "remove": "Abziehen",
+        "set": "Setzen"
+      },
+      "noHistory": "Noch keine Buchungen.",
+      "historyHint": "Belohnungen für Chatnachrichten und Zuschauzeit werden hier nicht aufgeführt.",
+      "historyColumns": {
+        "date": "Datum",
+        "currency": "Währung",
+        "change": "Änderung",
+        "balance": "Guthaben",
+        "reason": "Grund"
+      },
+      "delete": "Benutzer löschen",
+      "deleteConfirm": "{user} inklusive aller Assets und Guthaben löschen?",
+      "assetsDisabledHint": "Begrüßungen sind für diesen Benutzer aus - schalte den Schalter oben ein, um diese Assets abzuspielen.",
+      "greetingOn": "Begrüßung an",
+      "greetingOff": "Begrüßung aus",
+      "balanceHint": "Guthaben-Änderungen werden sofort übernommen.",
+      "notInDatabase": "Dieser Benutzer ist noch nicht in der Datenbank (hat nie gechattet). Speichern oder eine Guthaben-Änderung legt ihn an."
+    },
+    "money": {
+      "title": "Währungssysteme",
+      "description": "Zuschauer verdienen Währung durch Chatten, Zuschauen und Twitch-Events. Ausgegeben wird sie über den Chatbefehl oder den Währungs-Makro-Task.",
+      "create": "Neues Währungssystem",
+      "edit": "Bearbeiten",
+      "delete": "Löschen",
+      "deleteConfirm": "{name} und alle Guthaben darin löschen?",
+      "enabled": "Aktiv",
+      "empty": "Noch keine Währungssysteme.",
+      "leaderboard": "Top 10",
+      "noBalances": "Noch hat niemand etwas verdient.",
+      "sections": {
+        "chat": "Chatnachrichten",
+        "watch": "Zuschauzeit (nur live)",
+        "events": "Twitch-Events",
+        "general": "Allgemein"
+      },
+      "fields": {
+        "name": "Name",
+        "key": "Schlüssel",
+        "keyHint": "Für Makros, a-z 0-9 _",
+        "command": "Chatbefehl",
+        "commandHint": "Leer = kein Befehl",
+        "allowTransfer": "Zuschauer können sie weitergeben",
+        "startingBalance": "Startguthaben",
+        "perMessage": "Pro Nachricht",
+        "messageCooldown": "Cooldown",
+        "messageOffline": "Auch offline",
+        "perWatchInterval": "Anzahl pro Intervall",
+        "watchInterval": "Intervall",
+        "rewards": {
+          "follow": "Follow",
+          "sub": "Sub",
+          "gift_sub": "Pro verschenktem Sub (Schenker)",
+          "bits_per_100": "Pro 100 Bits",
+          "raid": "Raid",
+          "raid_per_viewer": "Raid pro Zuschauer"
+        }
+      },
+      "rewardsHint": "Sub- und Geschenk-Belohnungen werden mit der Stufe multipliziert (Stufe 2 = 2x, Stufe 3 = 3x). Raid-Belohnungen gehen an den raidenden Streamer.",
+      "rules": {
+        "start": "Start {amount}",
+        "message": "+{amount} / Nachricht ({seconds}s)",
+        "watch": "+{amount} / {minutes} min",
+        "noTransfer": "Keine Übertragung",
+        "events": {
+          "follow": "Follow +{amount}",
+          "sub": "Sub +{amount}",
+          "gift_sub": "Geschenk +{amount}",
+          "bits_per_100": "100 Bits +{amount}",
+          "raid": "Raid +{amount}",
+          "raid_per_viewer": "Raid +{amount}/Zuschauer"
+        }
+      },
+      "off": "Aus",
+      "activeRewards": "{count} aktiv"
+    },
+    "status": {
+      "unavailable": "Datenbank nicht erreichbar",
+      "hint": "Der Streambot läuft weiter und versucht es automatisch erneut. PostgreSQL wird auf dem Pi mit scripts/install_postgres.sh installiert.",
+      "reconnect": "Jetzt neu versuchen"
+    }
   }
 }

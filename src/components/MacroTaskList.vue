@@ -517,6 +517,19 @@ export default {
             add(data.key, 'string')
           }
 
+          if (channel === 'currency') {
+            const root = String(data.result_variable || 'currency_result').trim()
+            add(root, 'object')
+            add(`${root}.success`, 'boolean')
+            if (method === 'top') {
+              add(`${root}.top`, 'array')
+            } else {
+              add(`${root}.balance`, 'number')
+              add(`${root}.reason`, 'string')
+              add(`${root}.user_name`, 'string')
+            }
+          }
+
           if (channel === 'color_converter') {
             add(data.key, String(data.to ?? '').toLowerCase() === 'dec' ? 'number' : 'string')
           }
@@ -771,6 +784,7 @@ export default {
       if (item?.type === 'switch' || (item?.task?.channel === 'switch' && item?.task?.method === 'switch')) return 'MacroSwitchTaskAccordion'
       if (item?.task?.channel === 'switch' && item?.task?.method === 'break') return 'MacroSwitchBreakTaskAccordion'
       if (item?.task?.channel === 'color_converter') return 'MacroColorConverterTaskAccordion'
+      if (item?.task?.channel === 'currency') return 'MacroCurrencyTaskAccordion'
 
       if (item?.task?.channel === 'function') {
         const functionComponentsByMethod: Record<string, string> = {

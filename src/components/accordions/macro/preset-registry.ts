@@ -7,6 +7,7 @@ import { channelPointMacroTaskPresets } from './channel-point'
 import { commandMacroTaskPresets } from './command'
 import { cssMacroTaskPresets } from './css'
 import { colorConverterMacroTaskPresets } from './color-converter'
+import { currencyMacroTaskPresets } from './currency'
 import { fileMacroTaskPresets } from './file'
 import { flowMacroTaskPresets } from './flow'
 import { formatMacroTaskPresets } from './format'
@@ -40,6 +41,7 @@ const registrations: MacroTaskPresetRegistration[] = [
   ...commandMacroTaskPresets,
   ...cssMacroTaskPresets,
   ...colorConverterMacroTaskPresets,
+  ...currencyMacroTaskPresets,
   ...fileMacroTaskPresets,
   ...flowMacroTaskPresets,
   ...formatMacroTaskPresets,

@@ -75,6 +75,29 @@
                 </v-card>
 
                 <v-card variant="tonal" class="option-card pa-4">
+                  <div class="d-flex align-center justify-space-between mb-3">
+                    <div class="text-subtitle-2">{{ $t('dialogs.commandCreateDialog.costs') }}</div>
+                    <v-btn size="small" prepend-icon="mdi-plus" variant="tonal" :disabled="currencyOptions.length === 0" @click="addCost">
+                      {{ $t('dialogs.commandCreateDialog.addCost') }}
+                    </v-btn>
+                  </div>
+                  <div class="text-body-2 text-medium-emphasis mb-3">
+                    {{ currencyOptions.length ? $t('dialogs.commandCreateDialog.costsHint') : $t('dialogs.commandCreateDialog.costsNoCurrencies') }}
+                  </div>
+                  <v-row v-for="(cost, index) in form.costs" :key="index" density="comfortable" class="align-center">
+                    <v-col cols="12" sm="6">
+                      <v-select v-model="cost.currency" :items="currencyOptions" :label="$t('dialogs.commandCreateDialog.costCurrency')" variant="outlined" density="comfortable" hide-details />
+                    </v-col>
+                    <v-col cols="10" sm="5">
+                      <v-text-field v-model.number="cost.amount" :label="$t('dialogs.commandCreateDialog.costAmount')" type="number" min="1" variant="outlined" density="comfortable" hide-details />
+                    </v-col>
+                    <v-col cols="2" sm="1">
+                      <v-btn icon="mdi-delete-outline" size="small" variant="text" color="error" @click="form.costs.splice(index, 1)" />
+                    </v-col>
+                  </v-row>
+                </v-card>
+
+                <v-card variant="tonal" class="option-card pa-4">
                   <div class="text-subtitle-2 mb-3">{{ $t('dialogs.commandCreateDialog.permissions') }}</div>
                   <v-row density="comfortable">
                     <v-col cols="12" sm="6"><v-switch v-model="form.enforce_primary" :label="$t('dialogs.commandCreateDialog.primaryOnly')" color="primary" hide-details density="comfortable" inset /></v-col>
@@ -256,6 +279,11 @@ export default {
   computed: {
     isEditing(): boolean {
       return !!this.commandEntry
+    },
+
+    currencyOptions(): Array<{ title: string; value: string }> {
+      const currencies: any[] = (this.appStore as any).getCurrencies ?? []
+      return currencies.map(currency => ({ title: currency.name, value: currency.key }))
     },
 
     title(): string {
@@ -522,6 +550,7 @@ export default {
         minimum_sub_months: Number(command.minimum_sub_months ?? command.minimumSubMonths ?? 0) || 0,
         require_vip: command.require_vip === true || command.requiresVip === true,
         require_moderator: command.require_moderator === true || command.requiresModerator === true || command.requiresMod === true,
+        costs: this.normalizeCosts(command.costs ?? command.cost),
       }
       this.originalAliases = [...this.normalizedAliases]
 
@@ -607,7 +636,18 @@ export default {
         minimum_sub_months: 0,
         require_vip: false,
         require_moderator: false,
+        costs: [] as Array<{ currency: string; amount: number }>,
       }
+    },
+
+    normalizeCosts(value: any): Array<{ currency: string; amount: number }> {
+      return this.toArray(value)
+        .map((entry: any) => ({ currency: String(entry?.currency ?? ''), amount: Number(entry?.amount ?? 0) || 0 }))
+        .filter((entry: any) => entry.currency)
+    },
+
+    addCost() {
+      this.form.costs.push({ currency: this.currencyOptions[0]?.value ?? '', amount: 10 })
     },
 
     toArray(value: any): any[] {
@@ -636,6 +676,7 @@ export default {
         user_list_mode: ['blacklist', 'whitelist'].includes(value.user_list_mode ?? value.userListMode)
           ? (value.user_list_mode ?? value.userListMode)
           : 'none',
+        costs: this.normalizeCosts(value.costs ?? value.cost),
       }
     },
 
@@ -755,6 +796,7 @@ export default {
         name: this.normalizedName,
         aliases: this.normalizedAliases,
         params: this.normalizeParams(),
+        costs: this.normalizeCosts(this.form.costs).filter(cost => cost.amount > 0),
         asset: this.generatedAssetName,
         macro: this.generatedMacroName,
       }

@@ -70,6 +70,9 @@ export const useAppStore = defineStore('app', {
     },
     storage: {},
     integrations: {},
+    currencies: [] as any[],
+    // Last batched user change from the backend; `seq` increases on every event.
+    usersChanged: { seq: 0, changed: [] as string[], deleted: [] as string[] },
     // Webcam cloud stream state (notify_webcam_update), null until loaded.
     webcam: null as any,
     settings: {},
@@ -155,6 +158,9 @@ export const useAppStore = defineStore('app', {
     getDynamicData: (state) => state.dynamicData,
     getStorage: (state) => state.storage,
     getIntegrations: (state) => state.integrations,
+    getCurrencies: (state) => state.currencies,
+    getUsersChanged: (state) => state.usersChanged,
+    hasPostgresConnected: (state) => Boolean((state.integrations as any)?.postgres?.connected),
     getSettings: (state) => state.settings,
     getCategoryLibrary: (state) => state.categoryLibrary,
     getReloadUpdate: (state) => state.reloadUpdate,
@@ -668,6 +674,16 @@ export const useAppStore = defineStore('app', {
     },
     setWebcam(webcam: any) {
       this.webcam = webcam
+    },
+    applyUsersChanged(data: any) {
+      this.usersChanged = {
+        seq: this.usersChanged.seq + 1,
+        changed: Array.isArray(data?.changed) ? data.changed.map(String) : [],
+        deleted: Array.isArray(data?.deleted) ? data.deleted.map(String) : [],
+      }
+    },
+    setCurrencies(currencies: any[]) {
+      this.currencies = currencies
     },
     setIntegrations(integrations: any) {
       this.integrations = integrations

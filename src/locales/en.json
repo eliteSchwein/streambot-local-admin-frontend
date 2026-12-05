@@ -22,7 +22,8 @@
       "streamingServices": "Streaming services",
       "systemTools": "System tools",
       "schw31nZone": "SCHW31N Zone",
-      "audio": "Audio"
+      "audio": "Audio",
+      "community": "Community"
     },
     "tabs": {
       "dashboard": "Dashboard",
@@ -46,7 +47,9 @@
       "rotatingscene": "Scene Rotation",
       "settings": "Settings",
       "system": "System",
-      "categories": "Categories"
+      "categories": "Categories",
+      "users": "Users",
+      "money": "Money systems"
     },
     "routes": {
       "dashboard": "Dashboard",
@@ -1012,6 +1015,9 @@
         "replace": "Replace text",
         "pad": "Pad text",
         "number": "Format number"
+      },
+      "currency": {
+        "title": "Money"
       }
     },
     "core": {
@@ -1406,6 +1412,27 @@
         "hideElement": "Hide element",
         "target": "Target",
         "targetHint": "Select an existing target or enter a new one."
+      },
+      "currency": {
+        "method": "Action",
+        "currency": "Money system",
+        "user": "User",
+        "userHint": "Twitch ID or login name. Default: the user who triggered the macro",
+        "to": "Receiver",
+        "amount": "Amount",
+        "limit": "Number of users",
+        "reason": "Reason (history)",
+        "resultVariable": "Result variable",
+        "resultHint": "Result fields: {variable}.success, {variable}.balance, {variable}.reason. \"Spend currency\" only takes the amount if the user can afford it - check {variable}.success in a condition.",
+        "methods": {
+          "get": "Get balance",
+          "add": "Add currency",
+          "remove": "Remove currency",
+          "set": "Set balance",
+          "spend": "Spend currency",
+          "transfer": "Transfer currency",
+          "top": "Leaderboard"
+        }
       }
     },
     "cleanup": {
@@ -3021,7 +3048,13 @@
       "permissions": "Permissions",
       "stripEmotes": "Strip emotes",
       "stripUrls": "Strip URLs",
-      "options": "Options"
+      "options": "Options",
+      "costs": "Costs",
+      "addCost": "Add cost",
+      "costsHint": "Users pay this when they use the command. Without enough money the command is blocked. You (the broadcaster) never pay.",
+      "costsNoCurrencies": "Create a money system first to give commands a price.",
+      "costCurrency": "Money system",
+      "costAmount": "Amount"
     },
     "fileDeleteConfirmDialog": {},
     "fileCopyDialog": {},
@@ -3356,5 +3389,122 @@
     "anyCoral": "Any free Coral",
     "coralNumber": "Coral #{number} ({type})",
     "gpuNeedsInstall": "reinstall the privacy blur"
+  },
+  "database": {
+    "users": {
+      "title": "Users",
+      "description": "Every chatter is stored automatically. Click a user to give them assets that play on their first message per stream, or to change their balances.",
+      "search": "Search name or ID",
+      "sort": "Sort",
+      "sortOptions": {
+        "lastSeen": "Last seen",
+        "messages": "Messages",
+        "name": "Name"
+      },
+      "columns": {
+        "user": "User",
+        "messages": "Messages",
+        "assets": "Assets",
+        "balances": "Balances",
+        "lastSeen": "Last seen"
+      },
+      "empty": "No users yet. Users are added when they chat.",
+      "resetGreetings": "Replay greetings",
+      "firstSeen": "First seen",
+      "tabs": {
+        "assets": "Assets",
+        "money": "Money",
+        "history": "History"
+      },
+      "assetsDescription": "All checked assets play, in this order, on the user's first chat message in each stream.",
+      "assetsEnabled": "Play assets on first message",
+      "assetMissing": "asset not found",
+      "addAsset": "Add asset",
+      "notes": "Notes",
+      "amount": "Amount",
+      "balanceActions": {
+        "add": "Add",
+        "remove": "Remove",
+        "set": "Set"
+      },
+      "noHistory": "No transactions yet.",
+      "historyHint": "Chat message and watch time rewards are not listed here.",
+      "historyColumns": {
+        "date": "Date",
+        "currency": "Money system",
+        "change": "Change",
+        "balance": "Balance",
+        "reason": "Reason"
+      },
+      "delete": "Delete user",
+      "deleteConfirm": "Delete {user} including all assets and balances?",
+      "assetsDisabledHint": "Greetings are off for this user - turn on the switch above to play these assets.",
+      "greetingOn": "Greeting on",
+      "greetingOff": "Greeting off",
+      "balanceHint": "Balance changes are applied immediately.",
+      "notInDatabase": "This user is not in the database yet (never chatted). Saving or changing a balance adds them."
+    },
+    "money": {
+      "title": "Money systems",
+      "description": "Viewers earn currency by chatting, watching and Twitch events. Use the chat command or the currency macro task to spend it.",
+      "create": "New money system",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleteConfirm": "Delete {name} and every balance in it?",
+      "enabled": "Enabled",
+      "empty": "No money systems yet.",
+      "leaderboard": "Top 10",
+      "noBalances": "Nobody has earned anything yet.",
+      "sections": {
+        "chat": "Chat messages",
+        "watch": "Watch time (while live)",
+        "events": "Twitch events",
+        "general": "General"
+      },
+      "fields": {
+        "name": "Name",
+        "key": "Key",
+        "keyHint": "Used in macros, a-z 0-9 _",
+        "command": "Chat command",
+        "commandHint": "Empty = no command",
+        "allowTransfer": "Viewers can give it to others",
+        "startingBalance": "Starting balance",
+        "perMessage": "Per message",
+        "messageCooldown": "Cooldown",
+        "messageOffline": "Also when offline",
+        "perWatchInterval": "Amount per interval",
+        "watchInterval": "Interval",
+        "rewards": {
+          "follow": "Follow",
+          "sub": "Sub",
+          "gift_sub": "Per gifted sub (gifter)",
+          "bits_per_100": "Per 100 bits",
+          "raid": "Raid",
+          "raid_per_viewer": "Raid per viewer"
+        }
+      },
+      "rewardsHint": "Sub and gift rewards are multiplied by the tier (tier 2 = 2x, tier 3 = 3x). Raid rewards go to the raiding streamer.",
+      "rules": {
+        "start": "Start {amount}",
+        "message": "+{amount} / message ({seconds}s)",
+        "watch": "+{amount} / {minutes} min",
+        "noTransfer": "No transfers",
+        "events": {
+          "follow": "Follow +{amount}",
+          "sub": "Sub +{amount}",
+          "gift_sub": "Gift +{amount}",
+          "bits_per_100": "100 bits +{amount}",
+          "raid": "Raid +{amount}",
+          "raid_per_viewer": "Raid +{amount}/viewer"
+        }
+      },
+      "off": "Off",
+      "activeRewards": "{count} active"
+    },
+    "status": {
+      "unavailable": "Database not reachable",
+      "hint": "The streambot keeps running and retries automatically. Install PostgreSQL on the Pi with scripts/install_postgres.sh.",
+      "reconnect": "Retry now"
+    }
   }
 }

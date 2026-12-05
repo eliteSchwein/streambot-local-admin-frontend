@@ -100,249 +100,19 @@
       </div>
     </v-card-text>
 
-    <v-dialog v-model="detailsOpen" max-width="680" scrollable>
-      <v-card>
-        <v-toolbar flat density="compact">
-          <v-toolbar-title class="min-width-0">
-            <div class="text-body-1 font-weight-medium text-truncate">
-              {{ $t('dashboard.twitchUsers.user') }}
-            </div>
-          </v-toolbar-title>
-
-          <v-btn icon="mdi-close" variant="text" @click="detailsOpen = false" />
-        </v-toolbar>
-
-        <v-divider />
-
-        <v-card-text>
-          <v-progress-linear v-if="detailsLoading" indeterminate class="mb-4" />
-
-          <v-alert
-            v-if="detailsError"
-            type="error"
-            color="grey-darken-3"
-            density="compact"
-            class="mb-4"
-            :text="detailsError"
-          />
-
-          <template v-if="selectedDetails || selectedUser">
-            <div class="twitch-users-card__profile mb-5">
-              <v-avatar size="88" class="twitch-users-card__avatar">
-                <v-img
-                  v-if="selectedDetails?.profile_image_url"
-                  :src="selectedDetails.profile_image_url"
-                  cover
-                />
-                <v-icon
-                  v-else
-                  :icon="roleIcon(selectedRole)"
-                  size="38"
-                />
-              </v-avatar>
-
-              <div class="min-width-0 flex-grow-1">
-                <div class="text-h6 font-weight-medium text-truncate">
-                  {{ selectedDetails?.display_name || selectedUser?.display_name || selectedDetails?.login || selectedUser?.login || selectedLookup || $t('dashboard.twitchUsers.user') }}
-                </div>
-
-                <div class="d-flex align-center ga-2 flex-wrap mt-1">
-                  <span
-                    v-if="selectedDetails?.login || selectedUser?.login"
-                    class="text-body-2 text-medium-emphasis"
-                  >
-                    @{{ selectedDetails?.login || selectedUser?.login }}
-                  </span>
-
-                  <v-chip
-                    v-if="selectedRole"
-                    size="x-small"
-                    variant="tonal"
-                    :prepend-icon="roleIcon(selectedRole)"
-                  >
-                    {{ roleLabel(selectedRole) }}
-                  </v-chip>
-                </div>
-
-                <div
-                  v-if="selectedDetails?.description"
-                  class="text-body-2 mt-3 twitch-users-card__description"
-                >
-                  {{ selectedDetails.description }}
-                </div>
-              </div>
-            </div>
-
-            <v-row dense>
-              <v-col cols="12" sm="6">
-                <div class="twitch-users-card__detail-label">{{ $t('dashboard.twitchUsers.userId') }}</div>
-                <div class="text-body-2 ubuntu-mono">{{ selectedDetails?.id || selectedUser?.id || '—' }}</div>
-              </v-col>
-              <v-col cols="12" sm="6">
-                <div class="twitch-users-card__detail-label">{{ $t('dashboard.twitchUsers.broadcasterType') }}</div>
-                <div class="text-body-2">{{ broadcasterTypeLabel(selectedDetails?.broadcaster_type) }}</div>
-              </v-col>
-              <v-col cols="12" sm="6">
-                <div class="twitch-users-card__detail-label">{{ $t('dashboard.twitchUsers.createdAt') }}</div>
-                <div class="text-body-2">{{ formatDate(selectedDetails?.created_at) }}</div>
-              </v-col>
-              <v-col cols="12" sm="6">
-                <div class="twitch-users-card__detail-label">{{ $t('dashboard.twitchUsers.followedAt') }}</div>
-                <div class="text-body-2">{{ formatDate(selectedDetails?.follow?.followed_at) }}</div>
-              </v-col>
-              <v-col cols="12" sm="6">
-                <div class="twitch-users-card__detail-label">{{ $t('dashboard.twitchUsers.subscription') }}</div>
-                <div class="d-flex align-center ga-2 flex-wrap">
-                  <span class="text-body-2">{{ subscriptionLabel(selectedDetails?.subscription) }}</span>
-                  <v-chip
-                    v-if="selectedDetails?.subscription?.is_gift"
-                    size="x-small"
-                    variant="tonal"
-                    prepend-icon="mdi-gift-outline"
-                  >
-                    {{ $t('dashboard.twitchUsers.gifted') }}
-                  </v-chip>
-                </div>
-              </v-col>
-              <v-col v-if="subscriptionMonths !== null" cols="12" sm="6">
-                <div class="twitch-users-card__detail-label">{{ $t('dashboard.twitchUsers.subscribedFor') }}</div>
-                <div class="text-body-2">{{ $t('dashboard.twitchUsers.months', { count: subscriptionMonths }) }}</div>
-              </v-col>
-            </v-row>
-
-            <v-divider class="my-5" />
-
-            <div class="text-subtitle-2 font-weight-medium mb-3 d-flex align-center ga-2">
-              <v-icon icon="mdi-shield-account-outline" size="20" />
-              {{ $t('dashboard.twitchUsers.moderation.title') }}
-            </div>
-
-            <v-alert
-              v-if="selectedRole === 'streamer'"
-              type="info"
-              color="grey-darken-3"
-              density="compact"
-              class="mb-4"
-              :text="$t('dashboard.twitchUsers.moderation.broadcasterDisabled')"
-            />
-
-            <template v-else>
-              <v-alert
-                v-if="moderationError"
-                type="error"
-                color="grey-darken-3"
-                density="compact"
-                class="mb-4"
-                :text="moderationError"
-              />
-
-              <v-alert
-                v-if="moderationSuccess"
-                type="success"
-                color="grey-darken-3"
-                density="compact"
-                class="mb-4"
-                :text="moderationSuccess"
-              />
-
-              <v-text-field
-                v-model="moderationReason"
-                :label="$t('dashboard.twitchUsers.moderation.reason')"
-                prepend-inner-icon="mdi-text-box-outline"
-                variant="outlined"
-                density="compact"
-                clearable
-                hide-details
-                class="mb-3"
-              />
-
-              <div class="text-caption text-medium-emphasis mb-2">
-                {{ $t('dashboard.twitchUsers.moderation.timeoutDuration') }}
-              </div>
-
-              <v-row dense class="mb-1">
-                <v-col cols="7" sm="8">
-                  <v-number-input
-                    v-model="timeoutValue"
-                    :min="1"
-                    :step="1"
-                    control-variant="stacked"
-                    variant="outlined"
-                    density="compact"
-                    hide-details
-                  />
-                </v-col>
-
-                <v-col cols="5" sm="4">
-                  <v-select
-                    v-model="timeoutUnit"
-                    :items="timeoutUnits"
-                    item-title="title"
-                    item-value="value"
-                    variant="outlined"
-                    density="compact"
-                    hide-details
-                  />
-                </v-col>
-              </v-row>
-
-              <div class="text-caption text-medium-emphasis mb-4">
-                {{ $t('dashboard.twitchUsers.moderation.timeoutHint') }}
-              </div>
-
-              <div class="d-flex flex-wrap ga-2">
-                <v-btn
-                  color="warning"
-                  variant="tonal"
-                  prepend-icon="mdi-timer-outline"
-                  :loading="moderationAction === 'timeout'"
-                  :disabled="moderationBusy || !moderationTarget"
-                  @click="runModerationAction('timeout')"
-                >
-                  {{ $t('dashboard.twitchUsers.moderation.timeout') }}
-                </v-btn>
-
-                <v-btn
-                  color="error"
-                  variant="tonal"
-                  prepend-icon="mdi-account-cancel-outline"
-                  :loading="moderationAction === 'ban'"
-                  :disabled="moderationBusy || !moderationTarget"
-                  @click="runModerationAction('ban')"
-                >
-                  {{ $t('dashboard.twitchUsers.moderation.ban') }}
-                </v-btn>
-
-                <v-btn
-                  variant="tonal"
-                  prepend-icon="mdi-account-check-outline"
-                  :loading="moderationAction === 'unban'"
-                  :disabled="moderationBusy || !moderationTarget"
-                  @click="runModerationAction('unban')"
-                >
-                  {{ $t('dashboard.twitchUsers.moderation.unban') }}
-                </v-btn>
-              </div>
-            </template>
-          </template>
-        </v-card-text>
-
-        <v-divider />
-        <v-card-actions>
-          <v-spacer />
-          <v-btn variant="text" @click="detailsOpen = false">
-            {{ $t('common.close') }}
-          </v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
+    <UserDialog
+      v-model="detailsOpen"
+      :user="selectedLookup"
+      :preview="selectedUser"
+      :known-role="selectedRole ?? ''"
+    />
   </v-card>
 </template>
 
 <script lang="ts">
 import { mapState } from 'pinia'
 import { useAppStore } from '@/stores/app'
-import { getWebsocketClient } from '@/plugins/websocketInstance'
+import UserDialog from '@/components/dialogs/UserDialog.vue'
 
 type TwitchUserRole = 'streamer' | 'moderator' | 'vip' | 'normal'
 
@@ -365,24 +135,16 @@ type TwitchUserGroup = {
 
 export default {
   name: 'DashboardTwitchUsersCard',
+  components: { UserDialog },
 
   data() {
     return {
       search: '',
       detailsOpen: false,
-      detailsLoading: false,
-      detailsError: '',
       lookupLoading: false,
       selectedUser: null as TwitchUser | null,
       selectedRole: null as TwitchUserRole | null,
-      selectedDetails: null as any,
       selectedLookup: '',
-      moderationReason: '',
-      moderationAction: '' as '' | 'timeout' | 'ban' | 'unban',
-      moderationError: '',
-      moderationSuccess: '',
-      timeoutValue: 10,
-      timeoutUnit: 'minutes' as 'seconds' | 'minutes' | 'hours' | 'days',
     }
   },
 
@@ -415,28 +177,6 @@ export default {
       return String(this.search ?? '').trim()
     },
 
-    moderationTarget(): string {
-      return String(
-        this.selectedDetails?.login
-        ?? this.selectedUser?.login
-        ?? this.selectedLookup
-        ?? '',
-      ).trim().replace(/^@+/, '')
-    },
-
-    moderationBusy(): boolean {
-      return Boolean(this.moderationAction)
-    },
-
-    timeoutUnits(): Array<{ title: string; value: 'seconds' | 'minutes' | 'hours' | 'days' }> {
-      return [
-        { title: String(this.$t('dashboard.twitchUsers.moderation.units.seconds')), value: 'seconds' },
-        { title: String(this.$t('dashboard.twitchUsers.moderation.units.minutes')), value: 'minutes' },
-        { title: String(this.$t('dashboard.twitchUsers.moderation.units.hours')), value: 'hours' },
-        { title: String(this.$t('dashboard.twitchUsers.moderation.units.days')), value: 'days' },
-      ]
-    },
-
     visibleGroups(): TwitchUserGroup[] {
       const query = this.searchQuery.toLowerCase()
 
@@ -458,15 +198,6 @@ export default {
         .filter(group => group.users.length > 0)
     },
 
-    subscriptionMonths(): number | null {
-      const subscription = this.selectedDetails?.subscription
-      const raw = subscription?.months
-        ?? subscription?.cumulative_months
-        ?? subscription?.months_subscribed
-        ?? this.selectedDetails?.subscription_months
-      const months = Number(raw)
-      return Number.isFinite(months) && months >= 0 ? Math.floor(months) : null
-    },
   },
 
   methods: {
@@ -521,142 +252,8 @@ export default {
 
       this.selectedUser = user
       this.selectedRole = role
-      this.selectedDetails = null
       this.selectedLookup = lookup
-      this.detailsError = ''
-      this.moderationReason = ''
-      this.moderationAction = ''
-      this.moderationError = ''
-      this.moderationSuccess = ''
-      this.timeoutValue = 10
-      this.timeoutUnit = 'minutes'
       this.detailsOpen = true
-      this.detailsLoading = true
-
-      try {
-        const client: any = getWebsocketClient()
-        if (!client?.request) throw new Error(String(this.$t('dashboard.twitchUsers.lookupUnavailable')))
-
-        const response = await client.request('twitch_user_info', { user: lookup }, 15_000)
-        const payload = response?.params ?? response?.result ?? response
-        if (payload?.error) throw new Error(String(payload?.message ?? payload.error))
-
-        const details = payload?.user ?? payload?.data ?? payload
-        if (!details || typeof details !== 'object' || (!details.id && !details.login && !details.display_name)) {
-          throw new Error(String(this.$t('dashboard.twitchUsers.userNotFound', { user: lookup })))
-        }
-
-        this.selectedDetails = details
-
-        if (!this.selectedRole) {
-          this.selectedRole = this.findUserRole(details)
-        }
-      } catch (error: any) {
-        this.detailsError = String(error?.message ?? this.$t('dashboard.twitchUsers.lookupFailed'))
-      } finally {
-        this.detailsLoading = false
-      }
-    },
-
-    timeoutDurationSeconds(): number {
-      const value = Number(this.timeoutValue)
-      if (!Number.isFinite(value) || value <= 0) return 0
-
-      const multipliers: Record<string, number> = {
-        seconds: 1,
-        minutes: 60,
-        hours: 60 * 60,
-        days: 24 * 60 * 60,
-      }
-
-      return Math.floor(value * (multipliers[this.timeoutUnit] ?? 1))
-    },
-
-    async runModerationAction(action: 'timeout' | 'ban' | 'unban') {
-      if (this.moderationBusy || !this.moderationTarget || this.selectedRole === 'streamer') return
-
-      this.moderationError = ''
-      this.moderationSuccess = ''
-
-      const client: any = getWebsocketClient()
-      if (!client?.request) {
-        this.moderationError = String(this.$t('dashboard.twitchUsers.moderation.unavailable'))
-        return
-      }
-
-      const params: Record<string, any> = {
-        user: this.moderationTarget,
-      }
-
-      let method = ''
-
-      if (action === 'timeout') {
-        const duration = this.timeoutDurationSeconds()
-        if (duration < 1 || duration > 14 * 24 * 60 * 60) {
-          this.moderationError = String(this.$t('dashboard.twitchUsers.moderation.invalidDuration'))
-          return
-        }
-
-        method = 'twitch_timeout'
-        params.duration = duration
-        if (this.moderationReason.trim()) params.reason = this.moderationReason.trim()
-      } else if (action === 'ban') {
-        method = 'twitch_ban'
-        if (this.moderationReason.trim()) params.reason = this.moderationReason.trim()
-      } else {
-        method = 'twitch_unban'
-      }
-
-      this.moderationAction = action
-
-      try {
-        const response = await client.request(method, params, 15_000)
-        const payload = response?.params ?? response?.result ?? response
-
-        if (payload?.error) {
-          throw new Error(String(payload?.message ?? payload.error))
-        }
-
-        this.moderationSuccess = String(this.$t(`dashboard.twitchUsers.moderation.success.${action}`, {
-          user: this.moderationTarget,
-        }))
-      } catch (error: any) {
-        this.moderationError = String(
-          error?.message
-          ?? this.$t('dashboard.twitchUsers.moderation.failed'),
-        )
-      } finally {
-        this.moderationAction = ''
-      }
-    },
-
-    findUserRole(user: TwitchUser): TwitchUserRole | null {
-      const id = String(user?.id ?? '')
-      const login = this.normalizeUserName(user?.login)
-
-      const match = this.users.find(entry => {
-        if (id && String(entry.user?.id ?? '') === id) return true
-        return Boolean(login && this.normalizeUserName(entry.user?.login) === login)
-      })
-
-      return match?.role ?? null
-    },
-
-    broadcasterTypeLabel(value: any) {
-      const type = String(value ?? '').trim()
-      return type || String(this.$t('dashboard.twitchUsers.none'))
-    },
-
-    subscriptionLabel(subscription: any) {
-      if (!subscription || typeof subscription !== 'object') return String(this.$t('dashboard.twitchUsers.notSubscribed'))
-      const tier = String(subscription.tier ?? '').trim()
-      if (!tier) return String(this.$t('dashboard.twitchUsers.subscribed'))
-      const labels: Record<string, string> = {
-        '1000': 'Tier 1',
-        '2000': 'Tier 2',
-        '3000': 'Tier 3',
-      }
-      return labels[tier] ?? tier
     },
 
     formatDate(value: any) {
@@ -707,27 +304,6 @@ export default {
 
 .twitch-user-row:hover {
   background: rgba(var(--v-theme-on-surface), .055);
-}
-
-.twitch-users-card__profile {
-  display: flex;
-  align-items: flex-start;
-  gap: 18px;
-}
-
-.twitch-users-card__avatar {
-  flex: 0 0 auto;
-  background: rgba(var(--v-theme-on-surface), .06);
-}
-
-.twitch-users-card__detail-label {
-  margin-bottom: 2px;
-  font-size: .72rem;
-  color: rgba(var(--v-theme-on-surface), .62);
-}
-
-.twitch-users-card__description {
-  white-space: pre-wrap;
 }
 
 .min-width-0 {

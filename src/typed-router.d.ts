@@ -122,6 +122,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/money': RouteRecordInfo<
+      '/money',
+      '/money',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/music': RouteRecordInfo<
       '/music',
       '/music',
@@ -167,6 +174,13 @@ declare module 'vue-router/auto-routes' {
     '/system': RouteRecordInfo<
       '/system',
       '/system',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/users': RouteRecordInfo<
+      '/users',
+      '/users',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -302,6 +316,14 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
+    'src/pages/money.vue': {
+      routes:
+        | '/money'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
     'src/pages/music.vue': {
       routes:
         | '/music'
@@ -353,6 +375,14 @@ declare module 'vue-router/auto-routes' {
     'src/pages/system.vue': {
       routes:
         | '/system'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/users.vue': {
+      routes:
+        | '/users'
       views:
         | never
       pathParamNames:

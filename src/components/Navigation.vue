@@ -192,7 +192,9 @@ export default {
         obs: 'obs',
         system: 'system',
         settings: 'settings',
-        categories: 'categories'
+        categories: 'categories',
+        users: 'users',
+        money: 'money'
       };
 
       const titleKey = titleMap[firstPathPart] || firstPathPart;
@@ -576,6 +578,18 @@ export default {
         :title="$t('navigation.tabs.variables')"
         color=""
         to="/variables"></v-list-item>
+      <v-divider></v-divider>
+      <v-list-subheader>{{ $t('navigation.sections.community') }}</v-list-subheader>
+      <v-list-item
+        prepend-icon="mdi-account-group-outline"
+        :title="$t('navigation.tabs.users')"
+        color=""
+        to="/users"></v-list-item>
+      <v-list-item
+        prepend-icon="mdi-cash-multiple"
+        :title="$t('navigation.tabs.money')"
+        color=""
+        to="/money"></v-list-item>
       <v-divider></v-divider>
       <v-list-subheader>{{ $t('navigation.sections.audio') }}</v-list-subheader>
       <v-list-item

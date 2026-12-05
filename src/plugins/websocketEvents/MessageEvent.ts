@@ -28,6 +28,8 @@ import NotifyMusicUpdateMessage from "@/plugins/websocketEvents/websocketMessage
 import NotifyAudioOutputUpdateMessage from "@/plugins/websocketEvents/websocketMessage/NotifyAudioOutputUpdateMessage.ts";
 import NotifyStorageUpdateMessage from "@/plugins/websocketEvents/websocketMessage/NotifyStorageUpdateMessage.ts";
 import NotifyIntegrationsUpdateMessage from "@/plugins/websocketEvents/websocketMessage/NotifyIntegrationsUpdateMessage.ts";
+import NotifyCurrenciesUpdateMessage from "@/plugins/websocketEvents/websocketMessage/NotifyCurrenciesUpdateMessage.ts";
+import NotifyUsersChangedMessage from "@/plugins/websocketEvents/websocketMessage/NotifyUsersChangedMessage.ts";
 import NotifySettingsUpdateMessage from "@/plugins/websocketEvents/websocketMessage/NotifySettingsUpdateMessage.ts";
 import NotifyPlaylistUpdateMessage from "@/plugins/websocketEvents/websocketMessage/NotifyPlaylistUpdateMessage.ts";
 import NotifyReloadUpdateMessage from "@/plugins/websocketEvents/websocketMessage/NotifyReloadUpdateMessage.ts";
@@ -78,6 +80,8 @@ const MESSAGE_TYPES = [
   NotifyAudioOutputUpdateMessage,
   NotifyStorageUpdateMessage,
   NotifyIntegrationsUpdateMessage,
+  NotifyCurrenciesUpdateMessage,
+  NotifyUsersChangedMessage,
   NotifySettingsUpdateMessage,
   NotifyPlaylistUpdateMessage,
   NotifyReloadUpdateMessage,
@@ -153,6 +157,7 @@ const STATEFUL_METHODS = new Set<string>([
   'notify_category_style_update',
   'notify_twitch_data',
   'notify_twitch_user_list',
+  'notify_currencies_update',
 ])
 
 function isPlainObject(value: any): value is Record<string, any> {

@@ -62,6 +62,18 @@
             </div>
 
             <v-chip
+              v-for="cost in commandCosts(item.command)"
+              :key="cost.currency"
+              size="x-small"
+              variant="tonal"
+              color="amber"
+              prepend-icon="mdi-cash"
+              class="command-row__chip"
+            >
+              {{ cost.amount }} {{ currencyName(cost.currency) }}
+            </v-chip>
+
+            <v-chip
               v-if="item.command?.single_use === 'user' || item.command?.singleUse === 'user'"
               size="x-small"
               variant="tonal"
@@ -271,7 +283,7 @@ export default {
   },
 
   computed: {
-    ...mapState(useAppStore, ['getCommands', 'getRestApi', 'getReloadUpdate']),
+    ...mapState(useAppStore, ['getCommands', 'getRestApi', 'getReloadUpdate', 'getCurrencies']),
 
     reloadInProgress(): boolean {
       return this.getReloadUpdate?.finished !== true
@@ -294,6 +306,16 @@ export default {
   },
 
   methods: {
+    commandCosts(command: any): Array<{ currency: string; amount: number }> {
+      const costs = command?.costs ?? command?.cost
+      const list = Array.isArray(costs) ? costs : (costs && typeof costs === 'object' ? [costs] : [])
+      return list.filter((cost: any) => cost?.currency && Number(cost?.amount) > 0)
+    },
+
+    currencyName(key: string) {
+      return ((this.getCurrencies ?? []) as any[]).find(currency => currency.key === String(key).toLowerCase())?.name ?? key
+    },
+
     async requestWebsocket(method: string, params: Record<string, any> = {}, timeout = 20_000): Promise<any> {
       const client = getWebsocketClient()
       if (!client) throw new Error('websocket is not connected')
@@ -526,6 +548,7 @@ export default {
         minimum_sub_months: Math.max(0, Number(payload.minimum_sub_months ?? 0) || 0),
         require_vip: payload.require_vip === true,
         require_moderator: payload.require_moderator === true,
+        costs: Array.isArray(payload.costs) && payload.costs.length ? payload.costs : undefined,
       })
 
       await this.requestEndpoint('commands_edit', 'commands/edit', {
