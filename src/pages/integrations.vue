@@ -31,6 +31,8 @@
                       </v-chip>
                     </v-card-title>
 
+                    <TwitchAuthUser :user="twitchStatus.control ? twitchUsers.control : null" />
+
                     <v-card-text>
                       {{ $t('integrations.ui.twitch.controlDescription') }}
                     </v-card-text>
@@ -61,6 +63,8 @@
                         {{ twitchStatus.message ? $t('integrations.ui.status.loggedIn') : $t('integrations.ui.status.optional') }}
                       </v-chip>
                     </v-card-title>
+
+                    <TwitchAuthUser :user="twitchStatus.message ? twitchUsers.message : null" />
 
                     <v-card-text>
                       {{ $t('integrations.ui.twitch.messageDescription') }}
@@ -1269,6 +1273,7 @@
 import { useAppStore } from '@/stores/app'
 import { getWebsocketClient } from '@/plugins/websocketInstance'
 import type { OllamaProgress as OllamaProgressState } from '@/components/OllamaProgress.vue'
+import type { TwitchAuthProfile } from '@/components/TwitchAuthUser.vue'
 
 type TwitchAuthType = 'control' | 'message'
 
@@ -1665,6 +1670,13 @@ export default {
       return {
         control: Boolean(this.integrations?.twitch?.control),
         message: Boolean(this.integrations?.twitch?.message),
+      }
+    },
+
+    twitchUsers(): { control: TwitchAuthProfile | null; message: TwitchAuthProfile | null } {
+      return {
+        control: this.integrations?.twitch?.control_user ?? null,
+        message: this.integrations?.twitch?.message_user ?? null,
       }
     },
   },
