@@ -2465,7 +2465,9 @@
       "giveaway": "Giveaway",
       "audio": "Audio",
       "obs": "OBS",
-      "yolobox": "YoloBox"
+      "yolobox": "YoloBox",
+      "user": "Users",
+      "currency": "Money systems"
     },
     "items": {
       "event_system_poweron": "System power on",
@@ -2556,7 +2558,13 @@
       "event_yolobox_connected": "YoloBox connected",
       "event_yolobox_disconnected": "YoloBox disconnected",
       "event_giveaway_progress": "Giveaway progress",
-      "event_giveaway_register": "Giveaway entry"
+      "event_giveaway_register": "Giveaway entry",
+      "event_user_new": "New user",
+      "event_user_first_message": "First message in stream",
+      "event_currency_changed": "Balance changed",
+      "event_currency_spent": "Currency spent",
+      "event_currency_transfer": "Currency transferred",
+      "event_currency_reward": "Event reward"
     },
     "simulation": {
       "fields": {
@@ -2610,7 +2618,25 @@
         "reason": "Reason",
         "winnerId": "Winner ID",
         "winnerName": "Winner username",
-        "winnerDisplayName": "Winner display name"
+        "winnerDisplayName": "Winner display name",
+        "source": "Source",
+        "messageText": "Message",
+        "messageCount": "Message count",
+        "isNewUser": "New user",
+        "currency": "Money system key",
+        "currencyName": "Money system",
+        "amount": "Amount",
+        "balance": "Balance",
+        "previousBalance": "Previous balance",
+        "fromId": "Sender ID",
+        "fromName": "Sender name",
+        "fromDisplayName": "Sender display name",
+        "toId": "Receiver ID",
+        "toName": "Receiver name",
+        "toDisplayName": "Receiver display name",
+        "fromBalance": "Sender balance",
+        "toBalance": "Receiver balance",
+        "rewardType": "Reward type"
       },
       "connectionName": "OBS connection",
       "connected": "Connected",

@@ -495,6 +495,8 @@ export default {
     channelIcon(channel: string) {
       if (channel === 'twitch') return 'mdi-twitch'
       if (channel === 'system') return 'mdi-power'
+      if (channel === 'user') return 'mdi-account-group-outline'
+      if (channel === 'currency') return 'mdi-cash-multiple'
       if (channel === 'music') return 'mdi-music'
       if (channel === 'giveaway') return 'mdi-gift'
       if (channel === 'audio') return 'mdi-volume-high'
