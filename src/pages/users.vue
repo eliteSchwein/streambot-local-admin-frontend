@@ -150,6 +150,7 @@ export default {
       searchTimer: null as ReturnType<typeof setTimeout> | null,
       liveReloadTimer: null as ReturnType<typeof setTimeout> | null,
       lastLiveReload: 0,
+      loadRequest: 0,
     }
   },
 
@@ -218,6 +219,9 @@ export default {
     async load(silent = false) {
       if (!this.hasPostgresConnected) return
 
+      // Loads can overlap (paging, search, live updates). Only the newest
+      // request may update the table, so an older reply can't overwrite it.
+      const request = ++this.loadRequest
       this.loading = !silent
       try {
         const result = await backendRequest('users_list', {
@@ -226,13 +230,15 @@ export default {
           limit: this.itemsPerPage,
           offset: (this.page - 1) * this.itemsPerPage,
         })
+        if (request !== this.loadRequest) return
         this.users = result?.users ?? []
         this.total = Number(result?.total ?? 0)
         this.errorMessage = ''
       } catch (error: any) {
+        if (request !== this.loadRequest) return
         this.errorMessage = error?.message ?? String(error)
       } finally {
-        this.loading = false
+        if (request === this.loadRequest) this.loading = false
       }
     },
 
