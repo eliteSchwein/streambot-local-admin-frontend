@@ -2946,7 +2946,10 @@
       "music": "Music",
       "tts": "TTS",
       "alert": "Alert"
-    }
+    },
+    "commandLanguage": "Chat command language",
+    "commandLanguageHint": "Language of the bot's replies in chat (commands, errors, announcements).",
+    "commandLanguageSameAsGlobal": "Same as global language ({language})"
   },
   "components": {
     "storageCard": {},

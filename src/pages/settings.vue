@@ -40,6 +40,21 @@
                 density="comfortable"
                 hide-details
               />
+
+              <v-select
+                :disabled="settingsLocked"
+                v-model="form.command_language"
+                :items="commandLanguageItems"
+                item-title="title"
+                item-value="value"
+                :label="$t('settings.commandLanguage')"
+                :hint="$t('settings.commandLanguageHint')"
+                persistent-hint
+                prepend-inner-icon="mdi-chat-outline"
+                variant="outlined"
+                density="comfortable"
+                class="mt-4"
+              />
             </v-card-text>
           </v-card>
 
@@ -720,6 +735,8 @@ import { checkNameExistsResult } from '@/helper/NameExistsHelper'
 
 type SettingsForm = {
   language: string
+  // '' = same as `language`
+  command_language: string
   asset_tune: {
     codec: string
     auto_compress_upload: boolean
@@ -782,6 +799,7 @@ type SettingsForm = {
 
 const defaultForm = (): SettingsForm => ({
   language: 'en',
+  command_language: '',
   asset_tune: {
     codec: 'vp9',
     auto_compress_upload: false,
@@ -878,6 +896,14 @@ export default {
   },
 
   computed: {
+    commandLanguageItems(): Array<{ title: string; value: string }> {
+      const global = (this as any).languageItems.find((item: any) => item.value === (this as any).form.language)?.title ?? ''
+      return [
+        { title: String(this.$t('settings.commandLanguageSameAsGlobal', { language: global })), value: '' },
+        ...(this as any).languageItems,
+      ]
+    },
+
     ...mapState(useAppStore, ['settings', 'getVoices', 'getReloadUpdate']),
 
     reloadFinished(): boolean {
@@ -1169,6 +1195,7 @@ export default {
         ...defaults,
         ...settings,
         language: settings.language || defaults.language,
+        command_language: ['en', 'de'].includes(settings.command_language) ? settings.command_language : '',
         asset_tune: {
           ...defaults.asset_tune,
           ...assetTune,
@@ -1533,6 +1560,7 @@ export default {
 
       return {
         language: String(this.form.language || defaults.language).trim().toLowerCase(),
+        command_language: String(this.form.command_language ?? '').trim().toLowerCase(),
         asset_tune: {
           codec: String(this.form.asset_tune.codec || defaults.asset_tune.codec).trim().toLowerCase(),
           auto_compress_upload: Boolean(this.form.asset_tune.auto_compress_upload),
