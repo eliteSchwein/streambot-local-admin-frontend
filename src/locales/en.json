@@ -2173,7 +2173,8 @@
           "audioPresets": "Audio Presets",
           "customization": "Customization",
           "audio": "Audio",
-          "categoryLibrary": "Category Library"
+          "categoryLibrary": "Category Library",
+          "database": "Database"
         },
         "searchItems": "Search files…",
         "noSearchResults": "No matching files",
@@ -2195,7 +2196,8 @@
           "audioPresets": "Saved audio presets.",
           "customization": "Streambot customization files.",
           "audio": "Audio configuration.",
-          "categoryLibrary": "Stored Twitch category metadata, media assignments, theme colors, CSS and category-library data."
+          "categoryLibrary": "Stored Twitch category metadata, media assignments, theme colors, CSS and category-library data.",
+          "database": "Users, greeting assets, money systems, balances and history. Replaces the current database completely."
         }
       }
     },

@@ -571,6 +571,7 @@ export default {
         streambot_customization: 'customization', customization: 'customization',
         streambot_audio: 'audio', audio: 'audio',
         streambot_overlays: 'overlays',
+        postgres_database: 'database',
       }
       return aliases[normalized] ?? normalized
     },
@@ -592,6 +593,7 @@ export default {
       if (normalized.includes('overlay')) return 'mdi-layers-outline'
       if (normalized.includes('music')) return 'mdi-music'
       if (normalized.includes('customization')) return 'mdi-palette-outline'
+      if (normalized === 'postgres_database') return 'mdi-database-outline'
       return 'mdi-folder-outline'
     },
 

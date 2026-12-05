@@ -72,7 +72,7 @@ export const useAppStore = defineStore('app', {
     integrations: {},
     currencies: [] as any[],
     // Last batched user change from the backend; `seq` increases on every event.
-    usersChanged: { seq: 0, changed: [] as string[], deleted: [] as string[] },
+    usersChanged: { seq: 0, changed: [] as string[], deleted: [] as string[], reset: false },
     // Webcam cloud stream state (notify_webcam_update), null until loaded.
     webcam: null as any,
     settings: {},
@@ -680,6 +680,8 @@ export const useAppStore = defineStore('app', {
         seq: this.usersChanged.seq + 1,
         changed: Array.isArray(data?.changed) ? data.changed.map(String) : [],
         deleted: Array.isArray(data?.deleted) ? data.deleted.map(String) : [],
+        // Everything may have changed (database restore).
+        reset: data?.reset === true,
       }
     },
     setCurrencies(currencies: any[]) {

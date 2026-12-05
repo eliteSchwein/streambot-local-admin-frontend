@@ -9,7 +9,13 @@ export async function backendRequest<T = any>(method: string, params: Record<str
 
   const response: any = await client.request(method, params, timeout)
   const error = response?.error ?? response?.params?.error
-  if (error) throw new Error(String(error?.message ?? error))
+  if (error) {
+    // Some endpoints answer {error: true, message: '...'} - never show a bare "true".
+    const text = typeof error === 'string'
+      ? error
+      : (error?.message ?? response?.params?.message ?? response?.message ?? 'request failed')
+    throw new Error(String(text))
+  }
 
   return (response?.params ?? response) as T
 }

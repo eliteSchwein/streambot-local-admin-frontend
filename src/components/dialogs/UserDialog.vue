@@ -599,8 +599,13 @@ export default {
       if (connected && this.modelValue && !this.detail) void this.loadDatabase()
     },
     // Live updates from the backend (chat, rewards, macros, other admins, ...).
-    getUsersChanged(event: { changed: string[]; deleted: string[] }) {
+    getUsersChanged(event: { changed: string[]; deleted: string[]; reset: boolean }) {
       if (!this.modelValue || !this.userId) return
+
+      if (event.reset) {
+        void this.refreshDatabase()
+        return
+      }
 
       if (event.deleted.includes(this.userId)) {
         this.detail = null
@@ -702,8 +707,9 @@ export default {
         } else {
           this.applyDetail(detail)
         }
-      } catch {
-        // Not in the database (anymore) or temporarily unavailable - keep what we show.
+      } catch (error: any) {
+        // Gone after a restore/delete; other errors (temporarily unavailable) keep what we show.
+        if (error?.message === 'user not found' && !this.dirty) this.applyDetail(null)
       }
     },
 
