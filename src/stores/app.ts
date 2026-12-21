@@ -2,6 +2,19 @@
 import { defineStore } from 'pinia'
 import { setI18nLanguage } from '@/plugins/i18n'
 
+const startupStates = ['loading', 'failed', 'pending', 'ready'] as const
+type StartupState = (typeof startupStates)[number]
+
+export interface StartupComponent {
+  id: string
+  state: StartupState
+}
+
+interface BackendStatus {
+  ready: boolean
+  dashboardReady: boolean
+}
+
 export const useAppStore = defineStore('app', {
   state: () => ({
     assets: {
@@ -9,7 +22,8 @@ export const useAppStore = defineStore('app', {
       wleds: []
     },
     wledConfigs: {},
-    status: {},
+    status: null as BackendStatus | null,
+    startupComponents: [] as StartupComponent[],
     config: {
       websocketPort: 8100,
       webserverPort: 8105
@@ -630,10 +644,6 @@ export const useAppStore = defineStore('app', {
       this.wledConfigs = wledConfigs
       this.$patch(state => state.wledConfigs = wledConfigs)
     },
-    setStatus(status: any) {
-      this.status = status
-      this.$patch(state => state.status = status)
-    },
     setMusicData(musicData: any) {
       this.musicData = musicData
       this.$patch(state => state.musicData = musicData)
@@ -770,12 +780,19 @@ export const useAppStore = defineStore('app', {
 
       this.$patch(state => state.speedtest = this.speedtest)
     },
-    async fetchStatus(): Promise<any> {
-      let status: any = null
-
+    setStartupComponents(payload: unknown) {
+      const rows: unknown[] = Array.isArray(payload) ? payload : []
+      this.startupComponents = rows
+        .filter((component): component is StartupComponent =>
+          typeof component === 'object' && component !== null &&
+          'id' in component && typeof component.id === 'string' &&
+          'state' in component && startupStates.some(state => state === component.state))
+        .sort((a, b) => startupStates.indexOf(a.state) - startupStates.indexOf(b.state))
+    },
+    async fetchStatus(): Promise<BackendStatus | null> {
       try {
-        const response = await fetch(`${this.getRestApi}/api/status`, {
-          cache: "no-store",
+        const response = await fetch('/api/status', {
+          cache: 'no-store',
           signal: AbortSignal.timeout(2000)
         })
 
@@ -783,13 +800,16 @@ export const useAppStore = defineStore('app', {
           throw new Error(`Failed to fetch backend status: ${response.status}`)
         }
 
-        status = (await response.json()).data
+        const data = (await response.json()).data
+        if(typeof data?.ready !== 'boolean') return null
+
+        this.setStartupComponents(data.components)
+        this.status = { ready: data.ready, dashboardReady: data.dashboard_ready ?? data.ready }
+        return this.status
       } catch (error) {
         console.warn(error)
+        return null
       }
-
-      this.setStatus(status)
-      return status
     }
   }
 })

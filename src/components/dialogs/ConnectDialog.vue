@@ -1,38 +1,16 @@
 <script lang="ts" setup>
 import { computed } from "vue"
 import { storeToRefs } from "pinia"
-import { useI18n } from "vue-i18n"
 import { useAppStore } from "@/stores/app"
 
 const props = defineProps<{
   backendReady: boolean
-  startupStage?: string
 }>()
 
 const appStore = useAppStore()
 const { isWebsocketConnecting, isWebsocketConnected } = storeToRefs(appStore)
-const { t, te } = useI18n()
 
-const dialogVisible = computed(() => {
-  return !props.backendReady || !isWebsocketConnected.value
-})
-
-const showStartupStatus = computed(() => {
-  return !props.backendReady && Boolean(props.startupStage)
-})
-
-const localizedStage = computed(() => {
-  const stage = String(props.startupStage || "unknown").trim() || "unknown"
-  const key = `connectDialog.startup.stages.${stage}`
-
-  if (te(key)) return t(key)
-
-  return stage
-    .replace(/[_-]+/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .replace(/^\w/, character => character.toUpperCase())
-})
+const dialogVisible = computed(() => !isWebsocketConnected.value)
 </script>
 
 <template>
@@ -42,7 +20,7 @@ const localizedStage = computed(() => {
     persistent
   >
     <v-card v-if="dialogVisible" :loading="backendReady && isWebsocketConnecting">
-      <template v-if="showStartupStatus">
+      <template v-if="!backendReady">
         <v-toolbar
           flat
           density="comfortable"
@@ -58,9 +36,7 @@ const localizedStage = computed(() => {
             {{ $t('connectDialog.startup.text') }}
           </div>
 
-          <div class="text-h6">
-            <v-progress-circular indeterminate class="mr-1" :size="20"></v-progress-circular> {{ localizedStage }}
-          </div>
+          <div role="status">{{ $t('connectDialog.startup.waiting') }}</div>
         </v-card-text>
       </template>
 

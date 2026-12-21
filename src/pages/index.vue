@@ -6,6 +6,22 @@
     elevation="0"
     color="transparent"
   >
+    <section v-if="startupInProgress.length" class="mx-4 mt-3" aria-labelledby="startup-components-heading">
+      <h2 id="startup-components-heading" class="text-subtitle-2 mb-1">
+        {{ $t('dashboard.startupComponents') }}
+      </h2>
+      <ul class="d-flex flex-wrap ga-2 pa-0" style="list-style: none">
+        <li v-for="component in startupInProgress" :key="component.id">
+          <v-chip
+            size="small"
+            variant="tonal"
+            :color="component.state === 'failed' ? 'error' : component.state === 'loading' ? 'primary' : undefined"
+          >
+            {{ startupComponentName(component.id) }} · {{ $t(`connectDialog.startup.states.${component.state}`) }}
+          </v-chip>
+        </li>
+      </ul>
+    </section>
     <div
       ref="dashboardBoard"
       class="dashboard-layout mx-4"
@@ -95,7 +111,21 @@
             </div>
 
             <div class="dashboard-card-content">
-            <giveaway v-if="entry.card.key === 'giveaway'" />
+            <v-card v-if="cardStartupState(entry.card.key)" role="status">
+              <v-card-title>{{ cardLabel(entry.card.key) }}</v-card-title>
+              <v-card-text>
+                <v-progress-circular
+                  v-if="cardStartupState(entry.card.key) === 'loading'"
+                  indeterminate
+                  aria-hidden="true"
+                  class="mr-2"
+                  :size="16"
+                  :width="2"
+                />
+                {{ $t(`connectDialog.startup.states.${cardStartupState(entry.card.key)}`) }}
+              </v-card-text>
+            </v-card>
+            <giveaway v-else-if="entry.card.key === 'giveaway'" />
             <InteractionQueue v-else-if="entry.card.key === 'interactions'" />
 
             <template v-else-if="entry.card.key === 'auto_macros'">
@@ -276,6 +306,21 @@ import eventBus from '@/eventBus.js'
 
 type DashboardCardKey = string
 
+const startupComponentByCard: Record<string, string> = {
+  interactions: 'schedulers',
+  auto_macros: 'auto_macros',
+  music: 'music_player',
+  macros: 'macros',
+  channel_points: 'twitch',
+  rotating_scenes: 'auto_macros',
+  yolobox: 'yolobox',
+  audio_outputs: 'audio',
+  bot_audio_channels: 'audio',
+  audio_presets: 'audio',
+  commands: 'schedulers',
+  twitch_users: 'twitch',
+}
+
 type DashboardSection = {
   key: DashboardCardKey
   visible: boolean
@@ -359,7 +404,10 @@ export default {
   },
 
   computed: {
-    ...mapState(useAppStore, ['getAutoMacros', 'getSettings', 'getIntegrations', 'getObsSceneDataByConnection', 'getObsAudioDataByConnection']),
+    ...mapState(useAppStore, ['getAutoMacros', 'getSettings', 'getIntegrations', 'getObsSceneDataByConnection', 'getObsAudioDataByConnection', 'startupComponents']),
+    startupInProgress() {
+      return this.startupComponents.filter(component => component.state !== 'ready')
+    },
 
     obsConnectionNames(): string[] {
       const names = new Set<string>()
@@ -473,6 +521,17 @@ export default {
   },
 
   methods: {
+    startupComponentName(id: string) {
+      const key = `connectDialog.startup.components.${id}`
+      return this.$te(key) ? this.$t(key) : id.replace(/[_-]+/g, ' ')
+    },
+    cardStartupState(key: string) {
+      const component = this.isObsSceneCard(key) || this.isObsAudioCard(key)
+        ? 'obs'
+        : startupComponentByCard[key]
+      const state = this.startupComponents.find(entry => entry.id === component)?.state
+      return state === 'pending' || state === 'loading' ? state : undefined
+    },
     handleGlobalDragCleanup() {
       if (!this.draggedCard && this.dropTargetColumn < 0 && this.dropTargetIndex < 0) return
       this.endDrag()

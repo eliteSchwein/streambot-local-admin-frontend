@@ -30,6 +30,7 @@ import NotifyStorageUpdateMessage from "@/plugins/websocketEvents/websocketMessa
 import NotifyIntegrationsUpdateMessage from "@/plugins/websocketEvents/websocketMessage/NotifyIntegrationsUpdateMessage.ts";
 import NotifyCurrenciesUpdateMessage from "@/plugins/websocketEvents/websocketMessage/NotifyCurrenciesUpdateMessage.ts";
 import NotifyUsersChangedMessage from "@/plugins/websocketEvents/websocketMessage/NotifyUsersChangedMessage.ts";
+import NotifyStartupUpdateMessage from "@/plugins/websocketEvents/websocketMessage/NotifyStartupUpdateMessage";
 import NotifySettingsUpdateMessage from "@/plugins/websocketEvents/websocketMessage/NotifySettingsUpdateMessage.ts";
 import NotifyPlaylistUpdateMessage from "@/plugins/websocketEvents/websocketMessage/NotifyPlaylistUpdateMessage.ts";
 import NotifyReloadUpdateMessage from "@/plugins/websocketEvents/websocketMessage/NotifyReloadUpdateMessage.ts";
@@ -83,6 +84,7 @@ const MESSAGE_TYPES = [
   NotifyCurrenciesUpdateMessage,
   NotifyUsersChangedMessage,
   NotifySettingsUpdateMessage,
+  NotifyStartupUpdateMessage,
   NotifyPlaylistUpdateMessage,
   NotifyReloadUpdateMessage,
   NotifyCommandsUpdateMessage,
@@ -144,6 +146,7 @@ const STATEFUL_METHODS = new Set<string>([
   'notify_storage_update',
   'notify_integrations_update',
   'notify_settings_update',
+  'notify_startup_update',
   'notify_playlist_update',
   'notify_reload_update',
   'notify_update_manager',

@@ -8,14 +8,14 @@
     </v-card>
 
     <ConnectDialog
-      :backend-ready="ready === true"
-      :startup-stage="stage"
+      :backend-ready="status?.dashboardReady === true"
     />
     <PowerDialog/>
   </v-app>
 </template>
 
 <script lang="ts" setup>
+import { storeToRefs } from "pinia"
 import { useAppStore } from '@/stores/app'
 import WebsocketClient from "@/plugins/webSocketClient"
 import { sleep } from "@/helper/GeneralHelper.ts"
@@ -23,17 +23,12 @@ import { getWebsocketClient, setWebsocketClient } from "@/plugins/websocketInsta
 
 const appOption = useAppStore()
 
-const ready = ref(false)
-const stage = ref<string | undefined>(undefined)
+const { status, startupComponents } = storeToRefs(appOption)
 
 let configLoaded = false
 let gamesLoaded = false
 let reconnectLoopRunning = false
 let stopped = false
-
-if(window.location.hostname === 'localhost') {
-  ready.value = true
-}
 
 async function tryFetchConfig() {
   if(configLoaded) {
@@ -50,7 +45,8 @@ async function tryFetchConfig() {
 }
 
 async function tryFetchGames() {
-  if(gamesLoaded || !configLoaded) {
+  const gameInfo = startupComponents.value.find(component => component.id === 'game_info')
+  if(gamesLoaded || !configLoaded || (gameInfo && gameInfo.state !== 'ready' && gameInfo.state !== 'failed')) {
     return
   }
 
@@ -72,38 +68,20 @@ async function reconnectLoop() {
   try {
     while(!stopped) {
       if(appOption.isWebsocketConnected) {
+        await tryFetchGames()
         await sleep(2000)
         continue
       }
 
-      const status = await appOption.fetchStatus()
-      const hasStatus = Boolean(
-        status &&
-        typeof status === 'object'
-      )
-
-      // Keep the last successful startup state during transient status
-      // request failures. A single timeout must not briefly erase the
-      // current boot stage and make the connect dialog flicker.
-      if(!hasStatus) {
+      const currentStatus = await appOption.fetchStatus()
+      if(!currentStatus) {
         await sleep(500)
         continue
       }
 
-      const backendReady = status.ready === true
-
-      ready.value = backendReady
-
-      if(typeof status.bootup_stage === 'string' && status.bootup_stage.length > 0) {
-        stage.value = status.bootup_stage
-      }
-
-      // As soon as the backend answers /api/status at least once,
-      // config.json should also be retried. This lets the admin panel
-      // pick up language and connection settings during backend startup.
       await tryFetchConfig()
 
-      if(!backendReady) {
+      if(!currentStatus.dashboardReady) {
         await sleep(500)
         continue
       }
@@ -114,7 +92,7 @@ async function reconnectLoop() {
       }
 
       if(!getWebsocketClient()) {
-        setWebsocketClient(new WebsocketClient(appOption.getWebsocket, appOption))
+        setWebsocketClient(new WebsocketClient(appOption.getWebsocket + '/?dashboard=true', appOption))
       }
 
       if(

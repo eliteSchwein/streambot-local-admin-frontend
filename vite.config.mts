@@ -11,6 +11,12 @@ import Vuetify, { transformAssetUrls } from 'vite-plugin-vuetify'
 import { defineConfig } from 'vite'
 import { fileURLToPath, URL } from 'node:url'
 
+const backendProxy = {
+  target: 'http://localhost:8105/',
+  changeOrigin: true,
+  secure: true,
+}
+
 const fixLayerOrder = {
   name: 'vuetify-layer-order',
   transformIndexHtml: {
@@ -100,11 +106,8 @@ export default defineConfig({
     host: '0.0.0.0',
     port: 3000,
     proxy: {
-      '/config.json': {
-        target: `http://localhost:8105/`,
-        changeOrigin: true,
-        secure: true
-      }
+      '/config.json': backendProxy,
+      '/api/status': backendProxy,
     }
   },
   css: {
