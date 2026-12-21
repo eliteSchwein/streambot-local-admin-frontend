@@ -282,6 +282,7 @@ declare module 'vue' {
     SystemMaintenanceCard: typeof import('./components/cards/SystemMaintenanceCard.vue')['default']
     TwitchAccessRequirements: typeof import('./components/inputs/TwitchAccessRequirements.vue')['default']
     TwitchAuthUser: typeof import('./components/TwitchAuthUser.vue')['default']
+    TwitchUserAvatar: typeof import('./components/TwitchUserAvatar.vue')['default']
     UpdateCard: typeof import('./components/cards/UpdateCard.vue')['default']
     UploadCard: typeof import('./components/cards/UploadCard.vue')['default']
     UserDialog: typeof import('./components/dialogs/UserDialog.vue')['default']

@@ -44,9 +44,10 @@
                 @click="openUser({ role: group.role, user })"
               >
                 <template #prepend>
-                  <v-icon
-                    :icon="roleIcon(group.role)"
-                    size="18"
+                  <TwitchUserAvatar
+                    :user-id="user.id"
+                    :image-url="user.profile_image_url"
+                    :fallback-icon="roleIcon(group.role)"
                   />
                 </template>
 
@@ -119,6 +120,7 @@ import DashboardStartupStatus from '@/components/cards/DashboardStartupStatus.vu
 import { mapState } from 'pinia'
 import { useAppStore } from '@/stores/app'
 import UserDialog from '@/components/dialogs/UserDialog.vue'
+import TwitchUserAvatar from '@/components/TwitchUserAvatar.vue'
 
 type TwitchUserRole = 'streamer' | 'moderator' | 'vip' | 'normal'
 
@@ -126,6 +128,7 @@ type TwitchUser = {
   id?: string
   login?: string
   display_name?: string
+  profile_image_url?: string
   [key: string]: any
 }
 
@@ -141,7 +144,7 @@ type TwitchUserGroup = {
 
 export default {
   name: 'DashboardTwitchUsersCard',
-  components: { DashboardStartupStatus, UserDialog },
+  components: { DashboardStartupStatus, TwitchUserAvatar, UserDialog },
   props: { startupState: { type: String, default: '' } },
 
   data() {

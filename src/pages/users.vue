@@ -74,9 +74,12 @@
           @click:row="(_event: any, row: any) => openUser(row.item)"
         >
           <template #item.display_name="{ item }">
-            <div class="py-2">
-              <div class="font-weight-medium">{{ item.display_name || item.login || item.id }}</div>
-              <div v-if="item.login" class="text-caption text-medium-emphasis">@{{ item.login }}</div>
+            <div class="d-flex align-center ga-2 py-2">
+              <TwitchUserAvatar :user-id="item.id" :image-url="item.profile_image_url" />
+              <div>
+                <div class="font-weight-medium">{{ item.display_name || item.login || item.id }}</div>
+                <div v-if="item.login" class="text-caption text-medium-emphasis">@{{ item.login }}</div>
+              </div>
             </div>
           </template>
 
@@ -128,10 +131,11 @@ import { useAppStore } from '@/stores/app'
 import { backendRequest } from '@/plugins/backendRequest'
 import DatabaseStatusAlert from '@/components/DatabaseStatusAlert.vue'
 import UserDialog from '@/components/dialogs/UserDialog.vue'
+import TwitchUserAvatar from '@/components/TwitchUserAvatar.vue'
 
 export default {
   name: 'Users',
-  components: { DatabaseStatusAlert, UserDialog },
+  components: { DatabaseStatusAlert, TwitchUserAvatar, UserDialog },
 
   data() {
     return {
