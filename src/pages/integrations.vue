@@ -2259,7 +2259,7 @@ export default {
     openTwitchAuth(type: TwitchAuthType) {
       const returnTo = encodeURIComponent(window.location.href)
 
-      window.location.href = `${this.appStore.getRestApi}/api/auth/twitch?type=${type}&returnTo=${returnTo}`
+      window.location.href = `${this.appStore.getRestApi}/auth/twitch/${type}?returnTo=${returnTo}`
     },
 
     showError(text: string) {
