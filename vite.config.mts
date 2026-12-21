@@ -26,6 +26,20 @@ const fixLayerOrder = {
 // https://vitejs.dev/config/
 export default defineConfig({
   base: '/commander',
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: 'vue-runtime',
+              test: /[\\/]node_modules[\\/](?:@vue[\\/](?:reactivity|runtime-core|runtime-dom|shared)|vue|vue-router|pinia)[\\/]/,
+            },
+          ],
+        },
+      },
+    },
+  },
   plugins: [
     fixLayerOrder,
     VueRouter({
@@ -36,7 +50,7 @@ export default defineConfig({
       imports: [
         'vue',
         {
-          'vue-router/auto': ['useRoute', 'useRouter'],
+          'vue-router': ['useRoute', 'useRouter'],
         }
       ],
       dts: 'src/auto-imports.d.ts',

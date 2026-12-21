@@ -1,13 +1,9 @@
 import { createI18n } from 'vue-i18n'
 import en from '@/locales/en.json'
-import de from '@/locales/de.json'
 
-const messages = {
-  en,
-  de,
-}
+export type SupportedLocale = 'en' | 'de'
 
-export type SupportedLocale = keyof typeof messages
+const messages: Partial<Record<SupportedLocale, typeof en>> = { en }
 
 export function normalizeLocale(
   input: string | null | undefined,
@@ -27,13 +23,32 @@ export const i18n = createI18n({
   messages,
 })
 
+let requestedLocale: SupportedLocale = 'en'
+
+function activateLocale(locale: SupportedLocale) {
+  i18n.global.locale.value = locale
+  document.documentElement.lang = locale
+}
+
 export function setI18nLanguage(
   language: string | null | undefined,
 ): SupportedLocale {
   const locale = normalizeLocale(language)
+  requestedLocale = locale
 
-  i18n.global.locale.value = locale
-  document.documentElement.lang = locale
+  if (i18n.global.availableLocales.includes(locale)) {
+    activateLocale(locale)
+  } else {
+    void import('@/locales/de.json').then(({ default: messages }) => {
+      i18n.global.setLocaleMessage('de', messages)
+
+      if (requestedLocale === 'de') {
+        activateLocale('de')
+      }
+    }).catch((error: unknown) => {
+      console.error('Failed to load German translations', error)
+    })
+  }
 
   return locale
 }
