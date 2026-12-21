@@ -1932,6 +1932,7 @@
     "channelPoints": "Channel Points"
   },
   "dashboard": {
+    "loadingCard": "Loading {name}…",
     "startupComponents": "Backend components",
     "noAutoMacros": "There are currently no automatic macros!",
     "customize": {

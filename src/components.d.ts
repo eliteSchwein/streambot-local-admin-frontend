@@ -48,6 +48,7 @@ declare module 'vue' {
     DashboardObsCard: typeof import('./components/cards/DashboardObsCard.vue')['default']
     DashboardObsScenesCard: typeof import('./components/cards/DashboardObsScenesCard.vue')['default']
     DashboardRotatingScenesCard: typeof import('./components/cards/DashboardRotatingScenesCard.vue')['default']
+    DashboardStartupStatus: typeof import('./components/cards/DashboardStartupStatus.vue')['default']
     DashboardSystemStatusCard: typeof import('./components/cards/DashboardSystemStatusCard.vue')['default']
     DashboardTwitchUsersCard: typeof import('./components/cards/DashboardTwitchUsersCard.vue')['default']
     DashboardVirtualAudioChannelsCard: typeof import('./components/cards/DashboardVirtualAudioChannelsCard.vue')['default']

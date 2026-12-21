@@ -2,8 +2,10 @@
   <v-card>
     <v-toolbar flat density="compact">
       <v-toolbar-title class="d-flex align-center ga-2">
-        <v-icon icon="mdi-waveform" />
-        {{ $t('dashboard.customize.cards.bot_audio_channels') }}
+        <div class="d-flex align-center ga-2">
+          <v-icon icon="mdi-waveform" />
+          <DashboardStartupStatus :state="startupState" :title="$t('dashboard.customize.cards.bot_audio_channels')" show-title />
+        </div>
       </v-toolbar-title>
     </v-toolbar>
 
@@ -19,6 +21,7 @@
             <div class="text-body-2 font-weight-medium text-capitalize flex-grow-1">{{ channel.label }}</div>
             <span v-if="!isPerLink(channel)" class="text-caption text-medium-emphasis">{{ Math.round(volume(channel) * 100) }}%</span>
             <v-btn
+              :disabled="Boolean(startupState)"
               :icon="isMuted(channel) ? 'mdi-volume-variant-off' : 'mdi-volume-high'"
               :color="isMuted(channel) ? 'error' : undefined"
               variant="text"
@@ -28,6 +31,7 @@
           </div>
 
           <v-switch
+            :disabled="Boolean(startupState)"
             v-if="isPipewireSink(channel)"
             :model-value="isPerLink(channel)"
             :label="$t('audio.perLink.toggle')"
@@ -53,6 +57,7 @@
                 <span class="text-caption text-truncate flex-grow-1 min-width-0">{{ outputLabel(output) }}</span>
                 <v-chip v-if="!isOutputConnected(output)" size="x-small" variant="tonal" class="flex-shrink-0">{{ $t('dashboard.audio.notConnected') }}</v-chip>
                 <v-btn
+                  :disabled="Boolean(startupState)"
                   v-if="!isOutputConnected(output)"
                   icon="mdi-link-variant-remove"
                   size="x-small"
@@ -70,7 +75,7 @@
                 :min="Number(channel.data?.min_range ?? 0)"
                 :max="Number(channel.data?.max_range ?? 1)"
                 :step="Number(channel.data?.steps_range ?? 0.01)"
-                :disabled="isMuted(channel)"
+                :disabled="Boolean(startupState) || isMuted(channel)"
                 density="compact"
                 hide-details
                 @update:model-value="setLinkDraft(channel.key, output, Number($event))"
@@ -80,6 +85,7 @@
           </template>
 
           <v-slider
+            :disabled="Boolean(startupState)"
             v-else
             :model-value="volume(channel)"
             :min="Number(channel.data?.min_range ?? 0)"
@@ -97,6 +103,7 @@
 </template>
 
 <script lang="ts">
+import DashboardStartupStatus from '@/components/cards/DashboardStartupStatus.vue'
 import { mapState } from 'pinia'
 import { useAppStore } from '@/stores/app'
 import { getWebsocketClient } from '@/plugins/websocketInstance'
@@ -109,6 +116,8 @@ const CHANNELS = [
 ]
 
 export default {
+  components: { DashboardStartupStatus },
+  props: { startupState: { type: String, default: '' } },
   name: 'DashboardBotAudioChannelsCard',
   data() { return { drafts: {} as Record<string, number>, linkDrafts: {} as Record<string, number> } },
   computed: {

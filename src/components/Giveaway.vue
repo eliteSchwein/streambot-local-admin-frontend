@@ -2,13 +2,19 @@
 import {mapState} from "pinia";
 import {useAppStore} from "@/stores/app";
 import {getWebsocketClient} from "@/plugins/websocketInstance";
+import DashboardStartupStatus from '@/components/cards/DashboardStartupStatus.vue'
 import TwitchAccessRequirements from '@/components/inputs/TwitchAccessRequirements.vue';
 import GiveawayCancelConfirmDialog from "@/components/dialogs/GiveawayCancelConfirmDialog.vue";
 
 export default {
   components: {
+    DashboardStartupStatus,
     GiveawayCancelConfirmDialog,
     TwitchAccessRequirements,
+  },
+
+  props: {
+    startupState: { type: String, default: '' },
   },
 
   data() {
@@ -118,6 +124,7 @@ export default {
 
   methods: {
     sendWebsocket(method: string, params: Record<string, any> = {}) {
+      if (this.startupState) return
       getWebsocketClient()?.send(method, params)
     },
     sendGiveaway() {
@@ -163,8 +170,10 @@ export default {
     class="giveaway-card"
     color="grey-darken-3"
     rounded="3"
-    :subtitle="$t('giveaway.title')"
   >
+    <template #subtitle>
+      <DashboardStartupStatus :state="startupState" :title="$t('giveaway.title')" show-title />
+    </template>
     <v-card-item v-if="getGiveaway.winner">
       <v-toolbar
         flat
@@ -178,7 +187,7 @@ export default {
         </v-toolbar-title>
         <template v-slot:append>
           <div class="d-flex ga-1">
-            <v-btn icon="mdi-broom" @click="stopGiveaway"></v-btn>
+            <v-btn :disabled="Boolean(startupState)" icon="mdi-broom" @click="stopGiveaway"></v-btn>
           </div>
         </template>
       </v-toolbar>
@@ -210,15 +219,16 @@ export default {
             >
               {{ $t('giveaway.remaining') }}: {{ remainingTime }}
             </v-chip>
-            <v-btn icon="mdi-stop-circle" @click="requestStopGiveaway"></v-btn>
+            <v-btn :disabled="Boolean(startupState)" icon="mdi-stop-circle" @click="requestStopGiveaway"></v-btn>
           </div>
         </template>
       </v-toolbar>
-      <v-expansion-panels>
+      <v-expansion-panels :disabled="Boolean(startupState)">
         <v-expansion-panel :title="`${getGiveaway.users.length} ${$t('giveaway.participants')}`" color="grey-darken-2">
           <v-expansion-panel-text class="pa-0">
             <div class="pa-3 pb-1">
               <v-text-field
+                :disabled="Boolean(startupState)"
                 v-model="participantSearch"
                 :label="$t('giveaway.searchParticipant')"
                 prepend-inner-icon="mdi-magnify"
@@ -243,7 +253,7 @@ export default {
                 <tr>
                   <td>{{user.displayName}}</td>
                   <td>
-                    <v-btn icon="mdi-trash-can" color="red" variant="text" density="compact" @click="deleteUser(user.id)"></v-btn>
+                    <v-btn :disabled="Boolean(startupState)" icon="mdi-trash-can" color="red" variant="text" density="compact" @click="deleteUser(user.id)"></v-btn>
                   </td>
                 </tr>
               </template>
@@ -261,6 +271,7 @@ export default {
     <v-card-item v-else>
       <div class="giveaway-create-controls">
         <v-text-field
+          :disabled="Boolean(startupState)"
           class="giveaway-create-controls__content"
           :label="$t('giveaway.contentLabel')"
           variant="outlined"
@@ -269,6 +280,7 @@ export default {
           hide-details
         />
         <v-select
+          :disabled="Boolean(startupState)"
           class="giveaway-create-controls__duration"
           :label="$t('giveaway.durationLabel')"
           :items="times"
@@ -278,6 +290,7 @@ export default {
           hide-details
         />
         <v-btn
+          :disabled="Boolean(startupState)"
           class="giveaway-create-controls__submit"
           @click="sendGiveaway"
           prepend-icon="mdi-send"
@@ -287,7 +300,7 @@ export default {
         </v-btn>
       </div>
 
-      <v-expansion-panels class="mt-3" variant="accordion">
+      <v-expansion-panels :disabled="Boolean(startupState)" class="mt-3" variant="accordion">
         <v-expansion-panel>
           <v-expansion-panel-title>
             <div class="d-flex align-center ga-2">
@@ -296,7 +309,7 @@ export default {
             </div>
           </v-expansion-panel-title>
           <v-expansion-panel-text>
-            <TwitchAccessRequirements v-model="giveawayTemplate" />
+            <TwitchAccessRequirements v-model="giveawayTemplate" :disabled="Boolean(startupState)" />
           </v-expansion-panel-text>
         </v-expansion-panel>
       </v-expansion-panels>

@@ -9,6 +9,7 @@
 
     <div class="d-flex align-center ga-1">
       <v-btn
+        :disabled="disabled"
         density="compact"
         elevation="0"
         variant="text"
@@ -21,7 +22,7 @@
         elevation="0"
         variant="text"
         icon="mdi-minus"
-        :disabled="device.muted"
+        :disabled="disabled || device.muted"
         @click.stop="stepVolume(-1)"
       />
       <v-slider
@@ -29,7 +30,7 @@
         :min="-100"
         :max="0"
         :step="volumeStep"
-        :disabled="device.muted"
+        :disabled="disabled || device.muted"
         :model-value="volumeValue"
         density="compact"
         class="flex-grow-1"
@@ -41,7 +42,7 @@
         elevation="0"
         variant="text"
         icon="mdi-plus"
-        :disabled="device.muted"
+        :disabled="disabled || device.muted"
         @click.stop="stepVolume(1)"
       />
       <span class="text-caption text-medium-emphasis obs-audio-control__percent">
@@ -54,6 +55,7 @@
         {{ $t('obs.audioMixer.balance') }}
       </span>
       <v-slider
+        :disabled="disabled"
         hide-details
         :min="0"
         :max="1"
@@ -78,6 +80,7 @@ export default {
   name: 'ObsAudioControl',
 
   props: {
+    disabled: { type: Boolean, default: false },
     device: { type: Object, required: true },
     connection: { type: String, default: 'default' },
     showName: { type: Boolean, default: false },

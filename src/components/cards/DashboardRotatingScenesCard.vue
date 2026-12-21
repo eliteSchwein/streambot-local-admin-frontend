@@ -1,7 +1,12 @@
 <template>
   <v-card>
     <v-toolbar flat density="compact">
-      <v-toolbar-title class="d-flex align-center ga-2"><v-icon icon="mdi-filmstrip" />{{ $t('rotatingScenes.headerTitle') }}</v-toolbar-title>
+      <v-toolbar-title class="d-flex align-center ga-2">
+        <div class="d-flex align-center ga-2">
+          <v-icon icon="mdi-filmstrip" />
+          <DashboardStartupStatus :state="startupState" :title="$t('rotatingScenes.headerTitle')" show-title />
+        </div>
+      </v-toolbar-title>
     </v-toolbar>
     <v-card-text class="pa-2">
       <v-alert v-if="items.length === 0" type="info" color="grey-darken-3" density="compact">{{ $t('rotatingScenes.noScenesFound') }}</v-alert>
@@ -11,18 +16,21 @@
             <div class="text-body-2 text-truncate">{{ item.name }}</div>
             <div class="text-caption text-medium-emphasis">{{ $t('components.rotatingScene.sceneCount', { count: sceneCount(item.data) }) }}</div>
           </div>
-          <v-btn v-if="!isRunning(item)" icon="mdi-play" size="small" variant="tonal" color="primary" @click="start(item.name)" />
-          <v-btn v-else icon="mdi-stop" size="small" variant="tonal" color="error" @click="stop" />
+          <v-btn :disabled="Boolean(startupState)" v-if="!isRunning(item)" icon="mdi-play" size="small" variant="tonal" color="primary" @click="start(item.name)" />
+          <v-btn :disabled="Boolean(startupState)" v-else icon="mdi-stop" size="small" variant="tonal" color="error" @click="stop" />
         </div>
       </div>
     </v-card-text>
   </v-card>
 </template>
 <script lang="ts">
+import DashboardStartupStatus from '@/components/cards/DashboardStartupStatus.vue'
 import { mapState } from 'pinia'
 import { useAppStore } from '@/stores/app'
 import { getWebsocketClient } from '@/plugins/websocketInstance'
 export default {
+  components: { DashboardStartupStatus },
+  props: { startupState: { type: String, default: '' } },
   name:'DashboardRotatingScenesCard',
   computed:{
     ...mapState(useAppStore,['getRotatingScenes']),

@@ -2,8 +2,10 @@
   <v-card>
     <v-toolbar flat density="compact">
       <v-toolbar-title class="d-flex align-center ga-2 min-width-0">
-        <v-icon icon="mdi-video-switch-outline" />
-        <span class="text-truncate">{{ $t('dashboard.customize.cards.obs_scenes') }}</span>
+        <div class="d-flex align-center ga-2">
+          <v-icon icon="mdi-video-switch-outline" />
+          <DashboardStartupStatus :state="startupState" :title="$t('dashboard.customize.cards.obs_scenes')" show-title />
+        </div>
       </v-toolbar-title>
       <template #append>
         <v-chip size="x-small" variant="tonal">{{ connection }}</v-chip>
@@ -30,6 +32,7 @@
           </div>
 
           <v-expansion-panels
+            :disabled="Boolean(startupState)"
             v-model="openScenes"
             multiple
             variant="accordion"
@@ -70,6 +73,7 @@
                       {{ $t('obs.settings.activeScene') }}
                     </v-chip>
                     <v-btn
+                      :disabled="Boolean(startupState)"
                       v-else
                       key="switch"
                       size="x-small"
@@ -110,6 +114,7 @@
                     <v-icon :icon="sourceIcon(entry.item)" size="small" class="dashboard-obs-source__icon" />
                     <span class="text-body-2 text-truncate flex-grow-1 dashboard-obs-source__name">{{ entry.name }}</span>
                     <v-btn
+                      :disabled="Boolean(startupState)"
                       v-if="entry.device"
                       size="x-small"
                       variant="tonal"
@@ -120,6 +125,7 @@
                       @click="toggleAudio(entry.key)"
                     />
                     <v-switch
+                      :disabled="Boolean(startupState)"
                       :model-value="isSourceEnabled(entry.item)"
                       color="primary"
                       density="compact"
@@ -131,6 +137,7 @@
                   </div>
                   <v-expand-transition>
                     <ObsAudioControl
+                      :disabled="Boolean(startupState)"
                       v-if="entry.device && audioOpen.includes(entry.key)"
                       :device="entry.device"
                       :connection="connection"
@@ -150,6 +157,7 @@
 </template>
 
 <script lang="ts">
+import DashboardStartupStatus from '@/components/cards/DashboardStartupStatus.vue'
 import { mapState } from 'pinia'
 import { useAppStore } from '@/stores/app'
 import { getWebsocketClient } from '@/plugins/websocketInstance'
@@ -158,8 +166,9 @@ import { findAudioDevice, getObsSourceIcon } from '@/helper/ObsAudioHelper'
 
 export default {
   name: 'DashboardObsScenesCard',
-  components: { ObsAudioControl },
+  components: { DashboardStartupStatus, ObsAudioControl },
   props: {
+    startupState: { type: String, default: '' },
     connection: { type: String, default: 'default' },
   },
   data() {

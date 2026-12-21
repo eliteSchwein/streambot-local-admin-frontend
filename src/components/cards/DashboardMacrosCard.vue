@@ -2,8 +2,10 @@
   <v-card>
     <v-toolbar flat density="compact">
       <v-toolbar-title class="d-flex align-center ga-2">
-        <v-icon icon="mdi-code-braces" />
-        {{ $t('dashboard.customize.cards.macros') }}
+        <div class="d-flex align-center ga-2">
+          <v-icon icon="mdi-code-braces" />
+          <DashboardStartupStatus :state="startupState" :title="$t('dashboard.customize.cards.macros')" show-title />
+        </div>
       </v-toolbar-title>
 
     </v-toolbar>
@@ -22,6 +24,7 @@
 
       <template v-else>
         <v-text-field
+          :disabled="Boolean(startupState)"
           v-model="searchQuery"
           :label="$t('dashboard.customize.macroSearch')"
           prepend-inner-icon="mdi-magnify"
@@ -56,7 +59,7 @@
               variant="tonal"
               color="success"
               :loading="runningMacro === item.name"
-              :disabled="Boolean(runningMacro)"
+              :disabled="Boolean(startupState) || Boolean(runningMacro)"
               @click="runMacro(item.name)"
             />
           </div>
@@ -76,6 +79,7 @@
 
         <v-card-text>
           <v-text-field
+            :disabled="Boolean(startupState)"
             v-model="pickerSearch"
             :label="$t('dashboard.customize.macroPickerSearch')"
             prepend-inner-icon="mdi-magnify"
@@ -94,7 +98,7 @@
               size="small"
               variant="text"
               prepend-icon="mdi-selection-remove"
-              :disabled="pickerSelection.length === 0"
+              :disabled="Boolean(startupState) || pickerSelection.length === 0"
               @click="pickerSelection = []"
             >
               {{ $t('dashboard.customize.clearMacroSelection') }}
@@ -111,6 +115,7 @@
 
           <v-list v-else density="compact" class="dashboard-macro-picker-list">
             <v-list-item
+              :disabled="Boolean(startupState)"
               v-for="item in pickerMacroList"
               :key="item.name"
               :title="item.name"
@@ -118,6 +123,7 @@
             >
               <template #prepend>
                 <v-checkbox-btn
+                  :disabled="Boolean(startupState)"
                   :model-value="pickerSelection.includes(item.name)"
                   @click.stop="togglePickerMacro(item.name)"
                 />
@@ -131,7 +137,7 @@
           <v-btn variant="text" @click="pickerDialog = false">
             {{ $t('common.cancel') }}
           </v-btn>
-          <v-btn color="primary" variant="tonal" prepend-icon="mdi-content-save" @click="savePicker">
+          <v-btn :disabled="Boolean(startupState)" color="primary" variant="tonal" prepend-icon="mdi-content-save" @click="savePicker">
             {{ $t('common.save') }}
           </v-btn>
         </v-card-actions>
@@ -141,6 +147,7 @@
 </template>
 
 <script lang="ts">
+import DashboardStartupStatus from '@/components/cards/DashboardStartupStatus.vue'
 import { mapState } from 'pinia'
 import { useAppStore } from '@/stores/app'
 import { isHiddenMacroName } from '@/helper/MacroHelper'
@@ -152,9 +159,11 @@ type MacroEntry = {
 
 
 export default {
+  components: { DashboardStartupStatus },
   name: 'DashboardMacrosCard',
 
   props: {
+    startupState: { type: String, default: '' },
     selectedMacros: {
       type: Array as () => string[],
       default: () => [],

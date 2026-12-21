@@ -1,9 +1,12 @@
 <script setup lang="ts">
+import DashboardStartupStatus from '@/components/cards/DashboardStartupStatus.vue'
 import { computed } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useAppStore } from '@/stores/app'
 import { getWebsocketClient } from '@/plugins/websocketInstance'
 import { formatSeconds } from '@/helper/GeneralHelper'
+
+defineProps<{ startupState?: string }>()
 
 export type InteractionSource = 'command' | 'event' | 'channel_point' | 'api' | 'other'
 export type InteractionState = 'queued' | 'active' | 'finished' | 'cancelled' | 'failed'
@@ -73,15 +76,16 @@ function removeInteraction(uuid: string) {
 </script>
 
 <template>
-  <v-card color="transparent" variant="flat">
-    <v-card v-if="interactions.length === 0" color="grey-darken-3" rounded="3" variant="flat">
-      <v-card-text class="text-medium-emphasis py-5">
-        <div class="d-flex align-center ga-2">
-          <v-icon color="white" icon="mdi-check-circle-outline" />
-          <span>{{ $t('interactions.empty') }}</span>
-        </div>
-      </v-card-text>
-    </v-card>
+  <v-card
+    :color="startupState || interactions.length === 0 ? 'grey-darken-3' : 'transparent'"
+    :rounded="interactions.length === 0 ? '3' : undefined"
+    variant="flat"
+  >
+    <DashboardStartupStatus :state="startupState" :title="$t('dashboard.customize.cards.interactions')" class="px-3 py-2" />
+    <v-card-text v-if="interactions.length === 0" class="d-flex align-center ga-2 text-medium-emphasis py-5">
+      <v-icon color="white" icon="mdi-check-circle-outline" />
+      <span>{{ $t('interactions.empty') }}</span>
+    </v-card-text>
 
     <v-list v-else bg-color="transparent" class="interaction-list py-0">
       <template v-for="interaction in interactions" :key="interaction.uuid">
@@ -152,6 +156,7 @@ function removeInteraction(uuid: string) {
               :color="interaction.state === 'active' ? 'white' : 'error'"
               size="small"
               :title="$t('interactions.cancel')"
+              :disabled="Boolean(startupState)"
               @click.stop="removeInteraction(interaction.uuid)"
             />
           </template>

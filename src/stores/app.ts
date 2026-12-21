@@ -15,8 +15,44 @@ interface BackendStatus {
   dashboardReady: boolean
 }
 
+function initialDashboardCardData() {
+  return {
+    interactions: [],
+    twitchUserList: { channel: null, updated_at: null, total: 0, streamer: [] as any[], moderator: [] as any[], vips: [] as any[], normal: [] as any[] },
+    channelPoints: {
+      active: [],
+      all: []
+    },
+    audioData: {},
+    audioOutputs: {},
+    audioPresets: {},
+    obsSceneData: [],
+    obsSceneDataByConnection: {} as Record<string, any[]>,
+    macros: {},
+    commands: {},
+    autoMacros: [],
+    rotatingScenes: {},
+    giveaway: {},
+    yoloboxData: {},
+    obsAudioData: {},
+    obsAudioDataByConnection: {} as Record<string, any>,
+    musicData: {},
+    musicCavaData: {},
+    musicPlaylist: {
+      files: [],
+      playlist_length: 0,
+      current_index: -1,
+      window_start: 0,
+      window_end: -1,
+    },
+    integrations: {},
+  }
+}
+
 export const useAppStore = defineStore('app', {
   state: () => ({
+    ...initialDashboardCardData(),
+    dashboardCardGeneration: 0,
     assets: {
       assets: [],
       wleds: []
@@ -33,22 +69,13 @@ export const useAppStore = defineStore('app', {
     },
     games: [],
     alerts: [],
-    interactions: [],
     websocket: {
       connected: false,
       connecting: false
     },
     shieldMode: false,
     twitchData: { channel: null, category: null, live: null },
-    twitchUserList: { channel: null, updated_at: null, total: 0, streamer: [] as any[], moderator: [] as any[], vips: [] as any[], normal: [] as any[] },
     currentGame: {},
-    channelPoints: {
-      active: [],
-      all: []
-    },
-    audioData: {},
-    audioOutputs: {},
-    audioPresets: {},
     dynamicData: {},
     systemInfo: {
       components: {},
@@ -59,31 +86,11 @@ export const useAppStore = defineStore('app', {
     connections: {},
     backendConfig: '',
     parsedBackendConfig: {},
-    obsSceneData: [],
-    obsSceneDataByConnection: {} as Record<string, any[]>,
     testMode: false,
     voices: {},
-    macros: {},
-    commands: {},
-    autoMacros: [],
-    rotatingScenes: {},
     events: {},
     variables: {},
-    giveaway: {},
-    yoloboxData: {},
-    obsAudioData: {},
-    obsAudioDataByConnection: {} as Record<string, any>,
-    musicData: {},
-    musicCavaData: {},
-    musicPlaylist: {
-      files: [],
-      playlist_length: 0,
-      current_index: -1,
-      window_start: 0,
-      window_end: -1,
-    },
     storage: {},
-    integrations: {},
     currencies: [] as any[],
     // Last batched user change from the backend; `seq` increases on every event.
     usersChanged: { seq: 0, changed: [] as string[], deleted: [] as string[], reset: false },
@@ -341,8 +348,26 @@ export const useAppStore = defineStore('app', {
       this.$patch(state => state.interactions = [...this.interactions])
     },
     setWebsocketConnected(connected: boolean) {
-      this.websocket.connected = connected
-      this.$patch(state => state.websocket.connected = connected)
+      const disconnected = this.websocket.connected && !connected
+
+      this.$patch(state => {
+        state.websocket.connected = connected
+        if (!disconnected) return
+
+        const integrations = state.integrations as { obs?: Record<string, unknown> }
+        const obsConnections = new Set([
+          ...Object.keys(integrations.obs ?? {}),
+          ...Object.keys(state.obsSceneDataByConnection),
+          ...Object.keys(state.obsAudioDataByConnection),
+        ])
+        const emptyCards = initialDashboardCardData()
+        // Keep the connection names so the dashboard retains its configured OBS cards.
+        emptyCards.obsSceneDataByConnection = Object.fromEntries(
+          Array.from(obsConnections, name => [name, []]),
+        )
+        Object.assign(state, emptyCards)
+        state.dashboardCardGeneration += 1
+      })
     },
     setWebsocketConnecting(connecting: boolean) {
       this.websocket.connecting = connecting

@@ -2,8 +2,10 @@
   <v-card>
     <v-toolbar flat density="compact">
       <v-toolbar-title class="d-flex align-center ga-2">
-        <v-icon icon="mdi-speaker-multiple" />
-        {{ $t('dashboard.customize.cards.audio_outputs') }}
+        <div class="d-flex align-center ga-2">
+          <v-icon icon="mdi-speaker-multiple" />
+          <DashboardStartupStatus :state="startupState" :title="$t('dashboard.customize.cards.audio_outputs')" show-title />
+        </div>
       </v-toolbar-title>
     </v-toolbar>
 
@@ -18,6 +20,7 @@
             <div class="text-body-2 font-weight-medium text-truncate flex-grow-1" :title="label(output)">{{ label(output) }}</div>
             <span class="text-caption text-medium-emphasis">{{ Math.round(volume(output) * 100) }}%</span>
             <v-btn
+              :disabled="Boolean(startupState)"
               :icon="isMuted(output) ? 'mdi-volume-variant-off' : 'mdi-volume-high'"
               :color="isMuted(output) ? 'error' : undefined"
               size="x-small"
@@ -32,7 +35,7 @@
             step="0.01"
             density="compact"
             hide-details
-            :disabled="isMuted(output)"
+            :disabled="Boolean(startupState) || isMuted(output)"
             @update:model-value="setDraft(output, Number($event))"
             @end="commitVolume(output)"
           />
@@ -43,10 +46,13 @@
 </template>
 
 <script lang="ts">
+import DashboardStartupStatus from '@/components/cards/DashboardStartupStatus.vue'
 import { mapState } from 'pinia'
 import { useAppStore } from '@/stores/app'
 import { getWebsocketClient } from '@/plugins/websocketInstance'
 export default {
+  components: { DashboardStartupStatus },
+  props: { startupState: { type: String, default: '' } },
   data() { return { drafts: {} as Record<string, number> } },
   computed: {
     ...mapState(useAppStore, ['getAudioOutputs', 'getAudioOutput']),

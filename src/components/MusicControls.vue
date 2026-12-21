@@ -4,11 +4,8 @@
     color="grey-darken-3"
     rounded
   >
-    <v-card-title>
-      {{ $t('music.title') }}
-    </v-card-title>
-
-    <v-card-text class="pt-0">
+    <v-card-text>
+      <DashboardStartupStatus :state="startupState" :title="$t('music.title')" class="mb-2" />
       <div class="music-player">
         <div class="music-player__header">
           <div class="music-player__track">
@@ -22,6 +19,7 @@
           </div>
 
           <v-switch
+            :disabled="Boolean(startupState)"
             class="music-player__song-requests"
             density="compact"
             :label="$t('music.songRequests')"
@@ -45,17 +43,20 @@
           </div>
 
           <v-btn
+            :disabled="Boolean(startupState)"
             icon="mdi-shuffle-variant"
             size="40"
             :color="isShuffleEnabled ? 'primary' : undefined"
             @click="callMusicApi('shuffle')"
           />
           <v-btn
+            :disabled="Boolean(startupState)"
             icon="mdi-skip-previous"
             size="40"
             @click="callMusicApi('back')"
           />
           <v-btn
+            :disabled="Boolean(startupState)"
             class="music-player__main-button"
             :icon="isPlaying ? 'mdi-pause' : 'mdi-play'"
             color="primary"
@@ -63,11 +64,13 @@
             @click="callMusicApi(isPlaying ? 'pause' : 'play')"
           />
           <v-btn
+            :disabled="Boolean(startupState)"
             icon="mdi-skip-next"
             size="40"
             @click="callMusicApi('next')"
           />
           <v-btn
+            :disabled="Boolean(startupState)"
             icon="mdi-repeat"
             size="40"
             :color="isLoopEnabled ? 'primary' : undefined"
@@ -119,6 +122,7 @@
             <template #append>
               <div class="d-flex align-center ga-1">
                 <v-btn
+                  :disabled="Boolean(startupState)"
                   v-if="!isCurrentSong(item)"
                   icon="mdi-play"
                   size="small"
@@ -128,6 +132,7 @@
                 />
 
                 <v-btn
+                  :disabled="Boolean(startupState)"
                   icon="mdi-delete"
                   size="small"
                   variant="text"
@@ -145,14 +150,17 @@
 
 
 <script lang="ts">
+import DashboardStartupStatus from '@/components/cards/DashboardStartupStatus.vue'
 import { defineComponent, nextTick } from 'vue'
 import { useAppStore } from '@/stores/app'
 import {getWebsocketClient} from "@/plugins/websocketInstance.ts";
 
 export default defineComponent({
   name: 'MusicControls',
+  components: { DashboardStartupStatus },
 
   props: {
+    startupState: { type: String, default: '' },
     pauseVisualizer: { type: Boolean, default: false },
   },
 
@@ -590,6 +598,7 @@ export default defineComponent({
     },
 
     async toggleSongRequest() {
+      if (this.startupState) return
       if (!this.getWebsocket) return
 
       this.sendMusicWebsocket('music_songrequest_toggle')

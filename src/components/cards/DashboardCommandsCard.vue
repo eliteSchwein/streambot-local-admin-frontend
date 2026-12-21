@@ -2,8 +2,10 @@
   <v-card>
     <v-toolbar flat density="compact">
       <v-toolbar-title class="d-flex align-center ga-2">
-        <v-icon icon="mdi-console-line" />
-        {{ $t('dashboard.customize.cards.commands') }}
+        <div class="d-flex align-center ga-2">
+          <v-icon icon="mdi-console-line" />
+          <DashboardStartupStatus :state="startupState" :title="$t('dashboard.customize.cards.commands')" show-title />
+        </div>
       </v-toolbar-title>
     </v-toolbar>
     <v-card-text class="pt-3">
@@ -14,7 +16,7 @@
             <div class="text-body-2 font-weight-medium text-truncate">!{{ item.name }}</div>
             <div class="text-caption text-medium-emphasis">{{ commandRuntimeEnabled(item) ? $t('common.enabled') : $t('common.disabled') }}</div>
           </div>
-          <v-switch :model-value="commandRuntimeEnabled(item)" density="compact" hide-details color="primary" :loading="Boolean(togglePending[item.name])" @update:model-value="toggleCommand(item, $event === true)" />
+          <v-switch :disabled="Boolean(startupState)" :model-value="commandRuntimeEnabled(item)" density="compact" hide-details color="primary" :loading="Boolean(togglePending[item.name])" @update:model-value="toggleCommand(item, $event === true)" />
         </div>
       </div>
     </v-card-text>
@@ -26,28 +28,33 @@
           <v-btn icon="mdi-close" variant="text" @click="pickerDialog=false" />
         </v-toolbar>
         <v-card-text>
-          <v-text-field v-model="pickerSearch" :label="$t('dashboard.commands.search')" prepend-inner-icon="mdi-magnify" clearable variant="outlined" density="compact" hide-details class="mb-3" />
+          <v-text-field :disabled="Boolean(startupState)" v-model="pickerSearch" :label="$t('dashboard.commands.search')" prepend-inner-icon="mdi-magnify" clearable variant="outlined" density="compact" hide-details class="mb-3" />
           <v-list density="compact" class="picker-list">
-            <v-list-item v-for="item in pickerCommandList" :key="item.name" :title="`!${item.name}`" @click="togglePicker(item.name)">
-              <template #prepend><v-checkbox-btn :model-value="pickerSelection.includes(item.name)" @click.stop="togglePicker(item.name)" /></template>
+            <v-list-item :disabled="Boolean(startupState)" v-for="item in pickerCommandList" :key="item.name" :title="`!${item.name}`" @click="togglePicker(item.name)">
+              <template #prepend><v-checkbox-btn :disabled="Boolean(startupState)" :model-value="pickerSelection.includes(item.name)" @click.stop="togglePicker(item.name)" /></template>
             </v-list-item>
           </v-list>
         </v-card-text>
-        <v-card-actions><v-spacer/><v-btn variant="text" @click="pickerDialog=false">{{ $t('common.cancel') }}</v-btn><v-btn color="primary" variant="tonal" prepend-icon="mdi-content-save" @click="savePicker">{{ $t('common.save') }}</v-btn></v-card-actions>
+        <v-card-actions><v-spacer/><v-btn variant="text" @click="pickerDialog=false">{{ $t('common.cancel') }}</v-btn><v-btn :disabled="Boolean(startupState)" color="primary" variant="tonal" prepend-icon="mdi-content-save" @click="savePicker">{{ $t('common.save') }}</v-btn></v-card-actions>
       </v-card>
     </v-dialog>
   </v-card>
 </template>
 
 <script lang="ts">
+import DashboardStartupStatus from '@/components/cards/DashboardStartupStatus.vue'
 import { mapState } from 'pinia'
 import { useAppStore } from '@/stores/app'
 import { getWebsocketClient } from '@/plugins/websocketInstance'
 
 type CommandEntry={name:string;command:any}
 export default {
+  components: { DashboardStartupStatus },
   name:'DashboardCommandsCard',
-  props:{ selectedCommands:{type:Array as ()=>string[],default:()=>[]} },
+  props: {
+    startupState: { type: String, default: '' },
+    selectedCommands: { type: Array as () => string[], default: () => [] },
+  },
   emits:['update:selectedCommands'],
   data(){return{pickerDialog:false,pickerSearch:'',pickerSelection:[] as string[],togglePending:{} as Record<string,boolean>}},
   computed:{

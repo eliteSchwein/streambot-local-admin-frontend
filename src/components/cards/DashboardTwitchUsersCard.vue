@@ -2,14 +2,17 @@
   <v-card>
     <v-toolbar flat density="compact">
       <v-toolbar-title class="d-flex align-center ga-2">
-        <v-icon icon="mdi-account-group-outline" />
-        {{ $t('dashboard.twitchUsers.title') }}
+        <div class="d-flex align-center ga-2">
+          <v-icon icon="mdi-account-group-outline" />
+          <DashboardStartupStatus :state="startupState" :title="$t('dashboard.twitchUsers.title')" show-title />
+        </div>
       </v-toolbar-title>
 
     </v-toolbar>
 
     <v-card-text class="pt-3">
       <v-text-field
+        :disabled="Boolean(startupState)"
         v-model="search"
         :label="$t('dashboard.twitchUsers.search')"
         prepend-inner-icon="mdi-magnify"
@@ -34,6 +37,7 @@
 
             <v-list density="compact" bg-color="transparent" class="pa-0">
               <v-list-item
+                :disabled="Boolean(startupState)"
                 v-for="user in group.users"
                 :key="`${group.role}:${user.id || user.login}`"
                 class="twitch-user-row"
@@ -76,6 +80,7 @@
         />
 
         <v-btn
+          :disabled="Boolean(startupState)"
           block
           color="primary"
           variant="tonal"
@@ -110,6 +115,7 @@
 </template>
 
 <script lang="ts">
+import DashboardStartupStatus from '@/components/cards/DashboardStartupStatus.vue'
 import { mapState } from 'pinia'
 import { useAppStore } from '@/stores/app'
 import UserDialog from '@/components/dialogs/UserDialog.vue'
@@ -135,7 +141,8 @@ type TwitchUserGroup = {
 
 export default {
   name: 'DashboardTwitchUsersCard',
-  components: { UserDialog },
+  components: { DashboardStartupStatus, UserDialog },
+  props: { startupState: { type: String, default: '' } },
 
   data() {
     return {

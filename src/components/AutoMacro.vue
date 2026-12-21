@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DashboardStartupStatus from '@/components/cards/DashboardStartupStatus.vue'
 import { computed } from 'vue'
 import { getWebsocketClient } from '@/plugins/websocketInstance'
 
@@ -6,6 +7,7 @@ const props = withDefaults(defineProps<{
   autoMacro: any
   mode?: 'dashboard' | 'editor'
   disabled?: boolean
+  startupState?: string
   deleting?: boolean
 }>(), {
   mode: 'dashboard',
@@ -90,7 +92,11 @@ function toggleAutoMacro(value: boolean | null) {
     />
 
     <v-toolbar-title class="d-flex align-center min-width-0" style="font-size: 1rem">
-      <span class="text-truncate">{{ autoMacroName }}</span>
+      <DashboardStartupStatus
+        :state="startupState"
+        :title="startupState ? $t('dashboard.customize.cards.auto_macros') : autoMacroName"
+        show-title
+      />
     </v-toolbar-title>
 
     <template #append>
@@ -98,6 +104,7 @@ function toggleAutoMacro(value: boolean | null) {
         hide-details
         density="compact"
         class="mr-3"
+        :disabled="disabled"
         :model-value="autoMacro?.enabled === true"
         @update:model-value="toggleAutoMacro"
         @click.stop

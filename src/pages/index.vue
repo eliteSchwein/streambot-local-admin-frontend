@@ -6,22 +6,6 @@
     elevation="0"
     color="transparent"
   >
-    <section v-if="startupInProgress.length" class="mx-4 mt-3" aria-labelledby="startup-components-heading">
-      <h2 id="startup-components-heading" class="text-subtitle-2 mb-1">
-        {{ $t('dashboard.startupComponents') }}
-      </h2>
-      <ul class="d-flex flex-wrap ga-2 pa-0" style="list-style: none">
-        <li v-for="component in startupInProgress" :key="component.id">
-          <v-chip
-            size="small"
-            variant="tonal"
-            :color="component.state === 'failed' ? 'error' : component.state === 'loading' ? 'primary' : undefined"
-          >
-            {{ startupComponentName(component.id) }} · {{ $t(`connectDialog.startup.states.${component.state}`) }}
-          </v-chip>
-        </li>
-      </ul>
-    </section>
     <div
       ref="dashboardBoard"
       class="dashboard-layout mx-4"
@@ -85,6 +69,7 @@
                   :title="$t('dashboard.customize.selectMacros')"
                   @mousedown.stop
                   @dragstart.prevent
+                  :disabled="Boolean(entry.startupState)"
                   @click.stop="openMacrosPicker"
                 />
                 <v-btn
@@ -95,6 +80,7 @@
                   :title="$t('dashboard.commands.select')"
                   @mousedown.stop
                   @dragstart.prevent
+                  :disabled="Boolean(entry.startupState)"
                   @click.stop="openCommandsPicker"
                 />
                 <v-btn
@@ -110,61 +96,57 @@
               </div>
             </div>
 
-            <div class="dashboard-card-content">
-            <v-card v-if="cardStartupState(entry.card.key)" role="status">
-              <v-card-title>{{ cardLabel(entry.card.key) }}</v-card-title>
-              <v-card-text>
-                <v-progress-circular
-                  v-if="cardStartupState(entry.card.key) === 'loading'"
-                  indeterminate
-                  aria-hidden="true"
-                  class="mr-2"
-                  :size="16"
-                  :width="2"
-                />
-                {{ $t(`connectDialog.startup.states.${cardStartupState(entry.card.key)}`) }}
-              </v-card-text>
-            </v-card>
-            <giveaway v-else-if="entry.card.key === 'giveaway'" />
-            <InteractionQueue v-else-if="entry.card.key === 'interactions'" />
+            <div :key="dashboardCardGeneration" class="dashboard-card-content">
+              <giveaway v-if="entry.card.key === 'giveaway'" :startup-state="entry.startupState" />
+              <InteractionQueue v-else-if="entry.card.key === 'interactions'" :startup-state="entry.startupState" />
 
-            <template v-else-if="entry.card.key === 'auto_macros'">
-              <v-alert
-                v-if="getAutoMacros.length === 0"
-                type="info"
-                color="gray-darken-3"
-                :text="$t('dashboard.noAutoMacros')"
-              />
-              <template v-else>
-                <template v-for="autoMacro in getAutoMacros" :key="autoMacro.name">
-                  <autoMacro :autoMacro="autoMacro" />
+              <template v-else-if="entry.card.key === 'auto_macros'">
+                <v-alert
+                  v-if="getAutoMacros.length === 0"
+                  type="info"
+                  color="gray-darken-3"
+                >
+                  <DashboardStartupStatus
+                    v-if="entry.startupState"
+                    :state="entry.startupState"
+                    :title="$t('dashboard.customize.cards.auto_macros')"
+                  />
+                  <template v-else>{{ $t('dashboard.noAutoMacros') }}</template>
+                </v-alert>
+                <template v-else>
+                  <autoMacro
+                    v-for="autoMacro in (entry.startupState ? getAutoMacros.slice(0, 1) : getAutoMacros)"
+                    :key="autoMacro.name"
+                    :autoMacro="autoMacro"
+                    :disabled="Boolean(entry.startupState)"
+                    :startup-state="entry.startupState"
+                  />
                 </template>
               </template>
-            </template>
 
-            <MusicControls v-else-if="entry.card.key === 'music'" :pause-visualizer="editMode" />
-            <DashboardMacrosCard
-              v-else-if="entry.card.key === 'macros'"
-              ref="dashboardMacrosCard"
-              :selected-macros="dashboardLayout.macro_names"
-              @update:selected-macros="updateSelectedMacros"
-            />
-            <DashboardChannelPointsCard v-else-if="entry.card.key === 'channel_points'" />
-            <DashboardRotatingScenesCard v-else-if="entry.card.key === 'rotating_scenes'" />
-            <DashboardYoloboxCard v-else-if="entry.card.key === 'yolobox'" />
-            <DashboardAudioOutputsCard v-else-if="entry.card.key === 'audio_outputs'" />
-            <DashboardBotAudioChannelsCard v-else-if="entry.card.key === 'bot_audio_channels'" />
-            <DashboardCommandsCard v-else-if="entry.card.key === 'commands'" ref="dashboardCommandsCard" :selected-commands="dashboardLayout.command_names" @update:selected-commands="updateSelectedCommands" />
-            <DashboardAudioPresetsCard v-else-if="entry.card.key === 'audio_presets'" />
-            <DashboardTwitchUsersCard v-else-if="entry.card.key === 'twitch_users'" />
-            <DashboardObsScenesCard
-              v-else-if="isObsSceneCard(entry.card.key)"
-              :connection="obsConnectionFromKey(entry.card.key)"
-            />
-            <DashboardObsAudioCard
-              v-else-if="isObsAudioCard(entry.card.key)"
-              :connection="obsConnectionFromKey(entry.card.key)"
-            />
+              <MusicControls v-else-if="entry.card.key === 'music'" :startup-state="entry.startupState" :pause-visualizer="editMode || !isWebsocketConnected || Boolean(entry.startupState)" />
+              <DashboardMacrosCard
+                v-else-if="entry.card.key === 'macros'" :startup-state="entry.startupState"
+                ref="dashboardMacrosCard"
+                :selected-macros="dashboardLayout.macro_names"
+                @update:selected-macros="updateSelectedMacros"
+              />
+              <DashboardChannelPointsCard v-else-if="entry.card.key === 'channel_points'" :startup-state="entry.startupState" />
+              <DashboardRotatingScenesCard v-else-if="entry.card.key === 'rotating_scenes'" :startup-state="entry.startupState" />
+              <DashboardYoloboxCard v-else-if="entry.card.key === 'yolobox'" :startup-state="entry.startupState" />
+              <DashboardAudioOutputsCard v-else-if="entry.card.key === 'audio_outputs'" :startup-state="entry.startupState" />
+              <DashboardBotAudioChannelsCard v-else-if="entry.card.key === 'bot_audio_channels'" :startup-state="entry.startupState" />
+              <DashboardCommandsCard v-else-if="entry.card.key === 'commands'" :startup-state="entry.startupState" ref="dashboardCommandsCard" :selected-commands="dashboardLayout.command_names" @update:selected-commands="updateSelectedCommands" />
+              <DashboardAudioPresetsCard v-else-if="entry.card.key === 'audio_presets'" :startup-state="entry.startupState" />
+              <DashboardTwitchUsersCard v-else-if="entry.card.key === 'twitch_users'" :startup-state="entry.startupState" />
+              <DashboardObsScenesCard
+                v-else-if="isObsSceneCard(entry.card.key)" :startup-state="entry.startupState"
+                :connection="obsConnectionFromKey(entry.card.key)"
+              />
+              <DashboardObsAudioCard
+                v-else-if="isObsAudioCard(entry.card.key)" :startup-state="entry.startupState"
+                :connection="obsConnectionFromKey(entry.card.key)"
+              />
             </div>
           </div>
 
@@ -288,6 +270,7 @@
 import { mapState } from 'pinia'
 import { useAppStore } from '@/stores/app'
 import Giveaway from '@/components/Giveaway.vue'
+import DashboardStartupStatus from '@/components/cards/DashboardStartupStatus.vue'
 import MusicControls from '@/components/MusicControls.vue'
 import InteractionQueue from '@/components/InteractionQueue.vue'
 import DashboardMacrosCard from '@/components/cards/DashboardMacrosCard.vue'
@@ -307,6 +290,7 @@ import eventBus from '@/eventBus.js'
 type DashboardCardKey = string
 
 const startupComponentByCard: Record<string, string> = {
+  giveaway: 'schedulers',
   interactions: 'schedulers',
   auto_macros: 'auto_macros',
   music: 'music_player',
@@ -367,6 +351,7 @@ function cloneDefaultLayout(): DashboardLayout {
 export default {
   components: {
     Giveaway,
+    DashboardStartupStatus,
     MusicControls,
     InteractionQueue,
     DashboardMacrosCard,
@@ -404,10 +389,7 @@ export default {
   },
 
   computed: {
-    ...mapState(useAppStore, ['getAutoMacros', 'getSettings', 'getIntegrations', 'getObsSceneDataByConnection', 'getObsAudioDataByConnection', 'startupComponents']),
-    startupInProgress() {
-      return this.startupComponents.filter(component => component.state !== 'ready')
-    },
+    ...mapState(useAppStore, ['getAutoMacros', 'getSettings', 'getIntegrations', 'getObsSceneDataByConnection', 'getObsAudioDataByConnection', 'startupComponents', 'dashboardCardGeneration', 'isWebsocketConnected']),
 
     obsConnectionNames(): string[] {
       const names = new Set<string>()
@@ -460,13 +442,13 @@ export default {
         .filter(group => group.cards.length > 0)
     },
 
-    dashboardColumns(): Array<Array<{ card: DashboardSection; columnIndex: number }>> {
+    dashboardColumns(): Array<Array<{ card: DashboardSection; columnIndex: number; startupState: string }>> {
       const count = Math.max(1, Math.min(3, this.dashboardColumnCount))
-      const columns = Array.from({ length: count }, () => [] as Array<{ card: DashboardSection; columnIndex: number }>)
+      const columns = Array.from({ length: count }, () => [] as Array<{ card: DashboardSection; columnIndex: number; startupState: string }>)
 
       for (const card of this.visibleCards) {
         const column = Math.min(Math.max(0, card.column), count - 1)
-        columns[column].push({ card, columnIndex: columns[column].length })
+        columns[column].push({ card, columnIndex: columns[column].length, startupState: this.cardStartupState(card.key) })
       }
 
       return columns
@@ -521,16 +503,12 @@ export default {
   },
 
   methods: {
-    startupComponentName(id: string) {
-      const key = `connectDialog.startup.components.${id}`
-      return this.$te(key) ? this.$t(key) : id.replace(/[_-]+/g, ' ')
-    },
     cardStartupState(key: string) {
       const component = this.isObsSceneCard(key) || this.isObsAudioCard(key)
         ? 'obs'
         : startupComponentByCard[key]
       const state = this.startupComponents.find(entry => entry.id === component)?.state
-      return state === 'pending' || state === 'loading' ? state : undefined
+      return state && state !== 'ready' ? 'loading' : ''
     },
     handleGlobalDragCleanup() {
       if (!this.draggedCard && this.dropTargetColumn < 0 && this.dropTargetIndex < 0) return

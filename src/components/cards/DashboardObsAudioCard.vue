@@ -2,8 +2,10 @@
   <v-card>
     <v-toolbar flat density="compact">
       <v-toolbar-title class="d-flex align-center ga-2 min-width-0">
-        <v-icon icon="mdi-tune-vertical" />
-        <span class="text-truncate">{{ $t('dashboard.customize.cards.obs_audio') }}</span>
+        <div class="d-flex align-center ga-2">
+          <v-icon icon="mdi-tune-vertical" />
+          <DashboardStartupStatus :state="startupState" :title="$t('dashboard.customize.cards.obs_audio')" show-title />
+        </div>
       </v-toolbar-title>
       <template #append>
         <v-chip size="x-small" variant="tonal">{{ connection }}</v-chip>
@@ -25,6 +27,7 @@
         :key="device.inputUuid"
       >
         <ObsAudioControl
+          :disabled="Boolean(startupState)"
           :device="device"
           :connection="connection"
           show-name
@@ -37,6 +40,7 @@
 </template>
 
 <script lang="ts">
+import DashboardStartupStatus from '@/components/cards/DashboardStartupStatus.vue'
 import { mapState } from 'pinia'
 import { useAppStore } from '@/stores/app'
 import ObsAudioControl from '@/components/obs/ObsAudioControl.vue'
@@ -45,8 +49,9 @@ import { getGlobalAudioDevices } from '@/helper/ObsAudioHelper'
 // Global OBS audio devices only; scene sources are controlled in the scenes card.
 export default {
   name: 'DashboardObsAudioCard',
-  components: { ObsAudioControl },
+  components: { DashboardStartupStatus, ObsAudioControl },
   props: {
+    startupState: { type: String, default: '' },
     connection: { type: String, default: 'default' },
   },
   computed: {

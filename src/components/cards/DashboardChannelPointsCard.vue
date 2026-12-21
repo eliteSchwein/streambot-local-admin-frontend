@@ -2,8 +2,10 @@
   <v-card>
     <v-toolbar flat density="compact">
       <v-toolbar-title class="d-flex align-center ga-2">
-        <v-icon icon="mdi-star-circle-outline" />
-        {{ $t('dashboard.customize.cards.channel_points') }}
+        <div class="d-flex align-center ga-2">
+          <v-icon icon="mdi-star-circle-outline" />
+          <DashboardStartupStatus :state="startupState" :title="$t('dashboard.customize.cards.channel_points')" show-title />
+        </div>
       </v-toolbar-title>
     </v-toolbar>
 
@@ -25,6 +27,7 @@
             </div>
           </div>
           <v-switch
+            :disabled="Boolean(startupState)"
             :model-value="point.active !== false"
             :loading="toggling === String(point.id ?? point.name)"
             density="compact"
@@ -41,11 +44,14 @@
 </template>
 
 <script lang="ts">
+import DashboardStartupStatus from '@/components/cards/DashboardStartupStatus.vue'
 import { mapState } from 'pinia'
 import { useAppStore } from '@/stores/app'
 import { getWebsocketClient } from '@/plugins/websocketInstance'
 
 export default {
+  components: { DashboardStartupStatus },
+  props: { startupState: { type: String, default: '' } },
   name: 'DashboardChannelPointsCard',
   data() { return { toggling: '' } },
   computed: {

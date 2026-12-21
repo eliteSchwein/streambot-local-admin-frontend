@@ -2,8 +2,10 @@
   <v-card>
     <v-toolbar flat density="compact">
       <v-toolbar-title class="d-flex align-center ga-2">
-        <v-icon icon="mdi-tune-variant" />
-        {{ $t('dashboard.customize.cards.audio_presets') }}
+        <div class="d-flex align-center ga-2">
+          <v-icon icon="mdi-tune-variant" />
+          <DashboardStartupStatus :state="startupState" :title="$t('dashboard.customize.cards.audio_presets')" show-title />
+        </div>
       </v-toolbar-title>
     </v-toolbar>
     <v-card-text class="pt-3">
@@ -14,7 +16,7 @@
             <div class="text-body-2 font-weight-medium text-truncate">{{ preset.name }}</div>
             <div v-if="presetSummary(preset)" class="text-caption text-medium-emphasis text-truncate">{{ presetSummary(preset) }}</div>
           </div>
-          <v-btn icon="mdi-play" size="small" variant="tonal" color="primary" :title="$t('dashboard.audio.applyPreset')" @click="applyPreset(preset.name)" />
+          <v-btn :disabled="Boolean(startupState)" icon="mdi-play" size="small" variant="tonal" color="primary" :title="$t('dashboard.audio.applyPreset')" @click="applyPreset(preset.name)" />
         </div>
       </div>
     </v-card-text>
@@ -22,11 +24,14 @@
 </template>
 
 <script lang="ts">
+import DashboardStartupStatus from '@/components/cards/DashboardStartupStatus.vue'
 import { mapState } from 'pinia'
 import { useAppStore } from '@/stores/app'
 import { getWebsocketClient } from '@/plugins/websocketInstance'
 
 export default {
+  components: { DashboardStartupStatus },
+  props: { startupState: { type: String, default: '' } },
   name: 'DashboardAudioPresetsCard',
   computed: {
     ...mapState(useAppStore, ['getAudioPresets']),
