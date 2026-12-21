@@ -1,13 +1,12 @@
 <template>
   <div v-if="user" class="d-flex align-center ga-3 px-4 pt-2">
-    <v-avatar size="40" color="grey-darken-2">
-      <v-img
-        v-if="user.profile_image_url"
-        :src="user.profile_image_url"
-        :alt="displayName"
-      />
-      <v-icon v-else icon="mdi-account" />
-    </v-avatar>
+    <TwitchUserAvatar
+      :user-id="user.user_id"
+      :login="user.login"
+      :image-url="user.profile_image_url"
+      :size="40"
+      fallback-icon="mdi-account"
+    />
 
     <div class="overflow-hidden">
       <div class="text-body-1 font-weight-medium text-truncate">{{ displayName }}</div>
@@ -17,7 +16,8 @@
 </template>
 
 <script lang="ts">
-import type {PropType} from 'vue'
+import type { PropType } from 'vue'
+import TwitchUserAvatar from '@/components/TwitchUserAvatar.vue'
 
 export type TwitchAuthProfile = {
   user_id: string
@@ -28,6 +28,7 @@ export type TwitchAuthProfile = {
 
 export default {
   name: 'TwitchAuthUser',
+  components: { TwitchUserAvatar },
   props: {
     user: {
       type: Object as PropType<TwitchAuthProfile | null>,

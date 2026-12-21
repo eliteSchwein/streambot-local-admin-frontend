@@ -19,9 +19,12 @@ import { loadTwitchProfileImage } from '@/helper/TwitchProfileImages'
 
 const props = withDefaults(defineProps<{
   userId?: string | number
+  login?: string
   imageUrl?: string
+  size?: number
   fallbackIcon?: string
 }>(), {
+  size: 28,
   fallbackIcon: 'mdi-account-outline',
 })
 
@@ -49,16 +52,19 @@ onBeforeUnmount(() => {
   visibilityObserver?.unobserve(element)
 })
 
-watch([visible, () => props.userId, () => props.imageUrl, isWebsocketConnected], ([shown, userId, imageUrl, connected], _, onCleanup) => {
-  fetchedUrl.value = ''
-  if (!shown || userId == null || imageUrl || !connected) return
+watch(
+  [visible, () => props.userId, () => props.login, () => props.imageUrl, isWebsocketConnected],
+  ([shown, userId, login, imageUrl, connected], _, onCleanup) => {
+    fetchedUrl.value = ''
+    if (!shown || imageUrl || !connected) return
 
-  let active = true
-  onCleanup(() => { active = false })
-  void loadTwitchProfileImage(String(userId)).then(url => {
-    if (active) fetchedUrl.value = url
-  })
-})
+    let active = true
+    onCleanup(() => { active = false })
+    void loadTwitchProfileImage(String(userId ?? '').trim(), login?.trim()).then(url => {
+      if (active) fetchedUrl.value = url
+    })
+  },
+)
 
 watch(src, () => { loadedUrl.value = '' })
 
@@ -69,8 +75,8 @@ function markLoaded(event: Event) {
 
 <template>
   <span ref="anchor" class="user-avatar" aria-hidden="true">
-    <v-avatar size="28" color="grey-darken-3">
-      <v-icon :icon="fallbackIcon" size="16" />
+    <v-avatar :size="size" color="grey-darken-3">
+      <v-icon :icon="fallbackIcon" :size="Math.round(size * 0.57)" />
       <img
         v-if="src"
         :key="src"

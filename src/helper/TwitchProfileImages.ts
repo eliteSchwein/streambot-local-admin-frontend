@@ -32,8 +32,13 @@ async function loadPendingImages() {
   loading = false
 }
 
-export function loadTwitchProfileImage(id: string): Promise<string> {
-  if (!/^\d{1,32}$/.test(id)) return Promise.resolve('')
+export function loadTwitchProfileImage(id: string, login?: string): Promise<string> {
+  if (!/^\d{1,32}$/.test(id)) {
+    if (!login) return Promise.resolve('')
+
+    return backendRequest<{ profile_image_url?: string }>('twitch_user_info', { user: login }, 20_000)
+      .then(profile => profile?.profile_image_url || '', () => '')
+  }
 
   const cached = cache.get(id)
   if (cached && cached.expiresAt > Date.now()) return Promise.resolve(cached.url)
