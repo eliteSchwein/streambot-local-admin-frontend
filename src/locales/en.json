@@ -944,7 +944,8 @@
       "lights": {
         "title": "Lights",
         "wled": "Wled",
-        "wledOff": "Wled Off"
+        "wledOff": "Wled Off",
+        "wledGet": "Get Wled state"
       },
       "system": {
         "title": "System",
@@ -1445,6 +1446,9 @@
       "restCleanup": {},
       "taskAccordionTemplateCleanup": {},
       "websocketCleanup": {},
+      "wledGet": {
+        "hint": "Stores the lamp's current state in this variable, e.g. wled_state.red, .brightness, .effect or .preset; .state holds the full WLED data. If the lamp cannot be reached, .ok is false."
+      },
       "wledOff": {
         "wledDevice": "WLED device",
         "thisTaskUsesThe": "This task uses the",

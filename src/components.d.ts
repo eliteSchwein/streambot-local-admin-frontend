@@ -240,6 +240,7 @@ declare module 'vue' {
     MacroWebsocketVisibilityTargetSelect: typeof import('./components/accordions/macro/web/MacroWebsocketVisibilityTargetSelect.vue')['default']
     MacroWledControlEditor: typeof import('./components/MacroWledControlEditor.vue')['default']
     MacroWledCustomTaskAccordion: typeof import('./components/accordions/macro/wled/MacroWledCustomTaskAccordion.vue')['default']
+    MacroWledGetTaskAccordion: typeof import('./components/accordions/macro/wled/MacroWledGetTaskAccordion.vue')['default']
     MacroWledOffTaskAccordion: typeof import('./components/accordions/macro/wled/MacroWledOffTaskAccordion.vue')['default']
     MacroWledSelect: typeof import('./components/MacroWledSelect.vue')['default']
     MacroYoloboxAudioAfvTaskAccordion: typeof import('./components/accordions/macro/yolobox/MacroYoloboxAudioAfvTaskAccordion.vue')['default']

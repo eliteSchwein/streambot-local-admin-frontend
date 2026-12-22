@@ -1,4 +1,5 @@
 export { default as MacroWledCustomTaskAccordion } from './MacroWledCustomTaskAccordion.vue'
+export { default as MacroWledGetTaskAccordion } from './MacroWledGetTaskAccordion.vue'
 export { default as MacroWledOffTaskAccordion } from './MacroWledOffTaskAccordion.vue'
 
 import type { MacroTaskPresetRegistration } from '../preset-registry-types'
@@ -21,5 +22,14 @@ export const wledMacroTaskPresets: MacroTaskPresetRegistration[] = [
     icon: "mdi-led-strip-variant-off",
     order: 131,
     create: () => ({ type: 'task', task: { channel: 'wled', method: 'off', data: { name: '' } } }),
+  },
+  {
+    path: [
+      { titleKey: "macro.presets.lights.title", icon: "mdi-led-on" },
+    ],
+    titleKey: "macro.presets.lights.wledGet",
+    icon: "mdi-lightbulb-question-outline",
+    order: 132,
+    create: () => ({ type: 'task', task: { channel: 'wled', method: 'get', data: { name: '', key: 'wled_state' } } }),
   },
 ]

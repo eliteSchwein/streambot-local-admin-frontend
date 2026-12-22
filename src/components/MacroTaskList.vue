@@ -534,6 +534,17 @@ export default {
             add(data.key, String(data.to ?? '').toLowerCase() === 'dec' ? 'number' : 'string')
           }
 
+          if (channel === 'wled' && method === 'get') {
+            const root = String(data.key || 'wled_state').trim()
+            const fields: Record<string, string> = {
+              ok: 'boolean', name: 'string', ip: 'string', on: 'boolean', brightness: 'number',
+              red: 'number', green: 'number', blue: 'number', white: 'number', effect: 'number',
+              preset: 'number', state: 'object', error: 'string',
+            }
+            add(root, 'object')
+            for (const [field, type] of Object.entries(fields)) add(`${root}.${field}`, type)
+          }
+
           if (channel === 'file' && method === 'read_folder') {
             add(data.key, 'array')
           }
@@ -902,6 +913,10 @@ export default {
 
       if (item?.task?.channel === 'wled' && item?.task?.method === 'off') {
         return 'MacroWledOffTaskAccordion'
+      }
+
+      if (item?.task?.channel === 'wled' && item?.task?.method === 'get') {
+        return 'MacroWledGetTaskAccordion'
       }
 
       if (item?.task?.channel === 'auto_macro') {

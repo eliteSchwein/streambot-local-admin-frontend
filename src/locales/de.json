@@ -944,7 +944,8 @@
       "lights": {
         "title": "Beleuchtung",
         "wled": "WLED",
-        "wledOff": "WLED aus"
+        "wledOff": "WLED aus",
+        "wledGet": "WLED-Status abrufen"
       },
       "system": {
         "title": "System",
@@ -1445,6 +1446,9 @@
       "restCleanup": {},
       "taskAccordionTemplateCleanup": {},
       "websocketCleanup": {},
+      "wledGet": {
+        "hint": "Speichert den aktuellen Zustand der Lampe in dieser Variable, z. B. wled_state.red, .brightness, .effect oder .preset; .state enthält die vollständigen WLED-Daten. Ist die Lampe nicht erreichbar, ist .ok false."
+      },
       "wledOff": {
         "wledDevice": "WLED-Gerät",
         "thisTaskUsesThe": "Diese Aufgabe verwendet die",
