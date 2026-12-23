@@ -10,6 +10,13 @@ export interface StartupComponent {
   state: StartupState
 }
 
+/** A moderator that has the cloud panel of this bot open. */
+export interface CloudModerator {
+  id: string
+  login: string
+  display_name: string
+}
+
 interface BackendStatus {
   ready: boolean
   dashboardReady: boolean
@@ -75,6 +82,7 @@ export const useAppStore = defineStore('app', {
     },
     shieldMode: false,
     twitchData: { channel: null, category: null, live: null },
+    cloudModerators: [] as CloudModerator[],
     currentGame: {},
     dynamicData: {},
     systemInfo: {
@@ -136,6 +144,7 @@ export const useAppStore = defineStore('app', {
     getCurrentGame: (state) => state.currentGame,
     isShieldActive: (state) => state.shieldMode,
     getTwitchData: (state) => state.twitchData,
+    getCloudModerators: (state) => state.cloudModerators,
     getTwitchUserList: (state) => state.twitchUserList,
     getChannelPoints: (state) => state.channelPoints,
     getAudioData: (state) => state.audioData,
@@ -384,6 +393,9 @@ export const useAppStore = defineStore('app', {
     setTwitchData(twitchData: any) {
       this.twitchData = twitchData ?? { channel: null, category: null, live: null }
       this.$patch(state => state.twitchData = this.twitchData)
+    },
+    setCloudModerators(moderators: unknown) {
+      this.cloudModerators = Array.isArray(moderators) ? moderators as CloudModerator[] : []
     },
     setTwitchUserList(userList: any) {
       const normalized = userList && typeof userList === 'object' ? userList : {}

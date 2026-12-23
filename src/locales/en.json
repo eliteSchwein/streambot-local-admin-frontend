@@ -2,6 +2,7 @@
   "navigation": {
     "status": {
       "throttled": "Throttled",
+      "cloudModerators": "Moderators in the cloud panel",
       "shield": "Shield",
       "savingPleaseWait": "Saving, please wait...",
       "updatesAvailable": "Updates available",

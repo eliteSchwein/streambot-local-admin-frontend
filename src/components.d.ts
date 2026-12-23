@@ -251,6 +251,7 @@ declare module 'vue' {
     MacroYoloboxOverlayTaskAccordion: typeof import('./components/accordions/macro/yolobox/MacroYoloboxOverlayTaskAccordion.vue')['default']
     MacroYoloboxVideoSourceTaskAccordion: typeof import('./components/accordions/macro/yolobox/MacroYoloboxVideoSourceTaskAccordion.vue')['default']
     MusicControls: typeof import('./components/MusicControls.vue')['default']
+    NavbarCloudModerators: typeof import('./components/navbar/NavbarCloudModerators.vue')['default']
     NavbarConnectionsButton: typeof import('./components/navbar/NavbarConnectionsButton.vue')['default']
     NavbarLiveStatusButton: typeof import('./components/navbar/NavbarLiveStatusButton.vue')['default']
     NavbarLiveViewCountButton: typeof import('./components/navbar/NavbarLiveViewCountButton.vue')['default']

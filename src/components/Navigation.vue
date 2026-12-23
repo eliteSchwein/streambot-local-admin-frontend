@@ -12,6 +12,7 @@ import NavbarLiveStatusButton from "@/components/navbar/NavbarLiveStatusButton.v
 import NavbarReloadStatus from "@/components/navbar/NavbarReloadStatus.vue";
 import NavbarUpdateStatus from "@/components/navbar/NavbarUpdateStatus.vue";
 import NavbarThrottleWarning from "@/components/navbar/NavbarThrottleWarning.vue";
+import NavbarCloudModerators from "@/components/navbar/NavbarCloudModerators.vue";
 import NavbarPowerButton from "@/components/navbar/NavbarPowerButton.vue";
 
 export default {
@@ -24,6 +25,7 @@ export default {
     NavbarReloadStatus,
     NavbarUpdateStatus,
     NavbarThrottleWarning,
+    NavbarCloudModerators,
     NavbarPowerButton,
   },
   data () {
@@ -519,6 +521,7 @@ export default {
     </template>
 
     <template v-if="!dashboardEditMode">
+      <NavbarCloudModerators />
       <NavbarThrottleWarning />
       <NavbarPowerButton />
     </template>
