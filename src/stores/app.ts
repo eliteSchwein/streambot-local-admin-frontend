@@ -10,7 +10,7 @@ export interface StartupComponent {
   state: StartupState
 }
 
-/** A moderator that has the cloud panel of this bot open. */
+/** A moderator that has the cloud panel of this bot open or was kicked from it. */
 export interface CloudModerator {
   id: string
   login: string
@@ -82,7 +82,7 @@ export const useAppStore = defineStore('app', {
     },
     shieldMode: false,
     twitchData: { channel: null, category: null, live: null },
-    cloudModerators: [] as CloudModerator[],
+    cloudModerators: { moderators: [] as CloudModerator[], kicked: [] as CloudModerator[] },
     currentGame: {},
     dynamicData: {},
     systemInfo: {
@@ -394,8 +394,9 @@ export const useAppStore = defineStore('app', {
       this.twitchData = twitchData ?? { channel: null, category: null, live: null }
       this.$patch(state => state.twitchData = this.twitchData)
     },
-    setCloudModerators(moderators: unknown) {
-      this.cloudModerators = Array.isArray(moderators) ? moderators as CloudModerator[] : []
+    setCloudModerators(data: any) {
+      const list = (value: unknown) => Array.isArray(value) ? value as CloudModerator[] : []
+      this.cloudModerators = { moderators: list(data?.moderators), kicked: list(data?.kicked) }
     },
     setTwitchUserList(userList: any) {
       const normalized = userList && typeof userList === 'object' ? userList : {}

@@ -3,6 +3,9 @@
     "status": {
       "throttled": "Throttled",
       "cloudModerators": "Moderators in the cloud panel",
+      "cloudKicked": "Kicked until the bot restarts",
+      "cloudKick": "Kick {name} from the cloud panel",
+      "cloudRestore": "Let {name} back in",
       "shield": "Shield",
       "savingPleaseWait": "Saving, please wait...",
       "updatesAvailable": "Updates available",
