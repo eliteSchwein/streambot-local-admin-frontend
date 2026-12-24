@@ -50,6 +50,7 @@
 
         <v-btn icon="mdi-close" variant="text" @click="$emit('update:modelValue', false)" />
       </v-toolbar>
+      <McpEditorNotice v-if="mcpKind" :kind="mcpKind" :file="entry?.path" />
 
       <v-card-text class="pa-3 overlay-editor-dialog__body">
         <v-alert
@@ -227,6 +228,8 @@ export default {
   props: {
     modelValue: { type: Boolean, default: false },
     entry: { type: Object as () => FileEntry | null, default: null },
+    /** Folder name in the MCP activity, when MCP clients can reach these files. */
+    mcpKind: { type: String, default: undefined },
     readMethod: { type: String, default: 'overlays_read_text' },
     updateMethod: { type: String, default: 'overlays_update_text' },
     publicPrefix: { type: String, default: '' },

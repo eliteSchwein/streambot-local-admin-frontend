@@ -7,6 +7,7 @@
       >
         {{ rotatingSceneName }}
       </div>
+      <McpMarker kind="rotating_scene" :file="rotatingScene?.file" :name="rotatingSceneName" />
 
       <v-chip
         size="x-small"

@@ -42,6 +42,7 @@
           @click="$emit('update:modelValue', false)"
         />
       </v-toolbar>
+      <McpEditorNotice kind="macro" :file="filePath" :name="name" />
 
       <v-card-text class="pa-0 macro-editor-dialog__body">
         <v-alert

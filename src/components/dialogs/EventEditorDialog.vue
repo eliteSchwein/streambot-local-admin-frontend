@@ -23,6 +23,8 @@
 
         <v-btn icon="mdi-close" variant="text" @click="$emit('update:modelValue', false)" />
       </v-toolbar>
+      <McpEditorNotice kind="macro" :file="macroFile" :name="configName" />
+      <McpEditorNotice kind="assets" :name="configName" />
 
       <v-divider />
 
@@ -138,6 +140,7 @@
 
 <script lang="ts">
 import { getWebsocketClient } from '@/plugins/websocketInstance'
+import { useAppStore } from '@/stores/app'
 import EventAssetAccordion from '@/components/accordions/EventAssetAccordion.vue'
 import EventMacroAccordion from '@/components/accordions/EventMacroAccordion.vue'
 import EventSimulationDialog from '@/components/dialogs/EventSimulationDialog.vue'
@@ -182,6 +185,10 @@ export default {
   computed: {
     configName(): string {
       return String(this.eventEntry?.configName ?? '')
+    },
+
+    macroFile(): string | undefined {
+      return (useAppStore().getMacros as Record<string, any>)[this.configName]?.file
     },
 
 

@@ -77,6 +77,7 @@ export default {
           {{ channelPoint.name }}
         </div>
       </div>
+      <McpMarker kind="channel_points" :file="channelPoint.file" :name="channelPoint.name" />
     </div>
 
     <div class="channel-point-row__actions">

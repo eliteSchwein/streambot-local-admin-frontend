@@ -25,6 +25,7 @@
 
         <v-btn icon="mdi-close" variant="text" @click="$emit('update:modelValue', false)" />
       </v-toolbar>
+      <McpEditorNotice kind="channel_points" :file="channelPoint?.file" :name="channelPoint?.name" />
 
       <v-card-text class="py-3 px-0">
         <v-alert

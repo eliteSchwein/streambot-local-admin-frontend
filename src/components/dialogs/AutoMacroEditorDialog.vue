@@ -42,6 +42,7 @@
           @click="$emit('update:modelValue', false)"
         />
       </v-toolbar>
+      <McpEditorNotice kind="auto_macro" :file="filePath" :name="name" />
 
       <v-divider />
 

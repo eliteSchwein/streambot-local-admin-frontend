@@ -1,4 +1,5 @@
 // Utilities
+import type { McpActivity } from '@/helper/McpActivity'
 import { defineStore } from 'pinia'
 import { setI18nLanguage } from '@/plugins/i18n'
 
@@ -82,6 +83,7 @@ export const useAppStore = defineStore('app', {
     },
     shieldMode: false,
     twitchData: { channel: null, category: null, live: null },
+    mcpActivity: [] as McpActivity[],
     cloudModerators: { moderators: [] as CloudModerator[], kicked: [] as CloudModerator[] },
     currentGame: {},
     dynamicData: {},
@@ -393,6 +395,9 @@ export const useAppStore = defineStore('app', {
     setTwitchData(twitchData: any) {
       this.twitchData = twitchData ?? { channel: null, category: null, live: null }
       this.$patch(state => state.twitchData = this.twitchData)
+    },
+    setMcpActivity(entries: unknown) {
+      this.mcpActivity = Array.isArray(entries) ? entries as McpActivity[] : []
     },
     setCloudModerators(data: any) {
       const list = (value: unknown) => Array.isArray(value) ? value as CloudModerator[] : []

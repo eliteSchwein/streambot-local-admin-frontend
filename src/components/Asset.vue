@@ -64,6 +64,7 @@ export default {
       >
         {{ name }}
       </div>
+      <McpMarker kind="assets" :file="asset.file" :name="name" />
     </div>
 
     <div class="asset-row__actions">

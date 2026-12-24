@@ -55,7 +55,7 @@
               <v-icon icon="mdi-variable" />
             </template>
 
-            <v-list-item-title>{{ variable.key }}</v-list-item-title>
+            <v-list-item-title>{{ variable.key }} <McpMarker kind="variable" :name="variable.key" /></v-list-item-title>
 
             <template #append>
               <div class="variables-list__actions">
@@ -126,7 +126,7 @@
               <v-icon icon="mdi-variable" />
             </template>
 
-            <v-list-item-title>{{ variable.key }}</v-list-item-title>
+            <v-list-item-title>{{ variable.key }} <McpMarker kind="variable" :name="variable.key" /></v-list-item-title>
 
             <template #append>
               <div class="variables-list__actions">

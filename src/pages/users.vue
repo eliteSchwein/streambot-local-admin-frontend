@@ -80,6 +80,7 @@
                 <div class="font-weight-medium">{{ item.display_name || item.login || item.id }}</div>
                 <div v-if="item.login" class="text-caption text-medium-emphasis">@{{ item.login }}</div>
               </div>
+              <McpMarker kind="users" :file="item.id" />
             </div>
           </template>
 

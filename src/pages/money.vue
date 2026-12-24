@@ -49,6 +49,7 @@
                 <div class="d-flex align-center ga-2 min-width-0">
                   <span class="text-truncate">{{ currency.name }}</span>
                   <v-chip size="x-small" variant="tonal">{{ currency.key }}</v-chip>
+                  <McpMarker kind="money" :file="String(currency.id)" :name="currency.key" />
                 </div>
                 <v-chip size="x-small" :color="currency.enabled ? 'success' : 'grey'" variant="tonal">
                   {{ currency.enabled ? $t('database.money.enabled') : $t('integrations.ui.status.disabled') }}

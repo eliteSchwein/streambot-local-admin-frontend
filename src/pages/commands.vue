@@ -60,6 +60,7 @@
             <div class="command-row__name text-truncate" :title="`!${item.name}`">
               !{{ item.name }}
             </div>
+            <McpMarker kind="commands" :file="item.file" :name="item.name" />
 
             <v-chip
               v-for="cost in commandCosts(item.command)"

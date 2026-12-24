@@ -12,6 +12,8 @@ import NavbarLiveStatusButton from "@/components/navbar/NavbarLiveStatusButton.v
 import NavbarReloadStatus from "@/components/navbar/NavbarReloadStatus.vue";
 import NavbarUpdateStatus from "@/components/navbar/NavbarUpdateStatus.vue";
 import NavbarThrottleWarning from "@/components/navbar/NavbarThrottleWarning.vue";
+import NavigationMcpMarker from "@/components/navbar/NavigationMcpMarker.vue";
+import NavbarMcpActivity from "@/components/navbar/NavbarMcpActivity.vue";
 import NavbarCloudModerators from "@/components/navbar/NavbarCloudModerators.vue";
 import NavbarPowerButton from "@/components/navbar/NavbarPowerButton.vue";
 
@@ -25,6 +27,8 @@ export default {
     NavbarReloadStatus,
     NavbarUpdateStatus,
     NavbarThrottleWarning,
+    NavbarMcpActivity,
+    NavigationMcpMarker,
     NavbarCloudModerators,
     NavbarPowerButton,
   },
@@ -170,6 +174,19 @@ export default {
       return this.$t('navigation.status.updateInProgressManager', {
         manager: this.updatingManagers.join(', ')
       })
+    },
+
+    /** What the MCP activity calls the items of this page. */
+    currentMcpKind() {
+      const page = this.$route.path.split('/').filter(Boolean)[0] ?? ''
+      const kinds = {
+        channelPoints: 'channel_points',
+        macros: 'macro',
+        automacros: 'auto_macro',
+        rotatingscenes: 'rotating_scene',
+        variables: 'variable',
+      }
+      return kinds[page] ?? page
     },
 
     currentRouteTitle() {
@@ -377,6 +394,7 @@ export default {
 
     <div class="topbar-title-group">
       <span class="topbar-page-title">{{ currentRouteTitle }}</span>
+      <NavigationMcpMarker v-if="currentMcpKind" class="topbar-mcp-marker" :kind="currentMcpKind" whole />
       <v-btn
         v-if="$route.path === '/'"
         class="dashboard-edit-button"
@@ -521,6 +539,7 @@ export default {
     </template>
 
     <template v-if="!dashboardEditMode">
+      <NavbarMcpActivity />
       <NavbarCloudModerators />
       <NavbarThrottleWarning />
       <NavbarPowerButton />
@@ -550,91 +569,123 @@ export default {
         prepend-icon="mdi-motion-play-outline"
         :title="$t('navigation.tabs.channelPoints')"
         color=""
-        to="/channelPoints"></v-list-item>
+        to="/channelPoints">
+        <template #append><NavigationMcpMarker kind="channel_points" /></template>
+      </v-list-item>
       <v-list-item
         prepend-icon="mdi-lightning-bolt"
         :title="$t('navigation.tabs.events')"
         color=""
-        to="/events"></v-list-item>
+        to="/events">
+        <template #append><NavigationMcpMarker kind="events" /></template>
+      </v-list-item>
       <v-list-item
         prepend-icon="mdi-console-line"
         :title="$t('navigation.tabs.commands')"
         color=""
-        to="/commands"></v-list-item>
+        to="/commands">
+        <template #append><NavigationMcpMarker kind="commands" /></template>
+      </v-list-item>
       <v-list-item
         prepend-icon="mdi-dialpad"
         :title="$t('navigation.tabs.macros')"
         color=""
-        to="/macros"></v-list-item>
+        to="/macros">
+        <template #append><NavigationMcpMarker kind="macro" /></template>
+      </v-list-item>
       <v-list-item
         prepend-icon="mdi-auto-mode"
         :title="$t('navigation.tabs.automacros')"
         color=""
-        to="/automacros"></v-list-item>
+        to="/automacros">
+        <template #append><NavigationMcpMarker kind="auto_macro" /></template>
+      </v-list-item>
       <v-list-item
         prepend-icon="mdi-filmstrip"
         :title="$t('navigation.tabs.rotatingscene')"
         color=""
-        to="/rotatingscenes"></v-list-item>
+        to="/rotatingscenes">
+        <template #append><NavigationMcpMarker kind="rotating_scene" /></template>
+      </v-list-item>
       <v-list-item
         prepend-icon="mdi-variable"
         :title="$t('navigation.tabs.variables')"
         color=""
-        to="/variables"></v-list-item>
+        to="/variables">
+        <template #append><NavigationMcpMarker kind="variable" /></template>
+      </v-list-item>
       <v-divider></v-divider>
       <v-list-subheader>{{ $t('navigation.sections.community') }}</v-list-subheader>
       <v-list-item
         prepend-icon="mdi-account-group-outline"
         :title="$t('navigation.tabs.users')"
         color=""
-        to="/users"></v-list-item>
+        to="/users">
+        <template #append><NavigationMcpMarker kind="users" /></template>
+      </v-list-item>
       <v-list-item
         prepend-icon="mdi-cash-multiple"
         :title="$t('navigation.tabs.money')"
         color=""
-        to="/money"></v-list-item>
+        to="/money">
+        <template #append><NavigationMcpMarker kind="money" /></template>
+      </v-list-item>
       <v-divider></v-divider>
       <v-list-subheader>{{ $t('navigation.sections.audio') }}</v-list-subheader>
       <v-list-item
         prepend-icon="mdi-volume-high"
         :title="$t('navigation.tabs.audio')"
         color=""
-        to="/audio"></v-list-item>
+        to="/audio">
+        <template #append><NavigationMcpMarker kind="audio" /></template>
+      </v-list-item>
       <v-list-item
         prepend-icon="mdi-music"
         :title="$t('navigation.tabs.music')"
         color=""
-        to="/music"></v-list-item>
+        to="/music">
+        <template #append><NavigationMcpMarker kind="music" /></template>
+      </v-list-item>
       <v-divider></v-divider>
       <v-list-subheader>{{ $t('navigation.sections.overlay') }}</v-list-subheader>
       <v-list-item
         prepend-icon="mdi-picture-in-picture-top-right"
         :title="$t('navigation.tabs.overlay')"
         color=""
-        to="/overlay"></v-list-item>
+        to="/overlay">
+        <template #append><NavigationMcpMarker kind="overlay" /></template>
+      </v-list-item>
       <v-list-item
         prepend-icon="mdi-palette"
         :title="$t('navigation.tabs.assets')"
         color=""
-        to="/assets"></v-list-item>
+        to="/assets">
+        <template #append><NavigationMcpMarker kind="assets" /></template>
+      </v-list-item>
       <v-list-item
         prepend-icon="mdi-multimedia"
         :title="$t('navigation.tabs.media')"
         color=""
-        to="/media"></v-list-item>
+        to="/media">
+        <template #append><NavigationMcpMarker kind="media" /></template>
+      </v-list-item>
       <v-divider></v-divider>
       <v-list-subheader>{{ $t('navigation.sections.streamingServices') }}</v-list-subheader>
       <v-list-item
         prepend-icon="mdi-gamepad-variant-outline"
         :title="$t('navigation.tabs.categories')"
         color=""
-        to="/categories"></v-list-item>
+        to="/categories">
+        <template #append><NavigationMcpMarker kind="categories" /></template>
+      </v-list-item>
       <v-list-item
         v-if="hasObsEnabled"
         prepend-icon="mdi-video-box"
         :title="$t('navigation.tabs.obs')"
         color=""
-        to="/obs"></v-list-item>
+        to="/obs">
+        <template #append><NavigationMcpMarker kind="obs" /></template>
+      </v-list-item>
       <v-list-item
         v-if="hasYoloboxEnabled"
         prepend-icon="mdi-video-box"
@@ -657,6 +708,7 @@ export default {
             <v-icon icon="mdi-server"></v-icon>
           </v-badge>
         </template>
+        <template #append><NavigationMcpMarker kind="system" /></template>
       </v-list-item>
       <v-list-item
         prepend-icon="mdi-cog"

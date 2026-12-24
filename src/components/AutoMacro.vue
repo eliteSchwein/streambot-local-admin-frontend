@@ -117,6 +117,7 @@ function toggleAutoMacro(value: boolean | null) {
       <div class="auto-macro-row__name text-truncate" :title="autoMacroName">
         {{ autoMacroName }}
       </div>
+      <McpMarker kind="auto_macro" :file="autoMacro?.file" :name="autoMacroName" />
 
       <v-chip
         size="x-small"

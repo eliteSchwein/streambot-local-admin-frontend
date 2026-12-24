@@ -492,6 +492,10 @@
         </div>
 
         <div class="integrations-masonry__item">
+          <McpIntegrationCard />
+        </div>
+
+        <div class="integrations-masonry__item">
           <v-card class="integration-card" color="grey-darken-4" elevation="0">
             <v-card-title class="d-flex align-center justify-space-between">
               <div class="d-flex align-center ga-2">

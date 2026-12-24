@@ -43,6 +43,7 @@
               <v-icon :icon="channelIcon(channelGroup.name)" />
               <span class="text-truncate">{{ channelLabel(channelGroup.name) }}</span>
               <v-chip size="x-small" variant="tonal">{{ channelGroup.count }}</v-chip>
+              <McpSign class="event-mcp-sign" :entries="mcpEntries(channelGroup.name, allEvents(channelGroup))" />
             </div>
           </v-expansion-panel-title>
 
@@ -65,6 +66,7 @@
                     <v-icon icon="mdi-folder-outline" />
                     <span class="text-truncate text-capitalize">{{ subchannelGroup.name }}</span>
                     <v-chip size="x-small" variant="tonal">{{ subchannelGroup.events.length }}</v-chip>
+                    <McpSign class="event-mcp-sign" :entries="mcpEntries(channelGroup.name, subchannelGroup.events)" />
                   </div>
                 </v-expansion-panel-title>
 
@@ -113,6 +115,7 @@
 import { getWebsocketClient } from '@/plugins/websocketInstance'
 import EventEntry from '@/components/EventEntry.vue'
 import EventEditorDialog from '@/components/dialogs/EventEditorDialog.vue'
+import { concernsEvent, listsEvents, type McpActivity } from '@/helper/McpActivity'
 import { mapState } from "pinia";
 import { useAppStore } from "@/stores/app";
 
@@ -182,7 +185,7 @@ export default {
   },
 
   computed: {
-    ...mapState(useAppStore, ['getEvents']),
+    ...mapState(useAppStore, ['getEvents', 'getMacros', 'mcpActivity']),
 
     eventList(): EventEntryData[] {
       // The backend owns the event ordering. Keep it intact so channel/event
@@ -261,6 +264,17 @@ export default {
 
 
   methods: {
+    allEvents(group: EventChannelGroup): EventEntryData[] {
+      return [...group.events, ...group.subchannels.flatMap(subchannel => subchannel.events)]
+    },
+
+    /** What MCP clients lately did with these events, so that a closed group shows it too. */
+    mcpEntries(channel: string, events: EventEntryData[]): McpActivity[] {
+      const macros = this.getMacros as Record<string, any>
+      return this.mcpActivity.filter((entry: McpActivity) => listsEvents(entry, channel) ||
+        events.some(event => concernsEvent(entry, event.configName, macros[event.configName]?.file)))
+    },
+
     syncSearchExpansion() {
       const searching = Boolean(String(this.searchQuery ?? '').trim())
 

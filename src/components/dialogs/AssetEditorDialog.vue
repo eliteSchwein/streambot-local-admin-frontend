@@ -1033,6 +1033,7 @@ export default {
           @click="$emit('update:modelValue', false)"
         />
       </v-toolbar>
+      <McpEditorNotice kind="assets" :file="asset?.file" :name="assetName" />
 
       <v-card-text>
         <v-alert

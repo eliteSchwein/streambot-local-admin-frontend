@@ -101,6 +101,8 @@ export default {
         </div>
       </div>
 
+      <McpMarker kind="macro" :file="macro.file" :name="name" />
+
       <v-icon
         v-if="hiddenFromCloud"
         icon="mdi-cloud-off-outline"

@@ -83,6 +83,7 @@
         >
           <template #append>
             <div class="d-flex align-center ga-1">
+              <McpMarker kind="music" :file="item.filename" />
               <v-btn
                 icon="mdi-play"
                 size="small"

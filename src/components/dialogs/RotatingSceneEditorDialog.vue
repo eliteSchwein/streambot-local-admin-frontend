@@ -42,6 +42,7 @@
           @click="$emit('update:modelValue', false)"
         />
       </v-toolbar>
+      <McpEditorNotice kind="rotating_scene" :file="filePath" :name="name" />
 
       <v-divider />
 

@@ -52,6 +52,7 @@ import NotifyCategoryLibraryUpdateMessage from "@/plugins/websocketEvents/websoc
 import NotifyTwitchDataMessage from "@/plugins/websocketEvents/websocketMessage/NotifyTwitchDataMessage.ts";
 import NotifyTwitchUserListMessage from "@/plugins/websocketEvents/websocketMessage/NotifyTwitchUserListMessage.ts";
 import NotifyThrottledMessage from "@/plugins/websocketEvents/websocketMessage/NotifyThrottledMessage.ts";
+import NotifyMcpActivityMessage from "@/plugins/websocketEvents/websocketMessage/NotifyMcpActivityMessage.ts";
 import NotifyCloudModeratorsMessage from "@/plugins/websocketEvents/websocketMessage/NotifyCloudModeratorsMessage.ts";
 
 const MESSAGE_TYPES = [
@@ -107,6 +108,7 @@ const MESSAGE_TYPES = [
   NotifyTwitchUserListMessage,
   NotifyThrottledMessage,
   NotifyCloudModeratorsMessage,
+  NotifyMcpActivityMessage,
 ] as const
 
 
@@ -164,6 +166,7 @@ const STATEFUL_METHODS = new Set<string>([
   'notify_twitch_user_list',
   'notify_currencies_update',
   'notify_cloud_moderators',
+  'notify_mcp_activity',
 ])
 
 function isPlainObject(value: any): value is Record<string, any> {

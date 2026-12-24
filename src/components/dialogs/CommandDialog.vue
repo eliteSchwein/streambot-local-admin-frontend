@@ -18,6 +18,7 @@
 
         <v-btn icon="mdi-close" variant="text" @click="$emit('update:modelValue', false)" />
       </v-toolbar>
+      <McpEditorNotice kind="commands" :file="commandEntry?.file" :name="commandEntry?.name" />
 
       <v-card-text class="px-0 py-3">
         <v-alert v-if="errorMessage" type="error" color="red-darken-3" class="mb-3 mx-3" :text="errorMessage" />

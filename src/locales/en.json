@@ -69,6 +69,39 @@
       "system": "System"
     }
   },
+  "mcpActivity": {
+    "title": "AI activity (last 10 minutes)",
+    "read": "{client} read this at {time}",
+    "change": "{client} changed this at {time}",
+    "run": "{client} ran this at {time}",
+    "reading": "{client} is reading this right now",
+    "editing": "{client} is editing this right now",
+    "running": "{client} is running this right now",
+    "changedWhileOpen": "{client} changed this file at {time}. This editor still shows the old version, and saving would overwrite the change. Close and reopen it to get the new version.",
+    "failed": "{client} tried this at {time}, but it failed",
+    "delete": "{client} deleted this at {time}",
+    "deleting": "{client} is deleting this right now",
+    "deletedWhileOpen": "{client} deleted this file at {time}. Saving would create it again.",
+    "kinds": {
+      "macro": "Macro",
+      "auto_macro": "Auto macro",
+      "commands": "Command",
+      "channel_points": "Channel points",
+      "rotating_scene": "Scene rotation",
+      "assets": "Asset",
+      "overlay": "Overlay",
+      "events": "Event",
+      "variable": "Variable",
+      "media": "Media",
+      "music": "Music",
+      "obs": "OBS",
+      "system": "System",
+      "audio": "Audio",
+      "users": "Users",
+      "money": "Money systems",
+      "categories": "Categories"
+    }
+  },
   "music": {
     "title": "Music",
     "songRequests": "Song Requests",
@@ -2729,6 +2762,77 @@
       },
       "wled": {
         "noneConfigured": "No WLED integrations configured yet."
+      },
+      "mcp": {
+        "changeProfile": "Change profile of {name}, now {profile}",
+        "profileChanged": "The profile of {name} was changed. Reconnect the client so it loads its new tools.",
+        "allowed": "Allowed:",
+        "notAllowed": "Not allowed:",
+        "abilities": {
+          "readFiles": "Read macros, auto macros, commands, rewards, assets and overlays",
+          "readState": "See events, variables, OBS scenes, media, music, audio and the live state",
+          "editFiles": "Create, change, move and upload files (except music)",
+          "deleteFiles": "Delete files (no whole folders)",
+          "editEvents": "Set up and delete what events do",
+          "editVariables": "Set and delete variables",
+          "runMacros": "Run macros and simulate events right away",
+          "controlObs": "Control OBS directly",
+          "everything": "Use the other bot functions, such as Twitch moderation",
+          "checkUpdates": "Look for updates",
+          "controlMusic": "Control and change music and audio, including songs and presets",
+          "installUpdates": "Install updates (only you, in this panel)",
+          "readUsers": "See viewers with notes, balances and transactions",
+          "editUsers": "Change and delete viewers and balances, save money systems",
+          "deleteMoney": "Delete whole money systems"
+        },
+        "profileNotes": {
+          "read_only": "Also sees viewer data and secrets written into macros, such as webhook addresses. Both go to the provider of the AI.",
+          "standard": "Changed macros run when their event or command fires. Deleted files are gone for good.",
+          "full_access": "Acts live on your stream. Only for clients you trust. Tokens stay in this panel."
+        },
+        "title": "MCP (AI access)",
+        "description": "Lets AI clients such as Claude Code work with this bot. Each client gets its own token.",
+        "running": "Running",
+        "stopped": "Not running",
+        "shownOnce": "Copy the token now, it is not shown again.",
+        "copy": "Copy {name}",
+        "name": "Client name",
+        "profile": "Profile",
+        "create": "Create token",
+        "empty": "No tokens yet.",
+        "lastUsed": "last used {time}",
+        "unused": "not used since the bot started",
+        "revoke": "Revoke",
+        "revokeToken": "Revoke token {name}",
+        "profiles": {
+          "read_only": "Read only",
+          "standard": "Standard",
+          "full_access": "Full access"
+        },
+        "profileHints": {
+          "read_only": "Can read macros, commands, events, variables and the state of the bot.",
+          "standard": "Can also change and delete files and variables, but run nothing directly. Changed macros still run when their event or command fires.",
+          "full_access": "Can do everything: run macros, control OBS directly and use every bot function."
+        },
+        "client": "Client",
+        "otherClient": "Other client",
+        "copyToken": "Copy token",
+        "showSetup": "Show setup",
+        "hideSetup": "Hide setup",
+        "setupTitle": "Set up {name}",
+        "placeholder": "Replace {placeholder} with your token. New tokens are filled in for you.",
+        "steps": {
+          "command": "Run in a terminal",
+          "file": "Add to {file}",
+          "values": "Enter in your client",
+          "check": "Check the setup",
+          "try": "Then try asking"
+        },
+        "examples": {
+          "read_only": "Which macros does my streambot have, and what do they do?",
+          "standard": "Read my streambot macros and add a chat command !hello that greets the user.",
+          "full_access": "Show me the OBS scenes of my streambot and switch to the idle scene."
+        }
       },
       "yolobox": {
         "autoDiscovery": "Auto discovery",

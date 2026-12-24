@@ -2,6 +2,7 @@
   <v-list-item v-bind="$attrs" class="event-entry-item" rounded="lg">
     <v-list-item-title class="text-truncate" :title="configName">
       {{ displayName }}
+      <McpMarker :matches="mcpMatches" />
     </v-list-item-title>
 
     <template #append>
@@ -38,6 +39,8 @@
 </template>
 
 <script lang="ts">
+import { useAppStore } from '@/stores/app'
+import { concernsEvent, type McpActivity } from '@/helper/McpActivity'
 import EventSimulationDialog from '@/components/dialogs/EventSimulationDialog.vue'
 
 export default {
@@ -61,7 +64,18 @@ export default {
     }
   },
 
+  methods: {
+    mcpMatches(entry: McpActivity): boolean {
+      return concernsEvent(entry, this.configName, this.macroFile)
+    },
+  },
+
   computed: {
+    /** An event runs the macro with its name. */
+    macroFile(): string | undefined {
+      return (useAppStore().getMacros as Record<string, any>)[this.configName]?.file
+    },
+
     configName(): string {
       return String(this.eventEntry?.configName ?? '')
     },

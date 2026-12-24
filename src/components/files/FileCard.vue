@@ -14,8 +14,11 @@
     />
 
     <v-card-text class="file-card__content pb-2">
-      <div class="text-subtitle-2 text-truncate" :title="entry.name">
-        {{ entry.name }}
+      <div class="d-flex align-center ga-2">
+        <div class="text-subtitle-2 text-truncate" :title="entry.name">
+          {{ entry.name }}
+        </div>
+        <McpMarker v-if="mcpKind && entry.type === 'file'" :kind="mcpKind" :file="entry.path" />
       </div>
 
       <div
@@ -127,6 +130,11 @@ export default {
     entry: {
       type: Object as () => FileEntry,
       required: true,
+    },
+    /** Folder name in the MCP activity, when MCP clients can reach these files. */
+    mcpKind: {
+      type: String,
+      default: undefined,
     },
     restApi: {
       type: String,

@@ -117,6 +117,7 @@
         >
           <FileCard
             :entry="item"
+            :mcp-kind="routeBase"
             :rest-api="getRestApi"
             :public-prefix="publicPrefix"
             :can-compress="canCompress"
@@ -251,6 +252,7 @@
       ref="overlayEditorDialog"
       v-model="editorDialog"
       :entry="selectedEditorEntry"
+      :mcp-kind="routeBase"
       :read-method="readTextMethod"
       :update-method="updateTextMethod"
       :public-prefix="publicPrefix"

@@ -69,6 +69,39 @@
       "system": "System"
     }
   },
+  "mcpActivity": {
+    "title": "KI-Aktivität (letzte 10 Minuten)",
+    "read": "{client} hat das um {time} gelesen",
+    "change": "{client} hat das um {time} geändert",
+    "run": "{client} hat das um {time} ausgeführt",
+    "reading": "{client} liest das gerade",
+    "editing": "{client} bearbeitet das gerade",
+    "running": "{client} führt das gerade aus",
+    "changedWhileOpen": "{client} hat diese Datei um {time} geändert. Dieser Editor zeigt noch die alte Version, Speichern würde die Änderung überschreiben. Schließe und öffne ihn erneut, um die neue Version zu laden.",
+    "failed": "{client} hat das um {time} versucht, es ist aber fehlgeschlagen",
+    "delete": "{client} hat das um {time} gelöscht",
+    "deleting": "{client} löscht das gerade",
+    "deletedWhileOpen": "{client} hat diese Datei um {time} gelöscht. Speichern würde sie wieder anlegen.",
+    "kinds": {
+      "macro": "Makro",
+      "auto_macro": "Auto-Makro",
+      "commands": "Befehl",
+      "channel_points": "Kanalpunkte",
+      "rotating_scene": "Szenenrotation",
+      "assets": "Asset",
+      "overlay": "Overlay",
+      "events": "Event",
+      "variable": "Variable",
+      "media": "Medien",
+      "music": "Musik",
+      "obs": "OBS",
+      "system": "System",
+      "audio": "Audio",
+      "users": "Nutzer",
+      "money": "Geldsysteme",
+      "categories": "Kategorien"
+    }
+  },
   "music": {
     "title": "Musik",
     "songRequests": "Songwünsche",
@@ -2729,6 +2762,77 @@
       },
       "wled": {
         "noneConfigured": "Noch keine WLED-Integrationen konfiguriert."
+      },
+      "mcp": {
+        "changeProfile": "Profil von {name} ändern, aktuell {profile}",
+        "profileChanged": "Das Profil von {name} wurde geändert. Verbinde das Programm neu, damit es seine neuen Werkzeuge lädt.",
+        "allowed": "Erlaubt:",
+        "notAllowed": "Nicht erlaubt:",
+        "abilities": {
+          "readFiles": "Makros, Auto-Makros, Befehle, Belohnungen, Assets und Overlays lesen",
+          "readState": "Events, Variablen, OBS-Szenen, Medien, Musik, Audio und den Live-Zustand sehen",
+          "editFiles": "Dateien erstellen, ändern, verschieben und hochladen (außer Musik)",
+          "deleteFiles": "Dateien löschen (keine ganzen Ordner)",
+          "editEvents": "Festlegen und löschen, was Events tun",
+          "editVariables": "Variablen setzen und löschen",
+          "runMacros": "Makros sofort starten und Events simulieren",
+          "controlObs": "OBS direkt steuern",
+          "everything": "Die anderen Funktionen des Bots benutzen, zum Beispiel Twitch-Moderation",
+          "checkUpdates": "Nach Updates suchen",
+          "controlMusic": "Musik und Audio steuern und ändern, auch Songs und Presets",
+          "installUpdates": "Updates installieren (nur du, in diesem Panel)",
+          "readUsers": "Zuschauer mit Notizen, Guthaben und Transaktionen sehen",
+          "editUsers": "Zuschauer und Guthaben ändern und löschen, Geldsysteme speichern",
+          "deleteMoney": "Ganze Geldsysteme löschen"
+        },
+        "profileNotes": {
+          "read_only": "Sieht auch Zuschauerdaten und Geheimnisse in Makros, zum Beispiel Webhook-Adressen. Beides geht an den Anbieter der KI.",
+          "standard": "Geänderte Makros laufen, sobald ihr Event oder Befehl auslöst. Gelöschte Dateien sind endgültig weg.",
+          "full_access": "Greift live in deinen Stream ein. Nur für Programme, denen du vertraust. Tokens verwaltest nur du hier."
+        },
+        "title": "MCP (KI-Zugriff)",
+        "description": "Lässt KI-Programme wie Claude Code mit diesem Bot arbeiten. Jedes Programm bekommt ein eigenes Token.",
+        "running": "Läuft",
+        "stopped": "Läuft nicht",
+        "shownOnce": "Kopiere das Token jetzt, es wird nicht noch einmal angezeigt.",
+        "copy": "{name} kopieren",
+        "name": "Name des Programms",
+        "profile": "Profil",
+        "create": "Token erstellen",
+        "empty": "Noch keine Tokens.",
+        "lastUsed": "zuletzt benutzt {time}",
+        "unused": "seit dem Start des Bots nicht benutzt",
+        "revoke": "Widerrufen",
+        "revokeToken": "Token {name} widerrufen",
+        "profiles": {
+          "read_only": "Nur lesen",
+          "standard": "Standard",
+          "full_access": "Vollzugriff"
+        },
+        "profileHints": {
+          "read_only": "Kann Makros, Befehle, Events, Variablen und den Zustand des Bots lesen.",
+          "standard": "Kann zusätzlich Dateien und Variablen ändern und löschen, aber nichts direkt ausführen. Geänderte Makros laufen trotzdem, sobald ihr Event oder Befehl auslöst.",
+          "full_access": "Kann alles: Makros starten, OBS direkt steuern und jede Funktion des Bots benutzen."
+        },
+        "client": "Programm",
+        "otherClient": "Anderes Programm",
+        "copyToken": "Token kopieren",
+        "showSetup": "Einrichtung anzeigen",
+        "hideSetup": "Einrichtung ausblenden",
+        "setupTitle": "{name} einrichten",
+        "placeholder": "Ersetze {placeholder} durch dein Token. Neue Tokens werden automatisch eingesetzt.",
+        "steps": {
+          "command": "Im Terminal ausführen",
+          "file": "In {file} eintragen",
+          "values": "Im Programm eintragen",
+          "check": "Einrichtung prüfen",
+          "try": "Danach zum Ausprobieren fragen"
+        },
+        "examples": {
+          "read_only": "Welche Makros hat mein Streambot und was machen sie?",
+          "standard": "Lies meine Streambot-Makros und füge einen Chatbefehl !hallo hinzu, der den User begrüßt.",
+          "full_access": "Zeig mir die OBS-Szenen meines Streambots und wechsle zur Idle-Szene."
+        }
       },
       "yolobox": {
         "autoDiscovery": "Automatische Erkennung",
