@@ -1,0 +1,1 @@
+import{Ct as e,Tt as t,lt as n}from"./vue-runtime-gaYczcc0.js";import{g as r}from"./dimensions-DwDpKNsQ.js";var i=r({eager:Boolean},`lazy`);function a(r,i){let a=e(!1),o=t(()=>a.value||r.eager||i.value);return n(i,()=>a.value=!0),{isBooted:a,hasContent:o,onAfterLeave:function(){r.eager||(a.value=!1)}}}export{a as n,i as t};
