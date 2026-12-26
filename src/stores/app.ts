@@ -107,6 +107,8 @@ export const useAppStore = defineStore('app', {
     currencies: [] as any[],
     // Last batched user change from the backend; `seq` increases on every event.
     usersChanged: { seq: 0, changed: [] as string[], deleted: [] as string[], reset: false },
+    /** Goes up whenever an interaction was added to the log. */
+    interactionLogRevision: 0,
     // Webcam cloud stream state (notify_webcam_update), null until loaded.
     webcam: null as any,
     settings: {},

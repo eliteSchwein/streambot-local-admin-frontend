@@ -53,7 +53,8 @@
       "system": "System",
       "categories": "Kategorien",
       "users": "Benutzer",
-      "money": "Währungssysteme"
+      "money": "Währungssysteme",
+      "log": "Protokoll"
     },
     "routes": {
       "dashboard": "Dashboard",
@@ -3332,6 +3333,29 @@
       "channel_point": "Kanalpunkt",
       "api": "API",
       "other": "Sonstige"
+    }
+  },
+  "interactionLog": {
+    "title": "Interaktionsprotokoll",
+    "description": "Was in deinem Stream lief, wer es ausgelöst hat und welches Geld dabei bewegt wurde. Interaktionen bleiben 90 Tage gespeichert. Belohnungen für Chatnachrichten und Zuschauzeit sind nicht aufgeführt.",
+    "search": "Interaktion, Benutzer oder Grund suchen",
+    "onlyMoney": "Nur mit Geld",
+    "empty": "Noch nichts vorhanden.",
+    "revert": "Rückgängig machen",
+    "reverted": "Rückgängig gemacht",
+    "balanceAfter": "Kontostand {balance}",
+    "newer": "Neuere",
+    "older": "Ältere",
+    "revertDescription": "Der Gegenbetrag wird gebucht. Alles, was seitdem passiert ist, bleibt bestehen.",
+    "shortage": "{user} hat nur noch {available} von {needed} {currency}.",
+    "nothingLeft": "{user} hat keine {currency} mehr, es kann nichts zurückgeholt werden.",
+    "takeRest": "{available} {currency} zurückholen",
+    "sources": {
+      "command": "Befehl",
+      "event": "Ereignis",
+      "channel_point": "Kanalpunkte",
+      "api": "API",
+      "money": "Geldänderung"
     }
   },
   "categoryLibrary": {

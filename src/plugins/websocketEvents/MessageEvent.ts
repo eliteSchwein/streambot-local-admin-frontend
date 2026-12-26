@@ -29,6 +29,7 @@ import NotifyAudioOutputUpdateMessage from "@/plugins/websocketEvents/websocketM
 import NotifyStorageUpdateMessage from "@/plugins/websocketEvents/websocketMessage/NotifyStorageUpdateMessage.ts";
 import NotifyIntegrationsUpdateMessage from "@/plugins/websocketEvents/websocketMessage/NotifyIntegrationsUpdateMessage.ts";
 import NotifyCurrenciesUpdateMessage from "@/plugins/websocketEvents/websocketMessage/NotifyCurrenciesUpdateMessage.ts";
+import NotifyInteractionLogUpdateMessage from "@/plugins/websocketEvents/websocketMessage/NotifyInteractionLogUpdateMessage.ts";
 import NotifyUsersChangedMessage from "@/plugins/websocketEvents/websocketMessage/NotifyUsersChangedMessage.ts";
 import NotifyStartupUpdateMessage from "@/plugins/websocketEvents/websocketMessage/NotifyStartupUpdateMessage";
 import NotifySettingsUpdateMessage from "@/plugins/websocketEvents/websocketMessage/NotifySettingsUpdateMessage.ts";
@@ -86,6 +87,7 @@ const MESSAGE_TYPES = [
   NotifyIntegrationsUpdateMessage,
   NotifyCurrenciesUpdateMessage,
   NotifyUsersChangedMessage,
+  NotifyInteractionLogUpdateMessage,
   NotifySettingsUpdateMessage,
   NotifyStartupUpdateMessage,
   NotifyPlaylistUpdateMessage,

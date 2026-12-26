@@ -213,7 +213,8 @@ export default {
         settings: 'settings',
         categories: 'categories',
         users: 'users',
-        money: 'money'
+        money: 'money',
+        log: 'log'
       };
 
       const titleKey = titleMap[firstPathPart] || firstPathPart;
@@ -614,6 +615,11 @@ export default {
         to="/variables">
         <template #append><NavigationMcpMarker kind="variable" /></template>
       </v-list-item>
+      <v-list-item
+        prepend-icon="mdi-history"
+        :title="$t('navigation.tabs.log')"
+        color=""
+        to="/log" />
       <v-divider></v-divider>
       <v-list-subheader>{{ $t('navigation.sections.community') }}</v-list-subheader>
       <v-list-item

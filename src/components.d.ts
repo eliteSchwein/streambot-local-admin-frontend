@@ -283,6 +283,7 @@ declare module 'vue' {
     OverlayEditorDialog: typeof import('./components/dialogs/OverlayEditorDialog.vue')['default']
     PowerDialog: typeof import('./components/dialogs/PowerDialog.vue')['default']
     RestoreBackupDialog: typeof import('./components/dialogs/RestoreBackupDialog.vue')['default']
+    RevertMoneyDialog: typeof import('./components/dialogs/RevertMoneyDialog.vue')['default']
     RotatingScene: typeof import('./components/RotatingScene.vue')['default']
     RotatingSceneDeleteConfirmDialog: typeof import('./components/dialogs/RotatingSceneDeleteConfirmDialog.vue')['default']
     RotatingSceneEditorDialog: typeof import('./components/dialogs/RotatingSceneEditorDialog.vue')['default']

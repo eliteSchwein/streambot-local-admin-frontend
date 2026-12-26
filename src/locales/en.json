@@ -53,7 +53,8 @@
       "system": "System",
       "categories": "Categories",
       "users": "Users",
-      "money": "Money systems"
+      "money": "Money systems",
+      "log": "Log"
     },
     "routes": {
       "dashboard": "Dashboard",
@@ -3332,6 +3333,29 @@
       "channel_point": "Channel point",
       "api": "API",
       "other": "Other"
+    }
+  },
+  "interactionLog": {
+    "title": "Interaction log",
+    "description": "What ran on your stream, who started it and which money it moved. Interactions are kept for 90 days. Chat message and watch time rewards are not listed.",
+    "search": "Search interaction, user or reason",
+    "onlyMoney": "Only with money",
+    "empty": "Nothing here yet.",
+    "revert": "Revert",
+    "reverted": "Reverted",
+    "balanceAfter": "balance {balance}",
+    "newer": "Newer",
+    "older": "Older",
+    "revertDescription": "The opposite amount is booked. Everything that happened since stays.",
+    "shortage": "{user} only has {available} of {needed} {currency} left.",
+    "nothingLeft": "{user} has no {currency} left, so nothing can be taken back.",
+    "takeRest": "Take {available} {currency}",
+    "sources": {
+      "command": "Command",
+      "event": "Event",
+      "channel_point": "Channel point",
+      "api": "API",
+      "money": "Money change"
     }
   },
   "categoryLibrary": {

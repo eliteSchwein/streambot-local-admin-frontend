@@ -1,0 +1,56 @@
+import { backendRequest } from '@/plugins/backendRequest'
+
+/** `money` is a money change without an interaction, such as one from the admin panel. */
+export type LogSource = 'command' | 'event' | 'channel_point' | 'api' | 'money'
+export type LogState = 'finished' | 'cancelled' | 'failed'
+
+export interface MoneyChange {
+  id: number
+  user_id: string
+  login: string
+  display_name: string
+  currency: string
+  currency_name: string
+  delta: number
+  balance_after: number
+  reason: string
+  created_at: string
+  /** Both sides of a transfer have the same one. */
+  transfer_id: string | null
+  /** The change that this one takes back. */
+  reverts: number | null
+  reverted_by: number | null
+}
+
+export interface LogEntry {
+  key: string
+  name: string
+  source: LogSource
+  state: LogState
+  user_id: string | null
+  user_name: string
+  error: string | null
+  created_at: string
+  finished_at: string | null
+  transactions: MoneyChange[]
+}
+
+export type RevertResult =
+  | { status: 'okay' }
+  | { status: 'insufficient_funds', user_name: string, currency_name: string, available: number, needed: number }
+
+export function loadInteractionLog(params: { search: string, only_money: boolean, limit: number, offset: number }) {
+  return backendRequest<{ entries: LogEntry[], more: boolean }>('interaction_log', params)
+}
+
+/** `partial` takes what is left when the user has already spent some of it. */
+export function revertMoneyChange(id: number, partial: boolean) {
+  return backendRequest<RevertResult>('interaction_log_revert', { id, partial })
+}
+
+export const canRevert = (change: MoneyChange) => change.reverts === null && change.reverted_by === null
+
+/** What a revert of `change` takes back: the change, or both sides of its transfer. */
+export function revertedTogether(change: MoneyChange, all: MoneyChange[]): MoneyChange[] {
+  return change.transfer_id ? all.filter(other => other.transfer_id === change.transfer_id && other.reverts === null) : [change]
+}
