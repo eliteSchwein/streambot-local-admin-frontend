@@ -1,4 +1,5 @@
 // Utilities
+import type { DashboardCard } from '@/helper/DashboardCards'
 import type { McpActivity } from '@/helper/McpActivity'
 import { defineStore } from 'pinia'
 import { setI18nLanguage } from '@/plugins/i18n'
@@ -84,6 +85,8 @@ export const useAppStore = defineStore('app', {
     shieldMode: false,
     twitchData: { channel: null, category: null, live: null },
     mcpActivity: [] as McpActivity[],
+    /** `null` until the backend sent them. */
+    dashboardCards: null as DashboardCard[] | null,
     cloudModerators: { moderators: [] as CloudModerator[], kicked: [] as CloudModerator[] },
     currentGame: {},
     dynamicData: {},
@@ -395,6 +398,9 @@ export const useAppStore = defineStore('app', {
     setTwitchData(twitchData: any) {
       this.twitchData = twitchData ?? { channel: null, category: null, live: null }
       this.$patch(state => state.twitchData = this.twitchData)
+    },
+    setDashboardCards(cards: unknown) {
+      this.dashboardCards = Array.isArray(cards) ? cards as DashboardCard[] : []
     },
     setMcpActivity(entries: unknown) {
       this.mcpActivity = Array.isArray(entries) ? entries as McpActivity[] : []

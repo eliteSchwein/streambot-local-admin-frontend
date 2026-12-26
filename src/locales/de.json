@@ -88,6 +88,7 @@
       "commands": "Befehl",
       "channel_points": "Kanalpunkte",
       "rotating_scene": "Szenenrotation",
+      "dashboard_card": "Dashboard-Karte",
       "assets": "Asset",
       "overlay": "Overlay",
       "events": "Event",
@@ -2094,6 +2095,41 @@
           "ban": "{user} wurde gebannt.",
           "unban": "Ban/Timeout für {user} wurde aufgehoben."
         }
+      }
+    },
+    "customCards": {
+      "create": "Neue Karte",
+      "editTitle": "Karte bearbeiten: {name}",
+      "name": "Name",
+      "icon": "Icon",
+      "color": "Farbe",
+      "type": "Typ",
+      "id": "ID",
+      "idHint": "Buchstaben, Ziffern, _ und -. Makros erhalten sie als ${'{'}control{'}'}",
+      "label": "Beschriftung",
+      "variable": "Variable",
+      "variableHint": "Speichert den Wert. Overlays und Makros können ihn verwenden.",
+      "macro": "Makro ausführen",
+      "min": "Minimum",
+      "max": "Maximum",
+      "step": "Schrittweite",
+      "options": "Optionen",
+      "value": "Wert",
+      "image": "Bild",
+      "addOption": "Option hinzufügen",
+      "addControl": "Element hinzufügen",
+      "moveUp": "Nach oben",
+      "moveDown": "Nach unten",
+      "apply": "Übernehmen",
+      "deleteConfirm": "Diese Karte endgültig löschen?",
+      "types": {
+        "button": "Button",
+        "picker": "Auswahl",
+        "switch": "Schalter",
+        "slider": "Schieberegler",
+        "text": "Text",
+        "color": "Farbe",
+        "value": "Wert anzeigen"
       }
     }
   },

@@ -84,6 +84,16 @@
                   @click.stop="openCommandsPicker"
                 />
                 <v-btn
+                  v-if="customCard(entry.card.key)"
+                  icon="mdi-pencil"
+                  size="x-small"
+                  variant="text"
+                  :title="$t('common.edit')"
+                  @mousedown.stop
+                  @dragstart.prevent
+                  @click.stop="openCardEditor(entry.card.key)"
+                />
+                <v-btn
                   icon="mdi-close"
                   size="x-small"
                   variant="text"
@@ -139,6 +149,10 @@
               <DashboardCommandsCard v-else-if="entry.card.key === 'commands'" :startup-state="entry.startupState" ref="dashboardCommandsCard" :selected-commands="dashboardLayout.command_names" @update:selected-commands="updateSelectedCommands" />
               <DashboardAudioPresetsCard v-else-if="entry.card.key === 'audio_presets'" :startup-state="entry.startupState" />
               <DashboardTwitchUsersCard v-else-if="entry.card.key === 'twitch_users'" :startup-state="entry.startupState" />
+              <DashboardCustomCard
+                v-else-if="customCard(entry.card.key)" :startup-state="entry.startupState"
+                :card="customCard(entry.card.key)!"
+              />
               <DashboardObsScenesCard
                 v-else-if="isObsSceneCard(entry.card.key)" :startup-state="entry.startupState"
                 :connection="obsConnectionFromKey(entry.card.key)"
@@ -193,6 +207,9 @@
         min-width="280"
         open-strategy="multiple"
       >
+        <v-list-item prepend-icon="mdi-plus" :title="$t('dashboard.customCards.create')" @click="openCardEditor()" />
+        <v-divider class="my-1" />
+
         <v-list-item
           v-for="card in hiddenRegularCards"
           :key="card.key"
@@ -239,6 +256,8 @@
       </v-list>
     </v-menu>
 
+    <DashboardCardEditorDialog v-if="cardEditorOpen" v-model="cardEditorOpen" :card="editedCard" @saved="cardSaved" />
+
     <div v-if="editMode" class="dashboard-editor-floating">
       <v-card class="dashboard-editor-dock" elevation="8">
         <div class="d-flex align-center ga-2 flex-wrap">
@@ -284,6 +303,9 @@ import DashboardObsAudioCard from '@/components/cards/DashboardObsAudioCard.vue'
 import DashboardCommandsCard from '@/components/cards/DashboardCommandsCard.vue'
 import DashboardAudioPresetsCard from '@/components/cards/DashboardAudioPresetsCard.vue'
 import DashboardTwitchUsersCard from '@/components/cards/DashboardTwitchUsersCard.vue'
+import DashboardCustomCard from '@/components/cards/DashboardCustomCard.vue'
+import DashboardCardEditorDialog from '@/components/dialogs/DashboardCardEditorDialog.vue'
+import { customCardKey, isCustomCardKey, type DashboardCard } from '@/helper/DashboardCards'
 import { getWebsocketClient } from '@/plugins/websocketInstance'
 import eventBus from '@/eventBus.js'
 
@@ -365,6 +387,8 @@ export default {
     DashboardCommandsCard,
     DashboardAudioPresetsCard,
     DashboardTwitchUsersCard,
+    DashboardCustomCard,
+    DashboardCardEditorDialog,
   },
 
   data() {
@@ -385,11 +409,13 @@ export default {
       addCardInsertTarget: null as null | { column: number; index: number },
       addCardMenuX: 0,
       addCardMenuY: 0,
+      cardEditorOpen: false,
+      editedCard: undefined as DashboardCard | undefined,
     }
   },
 
   computed: {
-    ...mapState(useAppStore, ['getAutoMacros', 'getSettings', 'getIntegrations', 'getObsSceneDataByConnection', 'getObsAudioDataByConnection', 'startupComponents', 'dashboardCardGeneration', 'isWebsocketConnected']),
+    ...mapState(useAppStore, ['getAutoMacros', 'getSettings', 'getIntegrations', 'getObsSceneDataByConnection', 'getObsAudioDataByConnection', 'startupComponents', 'dashboardCards', 'dashboardCardGeneration', 'isWebsocketConnected']),
 
     obsConnectionNames(): string[] {
       const names = new Set<string>()
@@ -403,6 +429,10 @@ export default {
       return Array.from(names).filter(Boolean).sort((a, b) => a.localeCompare(b))
     },
 
+    customCardKeys(): string[] {
+      return (this.dashboardCards ?? []).map(card => customCardKey(card.file))
+    },
+
     obsConnectionSignature(): string {
       return this.obsConnectionNames.join('\u0000')
     },
@@ -411,6 +441,7 @@ export default {
       return [
         ...STATIC_CARD_KEYS,
         ...this.obsConnectionNames.flatMap(name => [`obs_scene:${name}`, `obs_audio:${name}`]),
+        ...this.customCardKeys,
       ]
     },
 
@@ -463,6 +494,9 @@ export default {
     obsConnectionSignature() {
       this.syncDynamicCards()
     },
+    customCardKeys() {
+      this.syncDynamicCards()
+    },
     localAdminDashboardSetting: {
       deep: true,
       immediate: true,
@@ -506,7 +540,7 @@ export default {
     cardStartupState(key: string) {
       const component = this.isObsSceneCard(key) || this.isObsAudioCard(key)
         ? 'obs'
-        : startupComponentByCard[key]
+        : isCustomCardKey(key) ? 'macros' : startupComponentByCard[key]
       const state = this.startupComponents.find(entry => entry.id === component)?.state
       return state && state !== 'ready' ? 'loading' : ''
     },
@@ -537,7 +571,32 @@ export default {
       component?.openPicker?.()
     },
 
+    isCustomCardKey,
+
+    customCard(key: DashboardCardKey): DashboardCard | undefined {
+      return this.dashboardCards?.find(card => customCardKey(card.file) === key)
+    },
+
+    openCardEditor(key?: DashboardCardKey) {
+      this.editedCard = key ? this.customCard(key) : undefined
+      this.addCardMenuOpen = false
+      this.cardEditorOpen = true
+    },
+
+    /** A new card goes where the menu was opened. */
+    cardSaved(file: string) {
+      if (this.editedCard) return
+      const key = customCardKey(file)
+      // The answer can be faster than the update with the new card.
+      if (!this.dashboardLayout.sections.some(section => section.key === key)) {
+        this.dashboardLayout.sections.push({ key, visible: false, column: 2, order: this.dashboardLayout.sections.length })
+      }
+      this.showCard(key, this.addCardInsertTarget)
+      this.addCardInsertTarget = null
+    },
+
     cardLabel(key: DashboardCardKey) {
+      if (isCustomCardKey(key)) return this.customCard(key)?.name ?? key
       if (key === 'rotating_scenes') {
         return String(this.$t('rotatingScenes.headerTitle'))
       }
@@ -551,6 +610,7 @@ export default {
     },
 
     cardIcon(key: DashboardCardKey) {
+      if (isCustomCardKey(key)) return this.customCard(key)?.icon || 'mdi-card-text-outline'
       if (this.isObsSceneCard(key)) return 'mdi-video-switch-outline'
       if (this.isObsAudioCard(key)) return 'mdi-tune-vertical'
       const icons: Record<string, string> = {
@@ -577,12 +637,14 @@ export default {
 
     syncDynamicCards() {
       const allowed = new Set(this.allCardKeys)
-      const next = this.dashboardLayout.sections.filter(section => allowed.has(section.key))
+      // Before the cards arrived nobody knows which ones are gone.
+      const next = this.dashboardLayout.sections.filter(section => allowed.has(section.key) || (this.dashboardCards === null && isCustomCardKey(section.key)))
       let changed = next.length !== this.dashboardLayout.sections.length
 
       for (const key of this.allCardKeys) {
         if (next.some(section => section.key === key)) continue
-        next.push({ key, visible: false, column: 2, order: next.length })
+        // A new card shows up by itself, also when an MCP client made it.
+        next.push({ key, visible: isCustomCardKey(key), column: 2, order: next.length })
         changed = true
       }
 
@@ -602,12 +664,12 @@ export default {
 
       const sourceObsKeys = sourceSections
         .map(section => String(section?.key ?? ''))
-        .filter(key => this.isObsSceneCard(key) || this.isObsAudioCard(key))
+        .filter(key => this.isObsSceneCard(key) || this.isObsAudioCard(key) || (this.dashboardCards === null && isCustomCardKey(key)))
       const normalizedKeys = Array.from(new Set([...this.allCardKeys, ...sourceObsKeys]))
 
       for (const key of normalizedKeys) {
         const fallback = DEFAULT_DASHBOARD_LAYOUT.sections.find(section => section.key === key)
-          ?? { key, visible: false, column: 2, order: normalizedSections.length }
+          ?? { key, visible: isCustomCardKey(key), column: 2, order: normalizedSections.length }
         const source = sourceSections.find(section => section?.key === key)
 
         if (source && hasColumns) {
@@ -804,7 +866,7 @@ export default {
     },
 
     openAddCardAt(column: number, index: number, event?: MouseEvent) {
-      if (this.draggedCard || this.hiddenCards.length === 0) return
+      if (this.draggedCard) return
       this.addCardInsertTarget = { column, index }
       this.addCardOpenedGroups = []
       this.addCardMenuX = Number(event?.clientX ?? 0)
@@ -857,6 +919,7 @@ export default {
 
     resetDashboard() {
       this.dashboardLayout = cloneDefaultLayout()
+      this.syncDynamicCards()
       this.queueSaveLayout(true)
     },
 

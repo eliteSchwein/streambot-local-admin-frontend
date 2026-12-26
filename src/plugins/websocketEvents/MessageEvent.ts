@@ -39,6 +39,7 @@ import NotifyUpdateManagerMessage from "@/plugins/websocketEvents/websocketMessa
 import NotifyServiceReloadMessage from "@/plugins/websocketEvents/websocketMessage/NotifyServiceReloadMessage.ts";
 import NotifyOllamaUpdateMessage from "@/plugins/websocketEvents/websocketMessage/NotifyOllamaUpdateMessage.ts";
 import NotifyWebcamUpdateMessage from "@/plugins/websocketEvents/websocketMessage/NotifyWebcamUpdateMessage.ts";
+import NotifyDashboardCardsUpdateMessage from "@/plugins/websocketEvents/websocketMessage/NotifyDashboardCardsUpdateMessage.ts";
 import NotifyRotatingSceneUpdateMessage from "@/plugins/websocketEvents/websocketMessage/NotifyRotatingSceneUpdateMessage.ts";
 import NotifyEventsUpdateMessage from "@/plugins/websocketEvents/websocketMessage/NotifyEventsUpdateMessage.ts";
 import NotifyAudioPresetsUpdateMessage from "@/plugins/websocketEvents/websocketMessage/NotifyAudioPresetsUpdateMessage.ts";
@@ -95,6 +96,7 @@ const MESSAGE_TYPES = [
   NotifyOllamaUpdateMessage,
   NotifyWebcamUpdateMessage,
   NotifyRotatingSceneUpdateMessage,
+  NotifyDashboardCardsUpdateMessage,
   NotifyEventsUpdateMessage,
   NotifyAudioPresetsUpdateMessage,
   NotifyDynamicDataUpdateMessage,
@@ -140,6 +142,7 @@ const STATEFUL_METHODS = new Set<string>([
   'notify_auto_macros_update',
   'notify_rotating_scene_update',
   'notify_rotating_scene_runtime_update',
+  'notify_dashboard_cards_update',
   'notify_variables_update',
   'notify_giveaway_update',
   'notify_yolobox_update',

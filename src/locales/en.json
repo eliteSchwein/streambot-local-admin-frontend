@@ -88,6 +88,7 @@
       "commands": "Command",
       "channel_points": "Channel points",
       "rotating_scene": "Scene rotation",
+      "dashboard_card": "Dashboard card",
       "assets": "Asset",
       "overlay": "Overlay",
       "events": "Event",
@@ -2094,6 +2095,41 @@
           "ban": "{user} was banned.",
           "unban": "The ban/timeout for {user} was removed."
         }
+      }
+    },
+    "customCards": {
+      "create": "New card",
+      "editTitle": "Edit card: {name}",
+      "name": "Name",
+      "icon": "Icon",
+      "color": "Color",
+      "type": "Type",
+      "id": "ID",
+      "idHint": "Letters, digits, _ and -. Macros get it as ${'{'}control{'}'}",
+      "label": "Label",
+      "variable": "Variable",
+      "variableHint": "Stores the value. Overlays and macros can use it.",
+      "macro": "Run macro",
+      "min": "Minimum",
+      "max": "Maximum",
+      "step": "Step",
+      "options": "Options",
+      "value": "Value",
+      "image": "Image",
+      "addOption": "Add option",
+      "addControl": "Add control",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "apply": "Apply",
+      "deleteConfirm": "Delete this card for good?",
+      "types": {
+        "button": "Button",
+        "picker": "Picker",
+        "switch": "Switch",
+        "slider": "Slider",
+        "text": "Text",
+        "color": "Color",
+        "value": "Show a value"
       }
     }
   },
