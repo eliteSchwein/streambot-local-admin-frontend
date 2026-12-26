@@ -17,6 +17,8 @@ export interface DashboardControl {
   type: DashboardControlType
   label?: string
   icon?: string
+  /** Path in the media folder, only for a button. */
+  image?: string
   color?: string
   variable?: string
   macro?: string
@@ -114,6 +116,7 @@ export function cleanCard(card: DashboardCardDefinition): DashboardCardDefinitio
         color: filled(control.color),
         variable: type === 'button' ? undefined : filled(control.variable),
         macro: type === 'value' ? undefined : filled(control.macro),
+        ...(type === 'button' && { image: filled(control.image) }),
         ...(type === 'picker' && {
           options: (control.options ?? []).map(option => ({
             value: option.value.trim(), label: filled(option.label), image: filled(option.image), color: filled(option.color),

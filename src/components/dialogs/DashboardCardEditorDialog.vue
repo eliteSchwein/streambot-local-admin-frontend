@@ -33,7 +33,22 @@
             <v-text-field v-model="control.icon" :label="$t('dashboard.customCards.icon')" :prepend-inner-icon="control.icon || undefined" placeholder="mdi-star" variant="outlined" density="comfortable" hide-details />
             <ColorPickerField :model-value="control.color ?? ''" :label="$t('dashboard.customCards.color')" hide-details @update:model-value="control.color = $event" />
             <v-combobox
-              v-if="control.type !== 'button'"
+              v-if="control.type === 'button'"
+              v-model="control.image"
+              :items="images"
+              :loading="loadingImages"
+              :label="$t('dashboard.customCards.image')"
+              variant="outlined"
+              density="comfortable"
+              hide-details
+              clearable
+            >
+              <template v-if="control.image" #prepend-inner>
+                <img :src="mediaUrl(store.getRestApi, control.image)" alt="" class="dashboard-card-editor__thumbnail">
+              </template>
+            </v-combobox>
+            <v-combobox
+              v-else
               v-model="control.variable"
               :items="variableNames"
               :label="$t('dashboard.customCards.variable')"

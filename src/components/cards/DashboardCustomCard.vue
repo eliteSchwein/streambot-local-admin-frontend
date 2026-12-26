@@ -10,12 +10,36 @@
       <McpMarker kind="dashboard_card" :file="card.file" :name="card.name" />
     </v-toolbar>
 
-    <v-card-text class="d-flex flex-column ga-4 pt-3">
-      <v-alert v-if="error" type="error" color="red-darken-3" density="compact" closable :text="error" @click:close="error = ''" />
+    <v-card-text class="d-flex flex-wrap ga-4 pt-3">
+      <v-alert v-if="error" type="error" color="red-darken-3" density="compact" closable class="custom-card-control" :text="error" @click:close="error = ''" />
 
-      <div v-for="control in card.controls" :key="control.id">
+      <div
+        v-for="control in card.controls"
+        :key="control.id"
+        :class="control.type === 'button' && control.image ? 'custom-card-tile' : 'custom-card-control'"
+      >
+        <button
+          v-if="control.type === 'button' && control.image"
+          type="button"
+          class="custom-card-option custom-card-option--button"
+          :style="{ borderColor: control.color }"
+          :aria-label="label(control)"
+          :aria-busy="running.has(control.id)"
+          :disabled="disabled || running.has(control.id)"
+          @click="use(control, null)"
+        >
+          <span class="custom-card-option__preview">
+            <img :src="mediaUrl(store.getRestApi, control.image)" alt="" loading="lazy">
+          </span>
+          <span v-if="control.label || control.icon" class="custom-card-option__label">
+            <v-icon v-if="control.icon" :icon="control.icon" size="18" />
+            {{ control.label }}
+          </span>
+          <v-progress-circular v-if="running.has(control.id)" class="custom-card-option__progress" indeterminate size="32" />
+        </button>
+
         <v-btn
-          v-if="control.type === 'button'"
+          v-else-if="control.type === 'button'"
           block
           variant="tonal"
           :color="control.color || 'primary'"
@@ -174,6 +198,17 @@ function useDraft(control: DashboardControl) {
 </script>
 
 <style scoped>
+.custom-card-control {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+/* Buttons with a picture that follow each other share a row. */
+.custom-card-tile {
+  flex: 0 1 160px;
+  min-width: 96px;
+}
+
 .custom-card-options {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
@@ -189,6 +224,18 @@ function useDraft(control: DashboardControl) {
   border-radius: 8px;
   background: rgba(var(--v-theme-grey-darken-4), .72);
   cursor: pointer;
+}
+
+.custom-card-option--button {
+  position: relative;
+  width: 100%;
+}
+
+
+.custom-card-option__progress {
+  position: absolute;
+  inset: 0;
+  margin: auto;
 }
 
 .custom-card-option:disabled {
