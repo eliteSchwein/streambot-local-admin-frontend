@@ -3389,7 +3389,11 @@
         "bits": "Bits reward",
         "raid": "Raid reward"
       }
-    }
+    },
+    "revertVariableDescription": "The old value is set again.",
+    "revertVariableDelete": "The variable did not exist before, so it is deleted.",
+    "variableChanged": "The variable has been changed since. Its current value is lost:",
+    "overwrite": "Overwrite anyway"
   },
   "categoryLibrary": {
     "title": "Category Library",

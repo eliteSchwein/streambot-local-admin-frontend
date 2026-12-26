@@ -28,6 +28,9 @@ export interface VariableChange {
   old_value: unknown
   /** `null`: the variable was deleted. */
   new_value: unknown
+  is_revert: boolean
+  reverted: boolean
+  can_revert: boolean
   created_at: string
 }
 
@@ -56,6 +59,20 @@ export function loadInteractionLog(params: { search: string, only_money: boolean
 /** `partial` takes what is left when the user has already spent some of it. */
 export function revertMoneyChange(id: number, partial: boolean) {
   return backendRequest<RevertResult>('interaction_log_revert', { id, partial })
+}
+
+export type VariableRevertResult = { status: 'okay' } | { status: 'changed', current: unknown }
+
+/** `overwrite` puts the old value back even when the variable has changed since. */
+export function revertVariableChange(key: string, index: number, overwrite: boolean) {
+  return backendRequest<VariableRevertResult>('interaction_log_revert_variable', { key, index, overwrite })
+}
+
+/** A value of a variable as text; `missing` is for a variable that does not exist. */
+export function variableText(value: unknown, missing: string): string {
+  if (value === null || value === undefined) return missing
+  if (value === '') return '""'
+  return typeof value === 'object' ? JSON.stringify(value) : String(value)
 }
 
 export const canRevert = (change: MoneyChange) => change.reverts === null && change.reverted_by === null

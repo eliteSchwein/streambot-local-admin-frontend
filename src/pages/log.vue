@@ -38,12 +38,15 @@
           <v-btn v-else-if="canRevert(change)" size="small" variant="tonal" prepend-icon="mdi-undo" @click="askRevert(change, entry)">{{ $t('interactionLog.revert') }}</v-btn>
         </div>
 
-        <div v-for="(change, index) in entry.variables" :key="`variable-${index}`" class="log-change d-flex flex-wrap align-center ga-2 mt-2">
-          <v-icon icon="mdi-variable" size="18" class="text-medium-emphasis" />
+        <div v-for="(change, index) in entry.variables" :key="`variable-${index}`" class="log-change d-flex flex-wrap align-center ga-2 mt-2" :class="{ 'log-change--reverted': change.reverted }">
+          <v-icon :icon="change.is_revert ? 'mdi-undo' : 'mdi-variable'" size="18" class="text-medium-emphasis" />
           <strong>{{ change.key }}</strong>
-          <span class="log-value text-medium-emphasis" :title="valueText(change.old_value, 'unset')">{{ valueText(change.old_value, 'unset') }}</span>
+          <span class="log-value text-medium-emphasis" :title="variableText(change.old_value, $t('interactionLog.unset'))">{{ variableText(change.old_value, $t('interactionLog.unset')) }}</span>
           <v-icon icon="mdi-arrow-right" size="16" />
-          <span class="log-value" :title="valueText(change.new_value, 'deleted')">{{ valueText(change.new_value, 'deleted') }}</span>
+          <span class="log-value" :title="variableText(change.new_value, $t('interactionLog.deleted'))">{{ variableText(change.new_value, $t('interactionLog.deleted')) }}</span>
+          <v-spacer />
+          <v-chip v-if="change.reverted" size="x-small">{{ $t('interactionLog.reverted') }}</v-chip>
+          <v-btn v-else-if="change.can_revert" size="small" variant="tonal" prepend-icon="mdi-undo" @click="revertingVariable = { entry: entry.key, index, change }">{{ $t('interactionLog.revert') }}</v-btn>
         </div>
       </v-card>
 
@@ -55,6 +58,7 @@
     </v-card-text>
 
     <RevertMoneyDialog v-if="revertOpen" v-model="revertOpen" :changes="reverting" @reverted="load(true)" />
+    <RevertVariableDialog v-if="revertingVariable" v-bind="revertingVariable" @close="revertingVariable = null" @reverted="load(true)" />
   </v-card>
 </template>
 
@@ -63,7 +67,8 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAppStore } from '@/stores/app'
 import RevertMoneyDialog from '@/components/dialogs/RevertMoneyDialog.vue'
-import { canRevert, loadInteractionLog, revertedTogether, type LogEntry, type LogSource, type MoneyChange } from '@/helper/InteractionLog'
+import RevertVariableDialog from '@/components/dialogs/RevertVariableDialog.vue'
+import { canRevert, loadInteractionLog, revertedTogether, variableText, type LogEntry, type LogSource, type MoneyChange, type VariableChange } from '@/helper/InteractionLog'
 import { interactionText } from '@/helper/InteractionText'
 
 const PAGE_SIZE = 25
@@ -83,6 +88,7 @@ const loading = ref(false)
 const error = ref('')
 const revertOpen = ref(false)
 const reverting = ref<MoneyChange[]>([])
+const revertingVariable = ref<{ entry: string, index: number, change: VariableChange } | null>(null)
 
 let request = 0
 let searchTimer: ReturnType<typeof setTimeout> | undefined
@@ -119,12 +125,6 @@ function askRevert(change: MoneyChange, entry: LogEntry) {
 function title(entry: LogEntry): string {
   const text = entry.name || entry.transactions[0]?.reason
   return text ? interactionText(text) : t(`interactionLog.sources.${entry.source}`)
-}
-
-function valueText(value: unknown, missing: 'unset' | 'deleted'): string {
-  if (value === null || value === undefined) return t(`interactionLog.${missing}`)
-  if (value === '') return '""'
-  return typeof value === 'object' ? JSON.stringify(value) : String(value)
 }
 
 const signed = (value: number) => value.toLocaleString(locale.value, { signDisplay: 'exceptZero' })

@@ -3389,7 +3389,11 @@
         "bits": "Bits-Belohnung",
         "raid": "Raid-Belohnung"
       }
-    }
+    },
+    "revertVariableDescription": "Der alte Wert wird wieder gesetzt.",
+    "revertVariableDelete": "Die Variable gab es vorher nicht, sie wird deshalb gelöscht.",
+    "variableChanged": "Die Variable wurde seitdem geändert. Ihr aktueller Wert geht verloren:",
+    "overwrite": "Trotzdem überschreiben"
   },
   "categoryLibrary": {
     "title": "Kategorienbibliothek",
