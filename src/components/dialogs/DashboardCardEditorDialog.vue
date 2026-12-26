@@ -32,21 +32,7 @@
             <v-text-field v-model="control.label" :label="$t('dashboard.customCards.label')" variant="outlined" density="comfortable" hide-details />
             <v-text-field v-model="control.icon" :label="$t('dashboard.customCards.icon')" :prepend-inner-icon="control.icon || undefined" placeholder="mdi-star" variant="outlined" density="comfortable" hide-details />
             <ColorPickerField :model-value="control.color ?? ''" :label="$t('dashboard.customCards.color')" hide-details @update:model-value="control.color = $event" />
-            <v-combobox
-              v-if="control.type === 'button'"
-              v-model="control.image"
-              :items="images"
-              :loading="loadingImages"
-              :label="$t('dashboard.customCards.image')"
-              variant="outlined"
-              density="comfortable"
-              hide-details
-              clearable
-            >
-              <template v-if="control.image" #prepend-inner>
-                <img :src="mediaUrl(store.getRestApi, control.image)" alt="" class="dashboard-card-editor__thumbnail">
-              </template>
-            </v-combobox>
+            <MediaImageField v-if="control.type === 'button'" v-model="control.image" :images="images" :loading="loadingImages" :label="$t('dashboard.customCards.image')" />
             <v-combobox
               v-else
               v-model="control.variable"
@@ -70,11 +56,7 @@
             <div v-for="(option, optionIndex) in control.options" :key="keyOf(option)" class="dashboard-card-editor__option mb-3">
               <v-text-field v-model="option.value" :label="$t('dashboard.customCards.value')" variant="outlined" density="compact" hide-details />
               <v-text-field v-model="option.label" :label="$t('dashboard.customCards.label')" variant="outlined" density="compact" hide-details />
-              <v-combobox v-model="option.image" :items="images" :loading="loadingImages" :label="$t('dashboard.customCards.image')" variant="outlined" density="compact" hide-details clearable>
-                <template v-if="option.image" #prepend-inner>
-                  <img :src="mediaUrl(store.getRestApi, option.image)" alt="" class="dashboard-card-editor__thumbnail">
-                </template>
-              </v-combobox>
+              <MediaImageField v-model="option.image" :images="images" :loading="loadingImages" :label="$t('dashboard.customCards.image')" density="compact" />
               <ColorPickerField :model-value="option.color ?? ''" :label="$t('dashboard.customCards.color')" density="compact" hide-details @update:model-value="option.color = $event" />
               <v-btn icon="mdi-close" size="small" variant="text" :aria-label="$t('common.remove')" @click="control.options?.splice(optionIndex, 1)" />
             </div>
@@ -114,10 +96,11 @@ import { computed, onMounted, ref, toRaw } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAppStore } from '@/stores/app'
 import ColorPickerField from '@/components/inputs/ColorPickerField.vue'
+import MediaImageField from '@/components/inputs/MediaImageField.vue'
 import MacroSelect from '@/components/MacroSelect.vue'
 import McpEditorNotice from '@/components/McpEditorNotice.vue'
 import {
-  cleanCard, CONTROL_ICONS, CONTROL_TYPES, deleteDashboardCard, listImages, mediaUrl, saveDashboardCard,
+  cleanCard, CONTROL_ICONS, CONTROL_TYPES, deleteDashboardCard, listImages, saveDashboardCard,
   type DashboardCard, type DashboardCardDefinition, type DashboardControl, type DashboardControlType,
 } from '@/helper/DashboardCards'
 
@@ -213,15 +196,8 @@ onMounted(async () => {
 .dashboard-card-editor__option {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
-  align-items: center;
+  align-items: start;
   gap: 8px;
-}
-
-.dashboard-card-editor__thumbnail {
-  width: 32px;
-  height: 24px;
-  border-radius: 4px;
-  object-fit: cover;
 }
 
 @media (max-width: 700px) {

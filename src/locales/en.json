@@ -2116,6 +2116,7 @@
       "options": "Options",
       "value": "Value",
       "image": "Image",
+      "imageMissing": "This image cannot be loaded.",
       "addOption": "Add option",
       "addControl": "Add control",
       "moveUp": "Move up",

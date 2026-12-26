@@ -2116,6 +2116,7 @@
       "options": "Optionen",
       "value": "Wert",
       "image": "Bild",
+      "imageMissing": "Dieses Bild kann nicht geladen werden.",
       "addOption": "Option hinzufügen",
       "addControl": "Element hinzufügen",
       "moveUp": "Nach oben",
