@@ -3337,7 +3337,7 @@
   },
   "interactionLog": {
     "title": "Interaction log",
-    "description": "What ran on your stream, who started it and which money and variables it changed. Interactions and variables are kept for 90 days. Chat message and watch time rewards, auto macros and poll results are not listed.",
+    "description": "What ran on your stream, who started it and which money and variables it changed. Interactions and variables are kept for up to 90 days. Chat message and watch time rewards, auto macros and poll results are not listed.",
     "search": "Search interaction, user, reason or variable",
     "empty": "Nothing here yet.",
     "revert": "Revert",

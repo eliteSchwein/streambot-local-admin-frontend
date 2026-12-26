@@ -23,13 +23,11 @@ export interface MoneyChange {
 }
 
 export interface VariableChange {
-  id: number
   key: string
   /** `null`: the variable did not exist. */
   old_value: unknown
   /** `null`: the variable was deleted. */
   new_value: unknown
-  reason: string
   created_at: string
 }
 

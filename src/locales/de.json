@@ -3337,7 +3337,7 @@
   },
   "interactionLog": {
     "title": "Interaktionsprotokoll",
-    "description": "Was in deinem Stream lief, wer es ausgelöst hat und welches Geld und welche Variablen dabei geändert wurden. Interaktionen und Variablen bleiben 90 Tage gespeichert. Belohnungen für Chatnachrichten und Zuschauzeit, Auto-Makros und Umfrageergebnisse sind nicht aufgeführt.",
+    "description": "Was in deinem Stream lief, wer es ausgelöst hat und welches Geld und welche Variablen dabei geändert wurden. Interaktionen und Variablen bleiben bis zu 90 Tage gespeichert. Belohnungen für Chatnachrichten und Zuschauzeit, Auto-Makros und Umfrageergebnisse sind nicht aufgeführt.",
     "search": "Interaktion, Benutzer, Grund oder Variable suchen",
     "empty": "Noch nichts vorhanden.",
     "revert": "Rückgängig machen",
