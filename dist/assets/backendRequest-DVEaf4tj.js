@@ -1,1 +1,0 @@
-import{R as e}from"./index-C-YKmlZM.js";async function t(t,n={},r=3e4){let i=e();if(!i)throw Error(`websocket is not connected`);let a=await i.request(t,n,r),o=a?.error??a?.params?.error;if(o){let e=typeof o==`string`?o:o?.message??a?.params?.message??a?.message??`request failed`;throw Error(String(e))}return a?.params??a}export{t};
