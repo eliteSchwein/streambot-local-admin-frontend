@@ -13,7 +13,7 @@
 
         <div class="d-flex flex-wrap align-center ga-4 mb-3">
           <v-text-field v-model="search" class="log-search" :label="$t('interactionLog.search')" prepend-inner-icon="mdi-magnify" clearable variant="outlined" density="comfortable" hide-details />
-          <v-switch v-model="onlyMoney" :label="$t('interactionLog.onlyMoney')" color="primary" density="comfortable" hide-details />
+          <v-select v-model="filter" class="log-filter" :items="filters" :label="$t('interactionLog.show')" variant="outlined" density="comfortable" hide-details />
         </div>
 
         <v-alert v-if="error" type="error" variant="tonal" class="mb-3" :text="error" />
@@ -23,7 +23,7 @@
         <v-card v-for="entry in entries" :key="entry.key" class="log-entry mb-2 pa-3" color="grey-darken-3" variant="flat">
           <div class="d-flex flex-wrap align-center ga-2">
             <v-icon :icon="SOURCE_ICONS[entry.source] ?? 'mdi-play-circle-outline'" :title="$t(`interactionLog.sources.${entry.source}`)" size="20" />
-            <strong>{{ entry.name || entry.transactions[0]?.reason || $t('interactionLog.sources.money') }}</strong>
+            <strong>{{ title(entry) }}</strong>
             <span v-if="entry.user_name" class="text-medium-emphasis">{{ entry.user_name }}</span>
             <v-chip v-if="entry.state !== 'finished'" size="x-small" :color="entry.state === 'failed' ? 'error' : 'grey'">{{ $t(`interactions.states.${entry.state}`) }}</v-chip>
             <v-spacer />
@@ -35,10 +35,18 @@
             <v-icon :icon="change.reverts === null ? 'mdi-cash' : 'mdi-undo'" size="18" class="text-medium-emphasis" />
             <strong class="log-change__amount" :class="change.delta < 0 ? 'text-error' : 'text-success'">{{ signed(change.delta) }} {{ change.currency_name }}</strong>
             <span>{{ change.display_name || change.login || change.user_id }}</span>
-            <span class="text-caption text-medium-emphasis">{{ change.reason }} · {{ $t('interactionLog.balanceAfter', { balance: change.balance_after.toLocaleString(locale) }) }}</span>
+            <span class="text-caption text-medium-emphasis">{{ interactionText(change.reason) }} · {{ $t('interactionLog.balanceAfter', { balance: change.balance_after.toLocaleString(locale) }) }}</span>
             <v-spacer />
             <v-chip v-if="change.reverted_by !== null" size="x-small">{{ $t('interactionLog.reverted') }}</v-chip>
             <v-btn v-else-if="canRevert(change)" size="small" variant="tonal" prepend-icon="mdi-undo" @click="askRevert(change, entry)">{{ $t('interactionLog.revert') }}</v-btn>
+          </div>
+
+          <div v-for="change in entry.variables" :key="`variable-${change.id}`" class="log-change d-flex flex-wrap align-center ga-2 mt-2">
+            <v-icon icon="mdi-variable" size="18" class="text-medium-emphasis" />
+            <strong>{{ change.key }}</strong>
+            <span class="log-value text-medium-emphasis" :title="valueText(change.old_value, 'unset')">{{ valueText(change.old_value, 'unset') }}</span>
+            <v-icon icon="mdi-arrow-right" size="16" />
+            <span class="log-value" :title="valueText(change.new_value, 'deleted')">{{ valueText(change.new_value, 'deleted') }}</span>
           </div>
         </v-card>
 
@@ -55,22 +63,24 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAppStore } from '@/stores/app'
 import DatabaseStatusAlert from '@/components/DatabaseStatusAlert.vue'
 import RevertMoneyDialog from '@/components/dialogs/RevertMoneyDialog.vue'
 import { canRevert, loadInteractionLog, revertedTogether, type LogEntry, type LogSource, type MoneyChange } from '@/helper/InteractionLog'
+import { interactionText } from '@/helper/InteractionText'
 
 const PAGE_SIZE = 25
 const SOURCE_ICONS: Record<LogSource, string> = {
-  command: 'mdi-console-line', event: 'mdi-lightning-bolt', channel_point: 'mdi-star-circle', api: 'mdi-api', money: 'mdi-cash-multiple',
+  command: 'mdi-console-line', event: 'mdi-lightning-bolt', channel_point: 'mdi-star-circle', api: 'mdi-api', money: 'mdi-cash-multiple', variable: 'mdi-variable',
 }
 
 const store = useAppStore()
-const { locale } = useI18n()
+const { locale, t } = useI18n()
 const search = ref<string | null>('')
-const onlyMoney = ref(false)
+const filter = ref<'all' | 'money' | 'variables'>('all')
+const filters = computed(() => (['all', 'money', 'variables'] as const).map(value => ({ value, title: t(`interactionLog.filters.${value}`) })))
 const page = ref(1)
 const entries = ref<LogEntry[]>([])
 const more = ref(false)
@@ -89,7 +99,7 @@ async function load(silent = false) {
   const current = ++request
   loading.value = !silent
   try {
-    const result = await loadInteractionLog({ search: search.value ?? '', only_money: onlyMoney.value, limit: PAGE_SIZE, offset: (page.value - 1) * PAGE_SIZE })
+    const result = await loadInteractionLog({ search: search.value ?? '', only_money: filter.value === 'money', only_variables: filter.value === 'variables', limit: PAGE_SIZE, offset: (page.value - 1) * PAGE_SIZE })
     if (current !== request) return
     entries.value = result.entries
     more.value = result.more
@@ -112,6 +122,17 @@ function askRevert(change: MoneyChange, entry: LogEntry) {
   revertOpen.value = true
 }
 
+function title(entry: LogEntry): string {
+  const text = entry.name || entry.variables[0]?.reason || entry.transactions[0]?.reason
+  return text ? interactionText(text) : t(`interactionLog.sources.${entry.source}`)
+}
+
+function valueText(value: unknown, missing: 'unset' | 'deleted'): string {
+  if (value === null || value === undefined) return t(`interactionLog.${missing}`)
+  if (value === '') return '""'
+  return typeof value === 'object' ? JSON.stringify(value) : String(value)
+}
+
 const signed = (value: number) => value.toLocaleString(locale.value, { signDisplay: 'exceptZero' })
 const formatDate = (value: string) => new Date(value).toLocaleString(locale.value, { dateStyle: 'short', timeStyle: 'medium' })
 
@@ -119,7 +140,7 @@ watch(search, () => {
   clearTimeout(searchTimer)
   searchTimer = setTimeout(restart, 300)
 })
-watch(onlyMoney, restart)
+watch(filter, restart)
 watch(page, () => load())
 watch(() => store.hasPostgresConnected, () => load())
 // Chatting changes users all the time, so live updates are collected.
@@ -140,6 +161,19 @@ onBeforeUnmount(() => {
 <style scoped>
 .log-search {
   flex: 1 1 260px;
+}
+
+.log-filter {
+  flex: 0 1 220px;
+}
+
+.log-value {
+  max-width: 100%;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
 }
 
 .log-change {

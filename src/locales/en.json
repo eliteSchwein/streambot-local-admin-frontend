@@ -3337,9 +3337,8 @@
   },
   "interactionLog": {
     "title": "Interaction log",
-    "description": "What ran on your stream, who started it and which money it moved. Interactions are kept for 90 days. Chat message and watch time rewards are not listed.",
-    "search": "Search interaction, user or reason",
-    "onlyMoney": "Only with money",
+    "description": "What ran on your stream, who started it and which money and variables it changed. Interactions and variables are kept for 90 days. Chat message and watch time rewards, auto macros and poll results are not listed.",
+    "search": "Search interaction, user, reason or variable",
     "empty": "Nothing here yet.",
     "revert": "Revert",
     "reverted": "Reverted",
@@ -3355,7 +3354,41 @@
       "event": "Event",
       "channel_point": "Channel point",
       "api": "API",
-      "money": "Money change"
+      "money": "Money change",
+      "variable": "Variable change"
+    },
+    "show": "Show",
+    "filters": {
+      "all": "Everything",
+      "money": "With money",
+      "variables": "With variables"
+    },
+    "unset": "not set",
+    "deleted": "deleted",
+    "texts": {
+      "revert": "Reverted: {text}",
+      "adminPanel": "Admin panel",
+      "dashboardCard": "Dashboard card: {text}",
+      "transferTo": "Transfer to {text}",
+      "transferFrom": "Transfer from {text}",
+      "command": "Command: {text}",
+      "channelPoint": "Channel point: {text}",
+      "apiMacro": "API macro: {text}",
+      "apiAsset": "API asset: {text}",
+      "apiAlert": "API alert",
+      "macro": {
+        "add": "Added by a macro",
+        "remove": "Removed by a macro",
+        "set": "Set by a macro",
+        "spend": "Spent in a macro"
+      },
+      "reward": {
+        "follow": "Follow reward",
+        "sub": "Sub reward",
+        "gift_sub": "Gifted sub reward",
+        "bits": "Bits reward",
+        "raid": "Raid reward"
+      }
     }
   },
   "categoryLibrary": {

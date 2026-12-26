@@ -370,7 +370,7 @@
                           {{ entry.delta >= 0 ? '+' : '' }}{{ formatNumber(entry.delta) }}
                         </td>
                         <td class="text-right">{{ formatNumber(entry.balance_after) }}</td>
-                        <td>{{ entry.reason }}</td>
+                        <td>{{ interactionText(entry.reason) }}</td>
                       </tr>
                     </tbody>
                   </v-table>
@@ -435,6 +435,7 @@
 import { mapState } from 'pinia'
 import { useAppStore } from '@/stores/app'
 import { backendRequest } from '@/plugins/backendRequest'
+import { interactionText } from '@/helper/InteractionText'
 import DatabaseStatusAlert from '@/components/DatabaseStatusAlert.vue'
 import MacroAssetSelect from '@/components/accordions/macro/media/MacroAssetSelect.vue'
 
@@ -622,6 +623,8 @@ export default {
   },
 
   methods: {
+    interactionText,
+
     reset() {
       this.twitch = null
       this.twitchError = ''

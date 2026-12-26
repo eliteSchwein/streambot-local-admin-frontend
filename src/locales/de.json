@@ -3337,9 +3337,8 @@
   },
   "interactionLog": {
     "title": "Interaktionsprotokoll",
-    "description": "Was in deinem Stream lief, wer es ausgelöst hat und welches Geld dabei bewegt wurde. Interaktionen bleiben 90 Tage gespeichert. Belohnungen für Chatnachrichten und Zuschauzeit sind nicht aufgeführt.",
-    "search": "Interaktion, Benutzer oder Grund suchen",
-    "onlyMoney": "Nur mit Geld",
+    "description": "Was in deinem Stream lief, wer es ausgelöst hat und welches Geld und welche Variablen dabei geändert wurden. Interaktionen und Variablen bleiben 90 Tage gespeichert. Belohnungen für Chatnachrichten und Zuschauzeit, Auto-Makros und Umfrageergebnisse sind nicht aufgeführt.",
+    "search": "Interaktion, Benutzer, Grund oder Variable suchen",
     "empty": "Noch nichts vorhanden.",
     "revert": "Rückgängig machen",
     "reverted": "Rückgängig gemacht",
@@ -3355,7 +3354,41 @@
       "event": "Ereignis",
       "channel_point": "Kanalpunkte",
       "api": "API",
-      "money": "Geldänderung"
+      "money": "Geldänderung",
+      "variable": "Variablenänderung"
+    },
+    "show": "Anzeigen",
+    "filters": {
+      "all": "Alles",
+      "money": "Mit Geld",
+      "variables": "Mit Variablen"
+    },
+    "unset": "nicht gesetzt",
+    "deleted": "gelöscht",
+    "texts": {
+      "revert": "Rückgängig gemacht: {text}",
+      "adminPanel": "Admin-Panel",
+      "dashboardCard": "Dashboard-Karte: {text}",
+      "transferTo": "Überweisung an {text}",
+      "transferFrom": "Überweisung von {text}",
+      "command": "Befehl: {text}",
+      "channelPoint": "Kanalpunkte: {text}",
+      "apiMacro": "API-Makro: {text}",
+      "apiAsset": "API-Asset: {text}",
+      "apiAlert": "API-Alarm",
+      "macro": {
+        "add": "Durch ein Makro hinzugefügt",
+        "remove": "Durch ein Makro entfernt",
+        "set": "Durch ein Makro gesetzt",
+        "spend": "In einem Makro ausgegeben"
+      },
+      "reward": {
+        "follow": "Follow-Belohnung",
+        "sub": "Abo-Belohnung",
+        "gift_sub": "Belohnung für Geschenkabo",
+        "bits": "Bits-Belohnung",
+        "raid": "Raid-Belohnung"
+      }
     }
   },
   "categoryLibrary": {

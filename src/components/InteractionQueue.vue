@@ -5,6 +5,7 @@ import { storeToRefs } from 'pinia'
 import { useAppStore } from '@/stores/app'
 import { getWebsocketClient } from '@/plugins/websocketInstance'
 import { formatSeconds } from '@/helper/GeneralHelper'
+import { interactionText } from '@/helper/InteractionText'
 
 defineProps<{ startupState?: string }>()
 
@@ -100,7 +101,7 @@ function removeInteraction(uuid: string) {
           </template>
 
           <v-list-item-title class="d-flex align-center ga-2 flex-wrap">
-            <span class="font-weight-medium">{{ interaction.name }}</span>
+            <span class="font-weight-medium">{{ interactionText(interaction.name) }}</span>
             <v-chip
               v-if="interaction.state !== 'active'"
               size="x-small"

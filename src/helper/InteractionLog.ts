@@ -1,7 +1,7 @@
 import { backendRequest } from '@/plugins/backendRequest'
 
-/** `money` is a money change without an interaction, such as one from the admin panel. */
-export type LogSource = 'command' | 'event' | 'channel_point' | 'api' | 'money'
+/** `money` and `variable` are changes without an interaction, such as one from the admin panel. */
+export type LogSource = 'command' | 'event' | 'channel_point' | 'api' | 'money' | 'variable'
 export type LogState = 'finished' | 'cancelled' | 'failed'
 
 export interface MoneyChange {
@@ -22,6 +22,17 @@ export interface MoneyChange {
   reverted_by: number | null
 }
 
+export interface VariableChange {
+  id: number
+  key: string
+  /** `null`: the variable did not exist. */
+  old_value: unknown
+  /** `null`: the variable was deleted. */
+  new_value: unknown
+  reason: string
+  created_at: string
+}
+
 export interface LogEntry {
   key: string
   name: string
@@ -33,13 +44,14 @@ export interface LogEntry {
   created_at: string
   finished_at: string | null
   transactions: MoneyChange[]
+  variables: VariableChange[]
 }
 
 export type RevertResult =
   | { status: 'okay' }
   | { status: 'insufficient_funds', user_name: string, currency_name: string, available: number, needed: number }
 
-export function loadInteractionLog(params: { search: string, only_money: boolean, limit: number, offset: number }) {
+export function loadInteractionLog(params: { search: string, only_money: boolean, only_variables: boolean, limit: number, offset: number }) {
   return backendRequest<{ entries: LogEntry[], more: boolean }>('interaction_log', params)
 }
 
