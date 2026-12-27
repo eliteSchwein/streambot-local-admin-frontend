@@ -344,13 +344,19 @@
               </v-col>
               <v-col cols="12" md="6">
                 <v-select
-                  :model-value="camera.audio_source"
-                  :items="audioItems"
-                  :label="$t('webcam.microphone')"
+                  :model-value="camera.microphones"
+                  :items="microphoneItems"
+                  :label="$t('webcam.microphones')"
+                  :placeholder="$t('webcam.noAudio')"
+                  :hint="microphoneItems.length ? '' : $t('webcam.addMicrophoneFirst')"
+                  persistent-hint
+                  persistent-placeholder
+                  multiple
+                  chips
                   density="compact"
                   variant="outlined"
                   :disabled="busy"
-                  @update:model-value="update(camera, { audio_source: $event })"
+                  @update:model-value="update(camera, { microphones: $event })"
                 />
               </v-col>
               <v-col cols="12" md="6">
@@ -510,7 +516,7 @@
 
 <script lang="ts">
 import { useAppStore } from '@/stores/app'
-import { getWebsocketClient } from '@/plugins/websocketInstance'
+import { requestWebcam, type Microphone } from '@/helper/WebcamApi'
 
 const RESOLUTION_PRESETS = ['640x360', '854x480', '1280x720', '1920x1080']
 
@@ -588,14 +594,11 @@ export default {
       return (this.webcam?.cameras ?? []).some((camera: any) => camera.blur_faces || camera.blur_plates || camera.show_detections)
     },
 
-    audioItems(): Array<{ title: string; value: string }> {
-      return [
-        { title: String(this.$t('webcam.noAudio')), value: '' },
-        ...(this.webcam?.audio_sources ?? []).map((source: any) => ({
-          title: source.description,
-          value: source.name,
-        })),
-      ]
+    microphoneItems(): Array<{ title: string; value: string }> {
+      return (this.webcam?.microphones ?? []).map((microphone: Microphone) => ({
+        title: microphone.device_present ? microphone.name : `${microphone.name} (${this.$t('webcam.deviceMissing')})`,
+        value: microphone.id,
+      }))
     },
 
     bitrateItems(): Array<{ title: string; value: number }> {
@@ -620,18 +623,9 @@ export default {
 
   methods: {
     async request(method: string, params: any = {}) {
-      const client = getWebsocketClient()
-      if (!client) return null
-
       try {
-        const response = await client.request(method, params, 30_000)
-        const result = response?.params
-        if (result?.error) {
-          this.requestError = String(result.error)
-          return null
-        }
+        const result = await requestWebcam(method, params)
         this.requestError = ''
-        if (Array.isArray(result?.cameras)) this.store.setWebcam(result)
         return result
       } catch (error: any) {
         this.requestError = error?.message ?? String(error)

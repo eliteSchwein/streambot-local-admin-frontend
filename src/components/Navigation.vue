@@ -214,7 +214,8 @@ export default {
         categories: 'categories',
         users: 'users',
         money: 'money',
-        log: 'log'
+        log: 'log',
+        devicestreaming: 'devicestreaming'
       };
 
       const titleKey = titleMap[firstPathPart] || firstPathPart;
@@ -698,6 +699,11 @@ export default {
         :title="$t('navigation.tabs.yolobox')"
         color=""
         to="/yolobox"></v-list-item>
+      <v-list-item
+        prepend-icon="mdi-video-wireless-outline"
+        :title="$t('navigation.tabs.devicestreaming')"
+        color=""
+        to="/devicestreaming"></v-list-item>
       <v-divider></v-divider>
       <v-list-subheader>{{ $t('navigation.sections.systemTools') }}</v-list-subheader>
       <v-list-item

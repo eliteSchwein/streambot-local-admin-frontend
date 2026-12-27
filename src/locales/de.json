@@ -54,7 +54,8 @@
       "categories": "Kategorien",
       "users": "Benutzer",
       "money": "Währungssysteme",
-      "log": "Protokoll"
+      "log": "Protokoll",
+      "devicestreaming": "Geräte-Streaming"
     },
     "routes": {
       "dashboard": "Dashboard",
@@ -3535,13 +3536,14 @@
     }
   },
   "webcam": {
-    "title": "Webcam-Stream",
+    "title": "Kameras",
     "loading": "Webcam-Status wird geladen...",
-    "description": "Streamt USB-Webcams (jeweils optional mit Mikrofon) in die Cloud und ins lokale Netzwerk. Jede Kamera bekommt einen eigenen privaten Zuschauer-Link: Jeder mit dem Link kann zusehen, solange diese Kamera streamt, und der Link bleibt bei jedem Neustart gleich. Kameras werden an ihrer USB-Kennung erkannt, späteres Anstecken oder ein anderer Anschluss funktioniert also.",
+    "description": "Streamt USB-Webcams (jeweils optional mit Mikrofonen) in die Cloud und ins lokale Netzwerk. Jede Kamera bekommt einen eigenen privaten Zuschauer-Link: Jeder mit dem Link kann zusehen, solange diese Kamera streamt, und der Link bleibt bei jedem Neustart gleich. Kameras werden an ihrer USB-Kennung erkannt, späteres Anstecken oder ein anderer Anschluss funktioniert also.",
     "viewerUrl": "Zuschauer-Link (jeder mit diesem Link kann zusehen)",
     "device": "Kamera",
     "noDevices": "Keine USB-Webcam gefunden",
-    "microphone": "Mikrofon",
+    "microphones": "Mikrofone",
+    "addMicrophoneFirst": "Füge zuerst in der Mikrofon-Liste ein Mikrofon hinzu.",
     "noAudio": "Kein Ton",
     "resolution": "Auflösung",
     "fps": "Bildrate",
@@ -3628,6 +3630,21 @@
     "anyCoral": "Beliebiger freier Coral",
     "coralNumber": "Coral #{number} ({type})",
     "gpuNeedsInstall": "Privatsphäre-Unschärfe neu installieren"
+  },
+  "microphones": {
+    "title": "Mikrofone",
+    "add": "Mikrofon hinzufügen",
+    "description": "Füge hier ein Mikrofon hinzu und wähle es dann in den Einstellungen einer Kamera aus. Eine Kamera kann mehrere Mikrofone senden, sie werden gemischt. Lautstärke und Stummschalten wirken sofort im laufenden Stream.",
+    "empty": "Noch kein Mikrofon hinzugefügt. Mit \"Mikrofon hinzufügen\" streamst du ein angeschlossenes.",
+    "noDevices": "Kein Mikrofon gefunden",
+    "device": "Gerät",
+    "volume": "Lautstärke",
+    "mute": "{name} stummschalten",
+    "unmute": "Stummschaltung von {name} aufheben",
+    "noiseReduction": "Rauschunterdrückung",
+    "restartHint": "Ein anderes Gerät oder die Rauschunterdrückung unterbricht den Stream kurz.",
+    "unused": "von keiner Kamera benutzt",
+    "removeConfirm": "\"{name}\" entfernen? Es wird auch aus seinen Kameras entfernt."
   },
   "database": {
     "users": {

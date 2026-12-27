@@ -54,7 +54,8 @@
       "categories": "Categories",
       "users": "Users",
       "money": "Money systems",
-      "log": "Log"
+      "log": "Log",
+      "devicestreaming": "Device streaming"
     },
     "routes": {
       "dashboard": "Dashboard",
@@ -3535,13 +3536,14 @@
     }
   },
   "webcam": {
-    "title": "Webcam stream",
+    "title": "Cameras",
     "loading": "Loading webcam status...",
-    "description": "Streams USB webcams (each optionally with a microphone) to the cloud and to the local network. Every camera gets its own private viewer link: anyone with the link can watch while that camera streams, and the link stays the same every time it starts again. Cameras are recognized by their USB identity, so plugging them in later or into another port works.",
+    "description": "Streams USB webcams (each optionally with microphones) to the cloud and to the local network. Every camera gets its own private viewer link: anyone with the link can watch while that camera streams, and the link stays the same every time it starts again. Cameras are recognized by their USB identity, so plugging them in later or into another port works.",
     "viewerUrl": "Viewer link (anyone with this link can watch)",
     "device": "Camera",
     "noDevices": "No USB webcam found",
-    "microphone": "Microphone",
+    "microphones": "Microphones",
+    "addMicrophoneFirst": "Add a microphone in the microphone list first.",
     "noAudio": "No audio",
     "resolution": "Resolution",
     "fps": "Frame rate",
@@ -3628,6 +3630,21 @@
     "anyCoral": "Any free Coral",
     "coralNumber": "Coral #{number} ({type})",
     "gpuNeedsInstall": "reinstall the privacy blur"
+  },
+  "microphones": {
+    "title": "Microphones",
+    "add": "Add microphone",
+    "description": "Add a microphone here, then choose it in the settings of a camera. A camera can send several microphones, they are mixed. Volume and mute change the running stream at once.",
+    "empty": "No microphone added yet. Use \"Add microphone\" to stream a connected one.",
+    "noDevices": "No microphone found",
+    "device": "Device",
+    "volume": "Volume",
+    "mute": "Mute {name}",
+    "unmute": "Unmute {name}",
+    "noiseReduction": "Noise reduction",
+    "restartHint": "Changing the device or the noise reduction briefly interrupts the stream.",
+    "unused": "not used by a camera",
+    "removeConfirm": "Remove \"{name}\"? It is also removed from its cameras."
   },
   "database": {
     "users": {

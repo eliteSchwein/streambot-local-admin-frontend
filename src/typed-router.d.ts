@@ -87,6 +87,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/devicestreaming': RouteRecordInfo<
+      '/devicestreaming',
+      '/devicestreaming',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/events': RouteRecordInfo<
       '/events',
       '/events',
@@ -278,6 +285,14 @@ declare module 'vue-router/auto-routes' {
     'src/pages/connections.vue': {
       routes:
         | '/connections'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/devicestreaming.vue': {
+      routes:
+        | '/devicestreaming'
       views:
         | never
       pathParamNames:
