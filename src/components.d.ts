@@ -259,6 +259,7 @@ declare module 'vue' {
     McpRobot: typeof import('./components/McpRobot.vue')['default']
     McpSign: typeof import('./components/McpSign.vue')['default']
     MediaImageField: typeof import('./components/inputs/MediaImageField.vue')['default']
+    MicrophoneMeter: typeof import('./components/MicrophoneMeter.vue')['default']
     MicrophonesCard: typeof import('./components/cards/MicrophonesCard.vue')['default']
     MusicControls: typeof import('./components/MusicControls.vue')['default']
     NavbarCloudModerators: typeof import('./components/navbar/NavbarCloudModerators.vue')['default']

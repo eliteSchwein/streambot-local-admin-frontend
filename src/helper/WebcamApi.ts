@@ -11,6 +11,20 @@ export interface Microphone {
   volume: number
   muted: boolean
   noise_reduction: boolean
+  /** By how many dB noise gets quieter. */
+  noise_strength: number
+  /** Hz, 0 = off. */
+  low_cut: number
+  /** dB, -60 = off. */
+  gate: number
+  /** 0 to 100 percent. */
+  compressor: number
+  /** dB */
+  bass: number
+  /** dB */
+  treble: number
+  /** ms */
+  delay: number
   device_present: boolean
 }
 

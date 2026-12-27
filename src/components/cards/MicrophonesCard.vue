@@ -60,8 +60,16 @@
           </v-chip>
         </div>
 
+        <MicrophoneMeter
+          v-if="microphone.device_present"
+          :key="microphone.id"
+          :microphone-id="microphone.id"
+          :gate="valueOf(microphone, 'gate') > GATE_OFF ? valueOf(microphone, 'gate') : null"
+          class="mb-3"
+        />
+
         <v-slider
-          :model-value="dragged[microphone.id] ?? microphone.volume"
+          :model-value="valueOf(microphone, 'volume')"
           :label="$t('microphones.volume')"
           :min="0"
           :max="200"
@@ -71,10 +79,10 @@
           density="compact"
           hide-details
           class="mb-3"
-          @update:model-value="setVolume(microphone, $event)"
+          @update:model-value="setValue(microphone, 'volume', $event)"
         >
           <template #append>
-            <span class="microphone__volume text-body-2">{{ dragged[microphone.id] ?? microphone.volume }} %</span>
+            <span class="microphone__value text-body-2">{{ valueOf(microphone, 'volume') }} %</span>
           </template>
         </v-slider>
 
@@ -120,6 +128,41 @@
           </v-btn>
         </div>
         <div class="text-caption text-medium-emphasis">{{ $t('microphones.restartHint') }}</div>
+
+        <v-expansion-panels class="mt-3" variant="accordion">
+          <v-expansion-panel bg-color="grey-darken-4" elevation="0">
+            <v-expansion-panel-title class="px-3">
+              <v-icon icon="mdi-tune-vertical" size="small" class="mr-2" />
+              {{ $t('microphones.tuning') }}
+            </v-expansion-panel-title>
+            <v-expansion-panel-text>
+              <div class="text-caption text-medium-emphasis mb-3">{{ $t('microphones.tuningHint') }}</div>
+              <template v-for="control in TUNING" :key="control.key">
+                <div v-if="control.key !== 'noise_strength' || microphone.noise_reduction" class="mb-3">
+                  <div class="d-flex justify-space-between text-body-2">
+                    <span>{{ $t(`microphones.${control.key}`) }}</span>
+                    <span>{{ formatValue(control, valueOf(microphone, control.key)) }}</span>
+                  </div>
+                  <v-slider
+                    :model-value="valueOf(microphone, control.key)"
+                    :aria-label="$t(`microphones.${control.key}`)"
+                    :min="control.min"
+                    :max="control.max"
+                    :step="control.step"
+                    color="primary"
+                    density="compact"
+                    hide-details
+                    @update:model-value="setValue(microphone, control.key, $event)"
+                  />
+                  <div class="text-caption text-medium-emphasis">{{ $t(`microphones.${control.key}_hint`) }}</div>
+                </div>
+              </template>
+              <v-btn size="small" variant="tonal" prepend-icon="mdi-restore" :disabled="busy" @click="resetTuning(microphone)">
+                {{ $t('microphones.reset') }}
+              </v-btn>
+            </v-expansion-panel-text>
+          </v-expansion-panel>
+        </v-expansion-panels>
       </v-card>
     </v-card-text>
   </v-card>
@@ -135,9 +178,34 @@ const { t } = useI18n()
 const store = useAppStore()
 const busy = ref(false)
 const error = ref('')
-/** Volumes that are not sent yet: only the last one of a movement is, by mouse or by keyboard. */
+type NumberKey = 'volume' | 'noise_strength' | 'low_cut' | 'gate' | 'compressor' | 'bass' | 'treble' | 'delay'
+
+interface TuningControl {
+  key: NumberKey
+  min: number
+  max: number
+  step: number
+  unit: string
+  /** Value of a new microphone. */
+  initial: number
+  /** Value that switches it off. */
+  off?: number
+}
+
+const GATE_OFF = -60
+const TUNING: TuningControl[] = [
+  { key: 'noise_strength', min: 3, max: 40, step: 1, unit: 'dB', initial: 12 },
+  { key: 'low_cut', min: 0, max: 300, step: 10, unit: 'Hz', initial: 80, off: 0 },
+  { key: 'gate', min: GATE_OFF, max: -10, step: 1, unit: 'dB', initial: GATE_OFF, off: GATE_OFF },
+  { key: 'compressor', min: 0, max: 100, step: 5, unit: '%', initial: 0, off: 0 },
+  { key: 'bass', min: -12, max: 12, step: 1, unit: 'dB', initial: 0 },
+  { key: 'treble', min: -12, max: 12, step: 1, unit: 'dB', initial: 0 },
+  { key: 'delay', min: 0, max: 1000, step: 10, unit: 'ms', initial: 0, off: 0 },
+]
+
+/** Slider values that are not sent yet: only the last one of a movement is, by mouse or by keyboard. */
 const dragged = ref<Record<string, number>>({})
-const volumeTimers: Record<string, ReturnType<typeof setTimeout>> = {}
+const sliderTimers: Record<string, ReturnType<typeof setTimeout>> = {}
 
 const microphones = computed<Microphone[]>(() => store.webcam?.microphones ?? [])
 const sources = computed<AudioSource[]>(() => store.webcam?.audio_sources ?? [])
@@ -156,14 +224,24 @@ async function run(method: string, params: Record<string, unknown> = {}) {
 
 const update = (microphone: Microphone, changes: Partial<Microphone>) => run('webcam_microphone_update', { id: microphone.id, ...changes })
 
-function setVolume(microphone: Microphone, volume: number) {
-  dragged.value[microphone.id] = volume
-  clearTimeout(volumeTimers[microphone.id])
-  volumeTimers[microphone.id] = setTimeout(async () => {
-    await update(microphone, { volume })
+const valueOf = (microphone: Microphone, key: NumberKey) => dragged.value[`${microphone.id}.${key}`] ?? microphone[key]
+
+function setValue(microphone: Microphone, key: NumberKey, value: number) {
+  const slider = `${microphone.id}.${key}`
+  dragged.value[slider] = value
+  clearTimeout(sliderTimers[slider])
+  sliderTimers[slider] = setTimeout(async () => {
+    await update(microphone, { [key]: value })
     // It can have moved on meanwhile.
-    if (dragged.value[microphone.id] === volume) delete dragged.value[microphone.id]
+    if (dragged.value[slider] === value) delete dragged.value[slider]
   }, 250)
+}
+
+const resetTuning = (microphone: Microphone) => update(microphone, Object.fromEntries(TUNING.map(control => [control.key, control.initial])))
+
+function formatValue(control: TuningControl, value: number): string {
+  if (value === control.off) return t('microphones.off')
+  return `${control.min === -control.max && value > 0 ? '+' : ''}${value} ${control.unit}`
 }
 
 function remove(microphone: Microphone) {
@@ -187,7 +265,7 @@ function sourceItems(microphone: Microphone) {
 </script>
 
 <style scoped>
-.microphone__volume {
+.microphone__value {
   min-width: 3.5rem;
   text-align: right;
 }
