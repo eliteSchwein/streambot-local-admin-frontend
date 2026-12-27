@@ -2923,7 +2923,8 @@
           "clearApiKey": "API-Schlüssel löschen",
           "connect": "Speichern & verbinden",
           "modelHint": "Verfügbare Chatbot-Modelle werden vom ausgewählten Anbieter geladen. Ein Modellname kann auch manuell eingegeben werden.",
-          "useModel": "Chatbot-Modell verwenden"
+          "useModel": "Chatbot-Modell verwenden",
+          "refreshModels": "Modelle aktualisieren"
         },
         "title": "AI Chatbot",
         "internalDescription": "Streambot installiert und verwaltet Ollama lokal, hält genau ein Chatbot-Modell installiert und lädt das ausgewählte Modell für schnelle Antworten vor.",

@@ -1129,7 +1129,7 @@
                   <v-col cols="12" md="8">
                     <v-combobox
                       :model-value="ollamaSelectedModel"
-                      :items="ollamaStatus.models"
+                      :items="ollamaExternalSaved ? ollamaStatus.models : []"
                       :label="$t('integrations.ui.ollama.model')"
                       :hint="$t('integrations.ui.ollama.external.modelHint')"
                       persistent-hint
@@ -1139,6 +1139,7 @@
                       :disabled="
                         reloadInProgress
                         || !ollamaStatus.enabled
+                        || !ollamaExternalSaved
                         || loading.ollamaExternal
                         || ollamaStatus.changing_model
                       "
@@ -1157,6 +1158,7 @@
                       :disabled="
                         reloadInProgress
                         || !ollamaStatus.enabled
+                        || !ollamaExternalSaved
                         || !ollamaSelectedModel
                         || ollamaSelectedModel === ollamaStatus.model
                       "
@@ -1167,13 +1169,31 @@
                   </v-col>
                 </v-row>
 
-                <div class="mt-2">
-                  <div class="text-body-2">
-                    {{ $t('integrations.ui.ollama.currentModel') }}
+                <div class="d-flex align-center justify-space-between ga-3 flex-wrap mt-2">
+                  <div>
+                    <div class="text-body-2">
+                      {{ $t('integrations.ui.ollama.currentModel') }}
+                    </div>
+                    <div class="text-medium-emphasis text-caption">
+                      {{ ollamaStatus.model || $t('integrations.ui.status.none') }}
+                    </div>
                   </div>
-                  <div class="text-medium-emphasis text-caption">
-                    {{ ollamaStatus.model || $t('integrations.ui.status.none') }}
-                  </div>
+
+                  <v-btn
+                    color="secondary"
+                    variant="tonal"
+                    prepend-icon="mdi-refresh"
+                    :loading="loading.ollamaRestart"
+                    :disabled="
+                      reloadInProgress
+                      || !ollamaStatus.enabled
+                      || !ollamaExternalSaved
+                      || loading.ollamaExternal
+                    "
+                    @click="restartOllama"
+                  >
+                    {{ $t('integrations.ui.ollama.external.refreshModels') }}
+                  </v-btn>
                 </div>
               </template>
 
@@ -1275,6 +1295,9 @@ import { getWebsocketClient } from '@/plugins/websocketInstance'
 import type { OllamaProgress as OllamaProgressState } from '@/components/OllamaProgress.vue'
 import type { TwitchAuthProfile } from '@/components/TwitchAuthUser.vue'
 
+// An install or a model download can take this long on a slow connection.
+const OLLAMA_REQUEST_TIMEOUT_MS = 60 * 60 * 1000
+
 type TwitchAuthType = 'control' | 'message'
 
 type ObsEntry = {
@@ -1317,7 +1340,7 @@ export default {
         heartbeat_index: 1 as number | null,
       },
 
-      ollamaModel: '',
+      ollamaModelOverride: null as string | null,
       ollamaContextSizeOverride: null as string | null,
       ollamaExternalEnabledOverride: null as boolean | null,
       ollamaExternalProviderOverride: null as 'ollama' | 'openai' | null,
@@ -1533,6 +1556,12 @@ export default {
       return this.ollamaExternalProviderOverride ?? this.ollamaStatus.external_provider
     },
 
+    // The model list belongs to the saved provider, not to one that is only selected in the form.
+    ollamaExternalSaved(): boolean {
+      return this.ollamaStatus.external
+        && this.ollamaStatus.external_provider === this.ollamaExternalProvider
+    },
+
     ollamaExternalProviderConfig(): any {
       return this.ollamaExternalProvider === 'openai'
         ? this.ollamaStatus.external_openai
@@ -1549,7 +1578,7 @@ export default {
     },
 
     ollamaSelectedModel(): string {
-      return this.ollamaModel || this.ollamaStatus.model
+      return this.ollamaModelOverride ?? this.ollamaStatus.model
     },
 
     ollamaRamGiB(): string {
@@ -1696,7 +1725,7 @@ export default {
   },
 
   methods: {
-    async sendWebsocket(method: string, params: any = {}) {
+    async sendWebsocket(method: string, params: any = {}, timeoutMs?: number) {
       const websocketClient = getWebsocketClient()
 
       if (!websocketClient) {
@@ -1705,7 +1734,7 @@ export default {
       }
 
       try {
-        const response = await websocketClient.request(method, params)
+        const response = await websocketClient.request(method, params, timeoutMs)
 
         // Transport errors are top-level, API handler errors come back as
         // params.error in the result_* reply.
@@ -1720,6 +1749,11 @@ export default {
         this.showError(error instanceof Error ? error.message : String(error))
         return false
       }
+    },
+
+    // The backend answers when the install or model download is done; the progress comes separately.
+    sendOllamaWebsocket(method: string, params: any = {}) {
+      return this.sendWebsocket(method, params, OLLAMA_REQUEST_TIMEOUT_MS)
     },
 
     unwrapCloudResponse(response: any, method: string): any {
@@ -1997,13 +2031,13 @@ export default {
 
     async setAiMode(mode: 'internal' | 'external' | null) {
       const external = mode === 'external'
-      this.ollamaModel = ''
+      this.ollamaModelOverride = null
 
       if (!external) {
         this.loading.ollamaExternal = true
 
         try {
-          const sent = await this.sendWebsocket('ollama_external', {
+          const sent = await this.sendOllamaWebsocket('ollama_external', {
             external: false,
             provider: this.ollamaExternalProvider,
             external_url: this.ollamaExternalUrl.trim(),
@@ -2028,7 +2062,7 @@ export default {
         this.loading.ollamaExternal = true
 
         try {
-          const sent = await this.sendWebsocket('ollama_external', {
+          const sent = await this.sendOllamaWebsocket('ollama_external', {
             external: true,
             provider: this.ollamaExternalProvider,
             external_url: this.ollamaExternalUrl.trim(),
@@ -2053,7 +2087,7 @@ export default {
       this.ollamaExternalProviderOverride = provider === 'openai' ? 'openai' : 'ollama'
       this.ollamaExternalUrlOverride = null
       this.ollamaExternalApiKey = ''
-      this.ollamaModel = ''
+      this.ollamaModelOverride = null
     },
 
     setOllamaExternalUrl(url: string | null) {
@@ -2072,7 +2106,7 @@ export default {
       this.loading.ollamaExternal = true
 
       try {
-        const sent = await this.sendWebsocket('ollama_external', {
+        const sent = await this.sendOllamaWebsocket('ollama_external', {
           external,
           provider: this.ollamaExternalProvider,
           external_url: externalUrl,
@@ -2084,7 +2118,7 @@ export default {
           this.ollamaExternalProviderOverride = null
           this.ollamaExternalUrlOverride = null
           this.ollamaExternalApiKey = ''
-          this.ollamaModel = ''
+          this.ollamaModelOverride = null
         }
       } finally {
         this.loading.ollamaExternal = false
@@ -2095,7 +2129,7 @@ export default {
       this.loading.ollamaExternal = true
 
       try {
-        const sent = await this.sendWebsocket('ollama_external', {
+        const sent = await this.sendOllamaWebsocket('ollama_external', {
           external: this.ollamaExternalEnabled,
           provider: this.ollamaExternalProvider,
           external_url: this.ollamaExternalUrl.trim(),
@@ -2114,7 +2148,7 @@ export default {
     },
 
     setOllamaSelectedModel(model: string | null) {
-      this.ollamaModel = String(model ?? '')
+      this.ollamaModelOverride = String(model ?? '')
     },
 
     setOllamaContextSizeInput(value: string | number | null) {
@@ -2135,7 +2169,7 @@ export default {
       this.loading.ollamaContextSize = true
 
       try {
-        const sent = await this.sendWebsocket('ollama_context_size', {
+        const sent = await this.sendOllamaWebsocket('ollama_context_size', {
           context_size: contextSize,
         })
 
@@ -2151,7 +2185,7 @@ export default {
       this.loading.ollamaToggle = true
 
       try {
-        await this.sendWebsocket('ollama_toggle', {
+        await this.sendOllamaWebsocket('ollama_toggle', {
           enabled: Boolean(enabled),
         })
       } finally {
@@ -2167,12 +2201,12 @@ export default {
       this.loading.ollamaModel = true
 
       try {
-        const sent = await this.sendWebsocket('ollama_change_model', {
+        const sent = await this.sendOllamaWebsocket('ollama_change_model', {
           model,
         })
 
         if (sent) {
-          this.ollamaModel = ''
+          this.ollamaModelOverride = null
         }
       } finally {
         this.loading.ollamaModel = false
@@ -2183,7 +2217,7 @@ export default {
       this.loading.ollamaVulkan = true
 
       try {
-        await this.sendWebsocket('ollama_vulkan_install')
+        await this.sendOllamaWebsocket('ollama_vulkan_install')
       } finally {
         this.loading.ollamaVulkan = false
       }
@@ -2193,7 +2227,7 @@ export default {
       this.loading.ollamaRestart = true
 
       try {
-        await this.sendWebsocket('ollama_restart')
+        await this.sendOllamaWebsocket('ollama_restart')
       } finally {
         this.loading.ollamaRestart = false
       }
