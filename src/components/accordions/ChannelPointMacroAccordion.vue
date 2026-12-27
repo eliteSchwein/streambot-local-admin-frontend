@@ -190,7 +190,8 @@ export default {
       return response
     },
 
-    normalizeMacroContent(value: any, fallbackName = this.name): string {
+    normalizeMacroContent(value: any, fallbackNameOverride?: string): string {
+      const fallbackName = fallbackNameOverride === undefined ? this.name : fallbackNameOverride
       const unwrapped = this.unwrapWebsocketResponse(value, [
         'result_macro_read',
         'result_macro_get',
@@ -204,7 +205,8 @@ export default {
       return this.defaultMacroContent(fallbackName)
     },
 
-    async readMacro(name = this.name) {
+    async readMacro(nameOverride?: string) {
+      const name = nameOverride === undefined ? this.name : nameOverride
       if (!name || this.disableMacroRead) return ''
 
       const params = { name }
@@ -234,7 +236,8 @@ export default {
       throw lastError ?? new Error(this.$t('macro.errors.readFailed'))
     },
 
-    async loadMacro(name = this.name) {
+    async loadMacro(nameOverride?: string) {
+      const name = nameOverride === undefined ? this.name : nameOverride
       if (this.loadingInternal) return
 
       this.loadingInternal = true
@@ -270,7 +273,8 @@ export default {
       return `name: ${name}\ntasks: []\n`
     },
 
-    setContent(content: string, name = this.name) {
+    setContent(content: string, nameOverride?: string) {
+      const name = nameOverride === undefined ? this.name : nameOverride
       this.content = content || this.defaultMacroContent(name)
       this.parseContentToVisual(name)
     },
@@ -280,7 +284,7 @@ export default {
       return this.content
     },
 
-    toggleRawMode(value: boolean) {
+    toggleRawMode(value: boolean | null) {
       if (value) {
         this.syncVisualToContent()
         return
@@ -289,7 +293,8 @@ export default {
       this.parseContentToVisual(this.name)
     },
 
-    parseContentToVisual(fallbackName = this.name) {
+    parseContentToVisual(fallbackNameOverride?: string) {
+      const fallbackName = fallbackNameOverride === undefined ? this.name : fallbackNameOverride
       try {
         const parsed: any = this.yamlLoad(this.content) ?? {}
         const tasks = Array.isArray(parsed.tasks) ? parsed.tasks : []

@@ -88,6 +88,7 @@
 </template>
 
 <script lang="ts">
+import type { PropType } from 'vue'
 export default {
   name: 'ChannelPointDeleteConfirmDialog',
 
@@ -97,7 +98,7 @@ export default {
       default: false,
     },
     channelPoint: {
-      type: Object,
+      type: Object as PropType<Record<string, any> | null>,
       default: null,
     },
     loading: {

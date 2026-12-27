@@ -34,6 +34,12 @@ export default {
   },
   emits: ['remove', 'move-up', 'move-down'],
 computed: {
+    modes(): Array<{ title: string; value: string }> {
+      return ['toggle', 'enable', 'disable'].map(value => ({
+        title: String(this.$t(`macro.music.actions.${value}`)),
+        value,
+      }))
+    },
     modeTitle(): string {
       const value = String(this.mode ?? 'toggle')
       return String(this.$t(`macro.music.actions.${value}`))

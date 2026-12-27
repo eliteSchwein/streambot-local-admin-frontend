@@ -305,6 +305,7 @@
 </template>
 
 <script lang="ts">
+import type { PropType } from 'vue'
 export default {
   name: 'AudioPresetSaveDialog',
 
@@ -312,7 +313,7 @@ export default {
     modelValue: { type: Boolean, default: false },
     name: { type: String, default: '' },
     saveAllVolumes: { type: Boolean, default: true },
-    volumeTracks: { type: Array, default: () => [] },
+    volumeTracks: { type: Array as PropType<string[]>, default: () => [] },
     saveAllMappings: { type: Boolean, default: true },
     mappings: { type: Object, default: () => ({}) },
     audioData: { type: Object, default: () => ({}) },
@@ -452,7 +453,7 @@ export default {
 
       const physical: Record<string, { volume: number, muted: boolean }> = {}
 
-      for (const output of this.audioOutputs ?? []) {
+      for (const output of (this.audioOutputs ?? []) as any[]) {
         const name = this.outputIdentifier(output)
         if (!name) continue
 
@@ -490,9 +491,11 @@ export default {
     },
 
     syncSaveAllVolumesState(
-      interfaceTracks: string[] = this.volumeTracksModel,
-      physicalTracks: string[] = this.physicalOutputTracks,
+      interfaceTracksOverride?: string[],
+      physicalTracksOverride?: string[],
     ) {
+      const interfaceTracks = interfaceTracksOverride ?? this.volumeTracksModel
+      const physicalTracks = physicalTracksOverride ?? this.physicalOutputTracks
       const allInterfacesSelected =
         interfaceTracks.length === this.audioInterfaceOptions.length &&
         this.audioInterfaceOptions.every((name: string) => interfaceTracks.includes(name))

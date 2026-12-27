@@ -756,12 +756,15 @@ type SettingsForm = {
     enabled: boolean
     channels: string[]
   }>
-  local_admin_panel?: {
+  local_admin_panel: {
     top_navbar: Array<{
       key: string
       enabled: boolean
       order: number
     }>
+    system_info: {
+      metrics: string[]
+    }
   }
   category_library: {
     enabled: boolean
@@ -796,6 +799,9 @@ type SettingsForm = {
     targets: Record<string, Record<string, any>>
   }
 }
+
+// The navigation saves its own section; the backend keeps sections that are not sent.
+type SavedSettings = Omit<SettingsForm, 'local_admin_panel'>
 
 const defaultForm = (): SettingsForm => ({
   language: 'en',
@@ -1097,7 +1103,8 @@ export default {
       }, 220)
     },
 
-    async validateGiveawayCommand(value: any = this.form.giveaway.giveawayCommand): Promise<boolean> {
+    async validateGiveawayCommand(valueOverride?: any): Promise<boolean> {
+      const value = valueOverride === undefined ? this.form.giveaway.giveawayCommand : valueOverride
       const command = this.normalizeGiveawayCommand(value)
       if (!command) {
         this.giveawayCommandExists = false
@@ -1205,13 +1212,13 @@ export default {
           voices: tts.voices && typeof tts.voices === 'object' && !Array.isArray(tts.voices)
             ? Object.fromEntries(
               Object.entries(tts.voices)
-                .map(([locale, value]: [string, any]) => [
+                .map(([locale, value]: [string, any]): [string, string[]] => [
                   locale,
                   (Array.isArray(value) ? value : [value])
                     .map((voice: any) => String(voice ?? '').trim())
                     .filter(Boolean),
                 ])
-                .filter(([, voices]: [string, any]) => voices.length)
+                .filter(([, voices]) => voices.length > 0)
             )
             : {},
         },
@@ -1555,7 +1562,7 @@ export default {
       return Number.isFinite(number) ? number : fallback
     },
 
-    normalizeForm(): SettingsForm {
+    normalizeForm(): SavedSettings {
       const defaults = defaultForm()
 
       return {
@@ -1571,13 +1578,13 @@ export default {
           enabled: Boolean(this.form.tts.enabled),
           voices: Object.fromEntries(
             Object.entries(this.form.tts.voices || {})
-              .map(([locale, value]: [string, any]) => [
+              .map(([locale, value]: [string, any]): [string, string[]] => [
                 String(locale).trim(),
                 (Array.isArray(value) ? value : [value])
                   .map((voice: any) => String(voice ?? '').trim())
                   .filter(Boolean),
               ])
-              .filter(([locale, voices]: [string, any]) => Boolean(locale) && voices.length)
+              .filter(([locale, voices]) => Boolean(locale) && voices.length > 0)
           ),
         },
         theme: {
@@ -1592,7 +1599,7 @@ export default {
               .replace(/^-+|-+$/g, ''),
             name: String(cable?.name ?? cable?.id ?? '').trim(),
             enabled: cable?.enabled !== false,
-            channels: Array.from(new Set(
+            channels: Array.from(new Set<string>(
               (Array.isArray(cable?.channels) ? cable.channels : [])
                 .map((channel: any) => String(channel).trim())
                 .filter(Boolean),
@@ -1651,7 +1658,7 @@ export default {
       }
     },
 
-    requiresBackendReload(settings: SettingsForm): boolean {
+    requiresBackendReload(settings: SavedSettings): boolean {
       if (!this.lastSavedSnapshot) return true
 
       try {
@@ -1676,7 +1683,6 @@ export default {
       if (!commandValid) return
 
       this.saving = true
-      this.showThemeColorPicker = false
       this.errorMessage = ''
 
       try {

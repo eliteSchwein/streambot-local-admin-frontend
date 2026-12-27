@@ -50,6 +50,7 @@
 </template>
 
 <script lang="ts">
+import type { PropType } from 'vue'
 export default {
   name: 'FileCreateFolderDialog',
 
@@ -63,7 +64,7 @@ export default {
       default: false,
     },
     error: {
-      type: [String, Array],
+      type: [String, Array] as PropType<string | string[]>,
       default: '',
     },
     title: {

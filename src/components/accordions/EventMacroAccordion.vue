@@ -62,7 +62,8 @@ export default {
       }
     },
 
-    setContent(content: string, name = this.name) {
+    setContent(content: string, nameOverride?: string) {
+      const name = nameOverride === undefined ? this.name : nameOverride
       this.currentContent = content || ''
 
       const inner = this.$refs.inner as any
@@ -74,7 +75,8 @@ export default {
       return inner.setContent(this.currentContent, name)
     },
 
-    loadMacro(name = this.name) {
+    loadMacro(nameOverride?: string) {
+      const name = nameOverride === undefined ? this.name : nameOverride
       return (this.$refs.inner as any)?.loadMacro?.(name)
     },
 

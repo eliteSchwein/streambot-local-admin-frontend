@@ -52,8 +52,8 @@
           <template #item="{ props, item }">
             <v-list-item
               v-bind="props"
-              :prepend-icon="item?.raw?.icon ?? item?.icon ?? 'mdi-file-outline'"
-              :title="item?.raw?.title ?? item?.title ?? String(item?.value ?? '')"
+              :prepend-icon="item?.icon ?? 'mdi-file-outline'"
+              :title="item?.title ?? String(item?.value ?? '')"
             />
           </template>
         </v-combobox>

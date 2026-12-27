@@ -432,6 +432,7 @@
 </template>
 
 <script lang="ts">
+import type { PropType } from 'vue'
 import { mapState } from 'pinia'
 import { useAppStore } from '@/stores/app'
 import { backendRequest } from '@/plugins/backendRequest'
@@ -461,7 +462,7 @@ export default {
     // Twitch user id, login or @login.
     user: { type: String, default: '' },
     // Already known data (e.g. from a list) shown while loading.
-    preview: { type: Object, default: null },
+    preview: { type: Object as PropType<Record<string, any> | null>, default: null },
     // Role if the caller already knows it; otherwise looked up in the chatter list.
     knownRole: { type: String, default: '' },
   },

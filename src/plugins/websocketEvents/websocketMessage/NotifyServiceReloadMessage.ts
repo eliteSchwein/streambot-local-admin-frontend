@@ -10,6 +10,6 @@ export default class NotifyServiceReloadMessage extends BaseMessage {
       "[cold-reload] received reload signal, reloading page"
     );
 
-    window.location.reload(true);
+    window.location.reload();
   }
 }

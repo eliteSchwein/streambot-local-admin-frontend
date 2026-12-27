@@ -849,7 +849,8 @@ export default {
 
     openCreateWledDialog(index: number | null = null) {
       this.pendingWledControlIndex = index
-      this.$refs.wledIntegrationDialog?.open(index !== null ? this.form.wled?.[index]?.name ?? '' : '')
+      const dialog = this.$refs.wledIntegrationDialog as any
+      dialog?.open(index !== null ? this.form.wled?.[index]?.name ?? '' : '')
     },
 
     handleWledCreated(name: string) {
@@ -869,6 +870,7 @@ export default {
         blue: null,
         white: null,
         effect: null,
+        brightness: null,
       });
       this.wledColorMenus.push(false);
     },
@@ -1201,9 +1203,9 @@ export default {
                   <template #item="{ props, item }">
                     <v-list-item v-bind="props">
                       <template #prepend>
-                        <v-icon :icon="iconValue(item?.raw ?? item?.title ?? item?.value)" />
+                        <v-icon :icon="iconValue(item)" />
                       </template>
-                      <v-list-item-title>{{ normalizeIconName(item?.raw ?? item?.title ?? item?.value) }}</v-list-item-title>
+                      <v-list-item-title>{{ normalizeIconName(item) }}</v-list-item-title>
                     </v-list-item>
                   </template>
                   <template #chip="{ props }">

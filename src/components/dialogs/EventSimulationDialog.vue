@@ -147,6 +147,7 @@
 </template>
 
 <script lang="ts">
+import type { PropType } from 'vue'
 import { getWebsocketClient } from '@/plugins/websocketInstance'
 
 type SimulationOption = {
@@ -174,7 +175,7 @@ export default {
 
   props: {
     modelValue: { type: Boolean, default: false },
-    eventEntry: { type: Object, default: null },
+    eventEntry: { type: Object as PropType<Record<string, any> | null>, default: null },
     disabled: { type: Boolean, default: false },
   },
 

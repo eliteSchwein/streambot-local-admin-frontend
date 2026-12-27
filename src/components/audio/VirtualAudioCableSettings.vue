@@ -273,7 +273,7 @@ export default {
 
     normalizeCable(raw: any, index: number): VirtualAudioCable {
       const id = this.normalizeId(raw?.id ?? raw?.name ?? `overlay-${index + 1}`)
-      const channels = Array.from(new Set(
+      const channels = Array.from(new Set<string>(
         (Array.isArray(raw?.channels) ? raw.channels : [])
           .map((channel: any) => String(channel ?? '').trim())
           .filter(Boolean),

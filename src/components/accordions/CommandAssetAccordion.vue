@@ -70,7 +70,8 @@ export default defineComponent({
       return accordion.getAssetPayload()
     },
 
-    async save(name = this.name) {
+    async save(nameOverride?: string) {
+      const name = nameOverride === undefined ? this.name : nameOverride
       const accordion = this.getAccordion()
 
       if (!accordion?.save) {

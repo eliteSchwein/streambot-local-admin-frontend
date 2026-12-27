@@ -154,9 +154,9 @@
               <template #item="{ props, item }">
                 <v-list-item v-bind="props">
                   <template #prepend>
-                    <v-icon :icon="iconValue(item?.raw ?? item?.title ?? item?.value)" />
+                    <v-icon :icon="iconValue(item)" />
                   </template>
-                  <v-list-item-title>{{ normalizeIconName(item?.raw ?? item?.title ?? item?.value) }}</v-list-item-title>
+                  <v-list-item-title>{{ normalizeIconName(item) }}</v-list-item-title>
                 </v-list-item>
               </template>
               <template #chip="{ props }">
@@ -510,7 +510,8 @@ export default {
       return {}
     },
 
-    async readAsset(name = this.name): Promise<any> {
+    async readAsset(nameOverride?: string): Promise<any> {
+      const name = nameOverride === undefined ? this.name : nameOverride
       const assetName = String(name ?? '').trim()
       if (!assetName) return this.initialAsset ?? {}
 
@@ -529,7 +530,8 @@ export default {
       }
     },
 
-    async open(name = this.name) {
+    async open(nameOverride?: string) {
+      const name = nameOverride === undefined ? this.name : nameOverride
       this.loadingInternal = true
       this.errorMessage = ''
 
@@ -547,7 +549,8 @@ export default {
       }
     },
 
-    async save(name = this.name) {
+    async save(nameOverride?: string) {
+      const name = nameOverride === undefined ? this.name : nameOverride
       const assetName = String(name ?? '').trim()
       if (!assetName) {
         throw new Error('asset name is required')
@@ -906,7 +909,8 @@ export default {
 
     openCreateWledDialog(index: number | null = null) {
       this.pendingWledControlIndex = index
-      this.$refs.wledIntegrationDialog?.open(index !== null ? this.form.wled?.[index]?.name ?? '' : '')
+      const dialog = this.$refs.wledIntegrationDialog as any
+      dialog?.open(index !== null ? this.form.wled?.[index]?.name ?? '' : '')
     },
 
     handleWledCreated(name: string) {

@@ -9,7 +9,7 @@ export type NameExistsResult = {
 
 export async function checkNameExistsResult(method: string, name: string, timeout = 4_000): Promise<NameExistsResult> {
   const normalizedName = String(name ?? '').trim()
-  if (!normalizedName) return false
+  if (!normalizedName) return { exists: false, name: '' }
 
   const client = getWebsocketClient()
   if (!client) throw new Error('websocket is not connected')

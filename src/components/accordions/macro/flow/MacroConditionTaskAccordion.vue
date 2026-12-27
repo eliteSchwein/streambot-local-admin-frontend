@@ -64,7 +64,7 @@
           size="small"
           variant="text"
           color="error"
-          @click="removeBranch(branchIndex)"
+          @click="removeBranch(Number(branchIndex))"
         />
       </div>
 

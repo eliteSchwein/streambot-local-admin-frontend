@@ -26,35 +26,35 @@ interface BackendStatus {
 
 function initialDashboardCardData() {
   return {
-    interactions: [],
+    interactions: [] as any[],
     twitchUserList: { channel: null, updated_at: null, total: 0, streamer: [] as any[], moderator: [] as any[], vips: [] as any[], normal: [] as any[] },
     channelPoints: {
-      active: [],
-      all: []
+      active: [] as any[],
+      all: [] as any[]
     },
-    audioData: {},
-    audioOutputs: {},
-    audioPresets: {},
-    obsSceneData: [],
+    audioData: {} as Record<string, any>,
+    audioOutputs: {} as Record<string, any>,
+    audioPresets: {} as Record<string, any>,
+    obsSceneData: [] as any[],
     obsSceneDataByConnection: {} as Record<string, any[]>,
-    macros: {},
-    commands: {},
-    autoMacros: [],
-    rotatingScenes: {},
-    giveaway: {},
-    yoloboxData: {},
-    obsAudioData: {},
+    macros: {} as Record<string, any>,
+    commands: {} as Record<string, any>,
+    autoMacros: [] as any[],
+    rotatingScenes: {} as Record<string, any>,
+    giveaway: {} as Record<string, any>,
+    yoloboxData: {} as Record<string, any>,
+    obsAudioData: {} as Record<string, any>,
     obsAudioDataByConnection: {} as Record<string, any>,
-    musicData: {},
-    musicCavaData: {},
+    musicData: {} as Record<string, any>,
+    musicCavaData: {} as Record<string, any>,
     musicPlaylist: {
-      files: [],
+      files: [] as any[],
       playlist_length: 0,
       current_index: -1,
       window_start: 0,
       window_end: -1,
     },
-    integrations: {},
+    integrations: {} as Record<string, any>,
   }
 }
 
@@ -63,10 +63,10 @@ export const useAppStore = defineStore('app', {
     ...initialDashboardCardData(),
     dashboardCardGeneration: 0,
     assets: {
-      assets: [],
-      wleds: []
+      assets: [] as any[],
+      wleds: [] as any[]
     },
-    wledConfigs: {},
+    wledConfigs: {} as Record<string, any>,
     status: null as BackendStatus | null,
     startupComponents: [] as StartupComponent[],
     config: {
@@ -76,34 +76,34 @@ export const useAppStore = defineStore('app', {
     systemConfig: {
       language: 'en'
     },
-    games: [],
-    alerts: [],
+    games: [] as any[],
+    alerts: [] as any[],
     websocket: {
       connected: false,
       connecting: false
     },
     shieldMode: false,
-    twitchData: { channel: null, category: null, live: null },
+    twitchData: { channel: null as any, category: null as any, live: null as any },
     mcpActivity: [] as McpActivity[],
     /** `null` until the backend sent them. */
     dashboardCards: null as DashboardCard[] | null,
     cloudModerators: { moderators: [] as CloudModerator[], kicked: [] as CloudModerator[] },
-    currentGame: {},
-    dynamicData: {},
+    currentGame: {} as Record<string, any>,
+    dynamicData: {} as Record<string, any>,
     systemInfo: {
-      components: {},
-      config: {},
+      components: {} as Record<string, any>,
+      config: {} as Record<string, any>,
     },
     throttled: false,
-    scene: {},
-    connections: {},
+    scene: {} as Record<string, any>,
+    connections: {} as Record<string, any>,
     backendConfig: '',
-    parsedBackendConfig: {},
+    parsedBackendConfig: {} as Record<string, any>,
     testMode: false,
-    voices: {},
-    events: {},
-    variables: {},
-    storage: {},
+    voices: {} as Record<string, any>,
+    events: {} as Record<string, any>,
+    variables: {} as Record<string, any>,
+    storage: {} as Record<string, any>,
     currencies: [] as any[],
     // Last batched user change from the backend; `seq` increases on every event.
     usersChanged: { seq: 0, changed: [] as string[], deleted: [] as string[], reset: false },
@@ -111,16 +111,16 @@ export const useAppStore = defineStore('app', {
     interactionLogRevision: 0,
     // Webcam cloud stream state (notify_webcam_update), null until loaded.
     webcam: null as any,
-    settings: {},
+    settings: {} as Record<string, any>,
     categoryLibrary: {
       enabled: false,
-      active_category_id: null,
-      categories: [],
+      active_category_id: null as any,
+      categories: [] as any[],
     },
     reloadUpdate: {
       finished: true,
     },
-    updateManager: {},
+    updateManager: {} as Record<string, any>,
     restoreNotification: null as any,
     speedtest: {
       running: false,
@@ -430,7 +430,7 @@ export const useAppStore = defineStore('app', {
       }
       this.$patch(state => state.twitchUserList = this.twitchUserList)
     },
-    setChannelPoints(channelPoints: []) {
+    setChannelPoints(channelPoints: { active: any[]; all: any[] }) {
       this.channelPoints = channelPoints
       this.$patch(state => state.channelPoints = channelPoints)
     },
@@ -864,3 +864,5 @@ export const useAppStore = defineStore('app', {
     }
   }
 })
+
+export type AppStore = ReturnType<typeof useAppStore>

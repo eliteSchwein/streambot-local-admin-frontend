@@ -139,6 +139,7 @@
 </template>
 
 <script lang="ts">
+import type { PropType } from 'vue'
 import { getWebsocketClient } from '@/plugins/websocketInstance'
 import { useAppStore } from '@/stores/app'
 import EventAssetAccordion from '@/components/accordions/EventAssetAccordion.vue'
@@ -160,7 +161,7 @@ export default {
 
   props: {
     modelValue: { type: Boolean, default: false },
-    eventEntry: { type: Object, default: null },
+    eventEntry: { type: Object as PropType<Record<string, any> | null>, default: null },
     loading: { type: Boolean, default: false },
     error: { type: String, default: '' },
   },

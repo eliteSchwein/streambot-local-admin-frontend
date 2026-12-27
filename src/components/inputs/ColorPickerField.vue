@@ -125,6 +125,7 @@
 </template>
 
 <script lang="ts">
+import type { PropType } from 'vue'
 type Rgb = {
   r: number
   g: number
@@ -232,15 +233,15 @@ export default {
       default: false,
     },
     density: {
-      type: String,
+      type: String as PropType<'default' | 'comfortable' | 'compact'>,
       default: 'comfortable',
     },
     variant: {
-      type: String,
+      type: String as PropType<'filled' | 'outlined' | 'plain' | 'underlined' | 'solo' | 'solo-inverted' | 'solo-filled'>,
       default: 'outlined',
     },
     hideDetails: {
-      type: [Boolean, String],
+      type: [Boolean, String] as PropType<boolean | 'auto'>,
       default: 'auto',
     },
     prependInnerIcon: {

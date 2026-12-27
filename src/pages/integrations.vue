@@ -2029,7 +2029,7 @@ export default {
 
     },
 
-    async setAiMode(mode: 'internal' | 'external' | null) {
+    async setAiMode(mode: string | null) {
       const external = mode === 'external'
       this.ollamaModelOverride = null
 

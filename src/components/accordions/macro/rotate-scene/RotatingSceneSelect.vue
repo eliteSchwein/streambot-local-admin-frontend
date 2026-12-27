@@ -125,7 +125,7 @@ export default {
       return response
     },
 
-    async requestRotatingSceneEndpoint(method: string, params: Record<string, any>, timeout = 30000): Promise<any> {
+    async requestRotatingSceneEndpoint(method: string, params: Record<string, any> = {}, timeout = 30000): Promise<any> {
       const response = await this.requestWebsocket(method, params, timeout)
       const data = this.unwrapResponse(response, method)
       if (data?.error) throw new Error(data.error)

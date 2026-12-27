@@ -188,7 +188,7 @@
               inset
               color="primary"
               class="command-row__toggle"
-              @update:model-value="toggleCommandEnabled(item, $event)"
+              @update:model-value="toggleCommandEnabled(item, Boolean($event))"
             />
 
             <v-btn
@@ -454,7 +454,7 @@ export default {
 
     async uploadFiles(files: File[] | FileList) {
       if (this.reloadInProgress) return
-      const fileList = Array.from(files as any)
+      const fileList = Array.from(files as ArrayLike<File>)
       if (fileList.length === 0) return
 
       this.uploading = true

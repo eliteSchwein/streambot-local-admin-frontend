@@ -1,5 +1,6 @@
 import {Websocket, WebsocketEvent} from "websocket-ts";
 import {getRandomInt, sleep} from "@/helper/GeneralHelper";
+import type {AppStore} from "@/stores/app";
 import ConnectEvent from "@/plugins/websocketEvents/ConnectEvent";
 import MessageEvent from "@/plugins/websocketEvents/MessageEvent";
 import DisconnectEvent from "@/plugins/websocketEvents/DisconnectEvent";
@@ -7,14 +8,14 @@ import DisconnectEvent from "@/plugins/websocketEvents/DisconnectEvent";
 export default class WebsocketClient {
   url = ''
   websocket: Websocket|undefined = undefined
-  store: useAppStore
+  store: AppStore
   pendingRequests: Record<number, { method: string, resolve: (value: any) => void, reject: (error: any) => void, timeout: number }> = {}
   messageListeners: Record<string, Set<(data: any) => void>> = {}
   notificationEndpoints: string[] = []
 
   public constructor(
     url: string,
-    store: useAppStore
+    store: AppStore
   ) {
     this.url = url
     this.store = store

@@ -476,7 +476,7 @@
                             <v-list-item v-bind="props">
                               <template #append>
                                 <v-chip
-                                  v-if="item.defaultEnabled"
+                                  v-if="(item as any).defaultEnabled"
                                   size="x-small"
                                   variant="tonal"
                                 >
@@ -864,6 +864,7 @@
 </template>
 
 <script lang="ts">
+import type { PropType } from 'vue'
 import { filterVisibleMacroNames } from '@/helper/MacroHelper'
 import AssetPreview from '@/components/AssetPreview.vue'
 import ColorPickerField from '@/components/inputs/ColorPickerField.vue'
@@ -889,7 +890,7 @@ export default {
     restApi: { type: String, required: true },
     saving: { type: Boolean, default: false },
     refreshing: { type: Boolean, default: false },
-    mediaSlots: { type: Array, default: () => [] },
+    mediaSlots: { type: Array as PropType<any[]>, default: () => [] },
     currentObsFilters: { type: Object, default: () => ({}) },
     currentObsSources: { type: Object, default: () => ({}) },
     fallbackObsFilters: { type: Object, default: () => ({}) },
@@ -1177,8 +1178,8 @@ export default {
         const fallbackFilters = this.getFallbackSourceFilters(fallbackSource)
         const liveFilters = new Map(
           this.getLiveSourceFilters(liveSource)
-            .map((filter: any) => [this.getLiveFilterName(filter), filter])
-            .filter(([name]: [string, any]) => Boolean(name)),
+            .map((filter: any): [string, any] => [this.getLiveFilterName(filter), filter])
+            .filter(([name]) => Boolean(name)),
         )
 
         const filters: Record<string, any> = {}

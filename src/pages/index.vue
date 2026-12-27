@@ -701,13 +701,13 @@ export default {
       if (!normalizedSections.some(section => section.visible)) normalizedSections[0].visible = true
 
       const macroNames = Array.isArray(raw.macro_names)
-        ? Array.from(new Set(raw.macro_names
+        ? Array.from(new Set<string>(raw.macro_names
           .map((name: any) => String(name ?? '').trim())
           .filter((name: string) => name && !['event_', 'channel_point_', 'command_'].some(prefix => name.toLowerCase().startsWith(prefix)))))
         : []
 
       const commandNames = Array.isArray(raw.command_names)
-        ? Array.from(new Set(raw.command_names.map((name: any) => String(name ?? '').trim()).filter(Boolean)))
+        ? Array.from(new Set<string>(raw.command_names.map((name: any) => String(name ?? '').trim()).filter(Boolean)))
         : []
 
       const layout: DashboardLayout = { version: DASHBOARD_VERSION, sections: normalizedSections, macro_names: macroNames, command_names: commandNames }
@@ -715,7 +715,8 @@ export default {
       return layout
     },
 
-    reindexLayout(layout = this.dashboardLayout) {
+    reindexLayout(layoutOverride?: DashboardLayout) {
+      const layout = layoutOverride === undefined ? this.dashboardLayout : layoutOverride
       for (let column = 0; column < 3; column++) {
         layout.sections
           .filter(section => section.column === column)

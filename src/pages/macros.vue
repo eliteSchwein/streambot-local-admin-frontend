@@ -465,7 +465,7 @@ export default {
     },
 
     async uploadFiles(files: File[] | FileList) {
-      const fileList = Array.from(files as any)
+      const fileList = Array.from(files as ArrayLike<File>)
 
       if (fileList.length === 0) return
 

@@ -150,6 +150,7 @@
 </template>
 
 <script lang="ts">
+import type { PropType } from 'vue'
 import TwitchAccessRequirements from '@/components/inputs/TwitchAccessRequirements.vue'
 import { getWebsocketClient } from '@/plugins/websocketInstance'
 import { useAppStore } from '@/stores/app'
@@ -170,7 +171,7 @@ export default {
 
   props: {
     modelValue: { type: Boolean, default: false },
-    channelPoint: { type: Object, default: null },
+    channelPoint: { type: Object as PropType<Record<string, any> | null>, default: null },
     loading: { type: Boolean, default: false },
     error: { type: String, default: '' },
   },

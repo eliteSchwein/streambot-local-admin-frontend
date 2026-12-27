@@ -35,12 +35,12 @@
     <div
       v-for="(caseItem, caseIndex) in item.cases"
       :key="caseItem.id"
-      :class="caseIndex > 0 ? 'mt-4' : ''"
+      :class="Number(caseIndex) > 0 ? 'mt-4' : ''"
     >
       <div class="d-flex align-center ga-2 mb-2">
         <div v-if="isRandom" class="flex-grow-1 d-flex align-center ga-4">
           <div class="text-subtitle-2 text-no-wrap">
-            {{ $t('macro.core.switch.caseLabel', { number: caseIndex + 1 }) }}
+            {{ $t('macro.core.switch.caseLabel', { number: Number(caseIndex) + 1 }) }}
           </div>
 
           <v-text-field
@@ -72,7 +72,7 @@
                   density="comfortable"
                   variant="outlined"
                   hide-details
-                  @update:model-value="setCaseInput(caseItem, inputIndex, $event)"
+                  @update:model-value="setCaseInput(caseItem, Number(inputIndex), $event)"
                 />
 
                 <v-btn
@@ -82,7 +82,7 @@
                   size="small"
                   color="error"
                   :title="$t('macro.core.switch.removeCaseInput')"
-                  @click="removeCaseInput(caseItem, inputIndex)"
+                  @click="removeCaseInput(caseItem, Number(inputIndex))"
                 />
               </div>
             </v-col>
@@ -104,21 +104,21 @@
           variant="text"
           size="small"
           :disabled="caseIndex === 0"
-          @click="moveCase(caseIndex, -1)"
+          @click="moveCase(Number(caseIndex), -1)"
         />
         <v-btn
           icon="mdi-arrow-down"
           variant="text"
           size="small"
           :disabled="caseIndex === item.cases.length - 1"
-          @click="moveCase(caseIndex, 1)"
+          @click="moveCase(Number(caseIndex), 1)"
         />
         <v-btn
           icon="mdi-delete-outline"
           variant="text"
           size="small"
           color="error"
-          @click="removeCase(caseIndex)"
+          @click="removeCase(Number(caseIndex))"
         />
       </div>
 

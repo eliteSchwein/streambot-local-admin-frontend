@@ -3,9 +3,7 @@
 import {formatSeconds} from "@/helper/GeneralHelper.ts";
 import {getWebsocketClient} from "@/plugins/websocketInstance";
 
-defineProps({
-  alert: {}
-})
+defineProps<{ alert: Record<string, any> }>()
 
 function removeAlert(eventUuid: string) {
   getWebsocketClient()?.send('remove_event', {'event-uuid': eventUuid})

@@ -554,7 +554,7 @@ export default {
       }
     },
 
-    toggleRawMode(value: boolean) {
+    toggleRawMode(value: boolean | null) {
       if (value) {
         this.syncVisualToContent()
         return

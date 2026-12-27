@@ -69,6 +69,7 @@
 </template>
 
 <script lang="ts">
+import type { PropType } from 'vue'
 import FilePreview from '@/components/files/FilePreview.vue'
 
 export default {
@@ -85,7 +86,7 @@ export default {
     },
 
     entry: {
-      type: Object,
+      type: Object as PropType<Record<string, any> | null>,
       default: null,
     },
 

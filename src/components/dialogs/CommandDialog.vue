@@ -230,13 +230,14 @@
 </template>
 
 <script lang="ts">
+import type { PropType } from 'vue'
 import TwitchAccessRequirements from '@/components/inputs/TwitchAccessRequirements.vue'
 import CommandAssetAccordion from '@/components/accordions/CommandAssetAccordion.vue'
 import CommandMacroAccordion from '@/components/accordions/CommandMacroAccordion.vue'
 import YamlImportExportButtons from '@/components/YamlImportExportButtons.vue'
 import { getWebsocketClient } from '@/plugins/websocketInstance'
 import { useAppStore } from '@/stores/app'
-import { checkNameExistsResult } from '@/helper/NameExistsHelper'
+import { checkNameExistsResult, type NameExistsResult } from '@/helper/NameExistsHelper'
 
 export default {
   name: 'CommandDialog',
@@ -246,7 +247,7 @@ export default {
 
   props: {
     modelValue: { type: Boolean, default: false },
-    commandEntry: { type: Object, default: null },
+    commandEntry: { type: Object as PropType<Record<string, any> | null>, default: null },
     loading: { type: Boolean, default: false },
     disabled: { type: Boolean, default: false },
   },
@@ -422,7 +423,7 @@ export default {
       this.nameCheckTimer = setTimeout(async () => {
         try {
           const [nameResult, aliasChecks] = await Promise.all([
-            name ? checkNameExistsResult('commands_exists', name) : Promise.resolve({ exists: false, name }),
+            name ? checkNameExistsResult('commands_exists', name) : Promise.resolve<NameExistsResult>({ exists: false, name }),
             Promise.all(aliases.map(async (alias) => {
               if (alias === commandName) {
                 return { alias, exists: true, command_name: commandName }
@@ -469,7 +470,7 @@ export default {
 
       try {
         const [nameResult, aliasChecks] = await Promise.all([
-          name ? checkNameExistsResult('commands_exists', name) : Promise.resolve({ exists: false, name }),
+          name ? checkNameExistsResult('commands_exists', name) : Promise.resolve<NameExistsResult>({ exists: false, name }),
           Promise.all(aliases.map(async (alias) => {
             if (alias === commandName) {
               return { alias, exists: true, command_name: commandName }

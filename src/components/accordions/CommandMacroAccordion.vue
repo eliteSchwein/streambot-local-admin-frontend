@@ -67,13 +67,14 @@ export default {
       if (this.pendingContent !== null) { inner.setContent(this.pendingContent, this.name); this.pendingContent = null; return }
       if (this.currentContent && this.disableMacroRead) inner.setContent(this.currentContent, this.name)
     },
-    setContent(content: string, name = this.name) {
+    setContent(content: string, nameOverride?: string) {
+      const name = nameOverride === undefined ? this.name : nameOverride
       this.currentContent = content || ''
       const inner = this.$refs.inner as any
       if (!inner?.setContent) { this.pendingContent = this.currentContent; return }
       return inner.setContent(this.currentContent, name)
     },
-    loadMacro(name = this.name) { return (this.$refs.inner as any)?.loadMacro?.(name) },
+    loadMacro(name?: string) { return (this.$refs.inner as any)?.loadMacro?.(name === undefined ? this.name : name) },
     getContent() { return (this.$refs.inner as any)?.getContent?.() ?? this.currentContent },
   },
 }

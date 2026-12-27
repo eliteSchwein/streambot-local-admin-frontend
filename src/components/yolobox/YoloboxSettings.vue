@@ -185,12 +185,14 @@
 import {mapState} from "pinia";
 import {useAppStore} from "@/stores/app.ts";
 import noObs from "@/assets/no_obs.png"
+import loading from "@/assets/loading.webp"
 import eventBus from "@/eventBus.ts";
 
 export default {
   data() {
     return {
-      noObs
+      noObs,
+      loading,
     }
   },
   computed: {

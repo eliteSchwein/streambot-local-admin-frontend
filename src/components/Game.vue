@@ -4,9 +4,7 @@ import { useAppStore } from '@/stores/app';
 
 const appOption = useAppStore();
 
-defineProps({
-  game: {}
-})
+defineProps<{ game: Record<string, any> }>()
 
 const loading = ref<boolean | undefined>(false);
 

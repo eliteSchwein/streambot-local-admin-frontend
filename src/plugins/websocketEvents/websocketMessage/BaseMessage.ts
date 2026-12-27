@@ -1,10 +1,11 @@
-import type {WebsocketClient} from "@/plugins/webSocketClient";
+import type WebsocketClient from "@/plugins/webSocketClient";
+import type {AppStore} from "@/stores/app";
 import {getRandomInt} from "@/helper/GeneralHelper";
 
-export default class BaseMessage {
+export default abstract class BaseMessage {
   webSocketClient: WebsocketClient
-  store: useAppStore
-  method: string
+  store: AppStore
+  abstract method: string
   id: number = getRandomInt(10_000)
 
   public constructor(webSocketClient: WebsocketClient) {

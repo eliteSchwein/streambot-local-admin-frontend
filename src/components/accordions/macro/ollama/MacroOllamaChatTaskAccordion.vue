@@ -96,7 +96,7 @@
                   variant="tonal"
                   color="error"
                   :disabled="task.data.messages.length <= 1"
-                  @click="removeMessage(messageIndex)"
+                  @click="removeMessage(Number(messageIndex))"
                 >
                   {{ $t('macro.core.ollamaChat.deleteMessage') }}
                 </v-btn>

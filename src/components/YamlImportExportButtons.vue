@@ -30,6 +30,7 @@
 </template>
 
 <script lang="ts">
+import type { PropType } from 'vue'
 import YAML from 'yaml'
 
 export default {
@@ -38,7 +39,7 @@ export default {
   props: {
     filename: { type: String, default: 'export.yaml' },
     disabled: { type: Boolean, default: false },
-    exportData: { type: [Object, Array], default: null },
+    exportData: { type: [Object, Array] as PropType<Record<string, any> | unknown[] | null>, default: null },
     exportContent: { type: String, default: '' },
     exportResolver: { type: Function, default: null },
   },

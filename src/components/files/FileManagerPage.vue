@@ -1095,7 +1095,8 @@ export default {
       await this.openRoutePath(this.getRoutePath(route))
     },
 
-    getRoutePath(route: any = this.$route): string {
+    getRoutePath(routeOverride?: any): string {
+      const route = routeOverride === undefined ? this.$route : routeOverride
       const raw = route?.params?.[this.routeParam]
 
       if (Array.isArray(raw)) {

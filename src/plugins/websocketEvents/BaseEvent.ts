@@ -1,14 +1,13 @@
-import type {WebsocketClient} from "@/plugins/webSocketClient";
-import type {Store} from "pinia";
+import type WebsocketClient from "@/plugins/webSocketClient";
 import {type Websocket, WebsocketEvent} from "websocket-ts";
-import {useAppStore} from "@/stores/app";
+import type {AppStore} from "@/stores/app";
 
-export default class BaseEvent {
+export default abstract class BaseEvent {
   webSocketClient: WebsocketClient
-  store: useAppStore
+  store: AppStore
 
-  name: string
-  eventTypes: WebsocketEvent[]
+  abstract name: string
+  abstract eventTypes: WebsocketEvent[]
 
   public constructor(webSocketClient: WebsocketClient) {
     this.webSocketClient = webSocketClient

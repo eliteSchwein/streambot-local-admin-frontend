@@ -82,6 +82,7 @@
 </template>
 
 <script lang="ts">
+import type { Component, PropType } from 'vue'
 import { mapState } from 'pinia'
 import { useAppStore } from '@/stores/app'
 import { getWebsocketClient } from '@/plugins/websocketInstance'
@@ -89,7 +90,7 @@ import * as macroTaskModule from '@/components/accordions/macro'
 import { buildMacroTaskPresets, findMacroTaskPreset } from '@/components/accordions/macro/preset-registry'
 import MacroTaskAddDialog from '@/components/dialogs/MacroTaskAddDialog.vue'
 
-const macroTaskComponents = Object.fromEntries(
+const macroTaskComponents: Record<string, Component> = Object.fromEntries(
   Object.entries(macroTaskModule).filter(([name]) => name.startsWith('Macro')),
 )
 
@@ -109,7 +110,7 @@ export default {
 
   props: {
     items: {
-      type: Array,
+      type: Array as PropType<any[]>,
       required: true,
     },
     depth: {

@@ -49,7 +49,7 @@ export default {
                 {{ $t('currentGame.tags') }}
               </td>
               <td>
-                {{ (getCurrentGame?.tags || []).map(a => a.name).join(', ') }}
+                {{ (getCurrentGame?.tags || []).map((a: any) => a.name).join(', ') }}
               </td>
             </tr>
             <tr>
@@ -57,7 +57,7 @@ export default {
                 {{ $t('currentGame.channelPoints') }}
               </td>
               <td>
-                {{ (getCurrentGame?.channel_points || []).map(a => a.name).join(', ') }}
+                {{ (getCurrentGame?.channel_points || []).map((a: any) => a.name).join(', ') }}
               </td>
             </tr>
             </tbody>

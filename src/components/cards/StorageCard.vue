@@ -239,7 +239,7 @@ export default {
         !this.hideWebcamUsed ? this.webcamUsed : null,
       ]
 
-      return values.reduce((total, value) => {
+      return values.reduce<number>((total, value) => {
         const numberValue = Number(value)
         return Number.isFinite(numberValue) ? total + numberValue : total
       }, 0)

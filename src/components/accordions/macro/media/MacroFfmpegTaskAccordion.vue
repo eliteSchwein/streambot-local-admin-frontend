@@ -61,8 +61,8 @@
           <template #item="{ props, item }">
             <v-list-item
               v-bind="props"
-              :prepend-icon="item?.raw?.icon ?? 'mdi-file-outline'"
-              :title="item?.raw?.title ?? String(item?.value ?? '')"
+              :prepend-icon="item?.icon ?? 'mdi-file-outline'"
+              :title="item?.title ?? String(item?.value ?? '')"
             />
           </template>
         </v-combobox>
@@ -94,7 +94,7 @@
               item-title="title"
               item-value="value"
               :loading="loadingSources"
-              :label="$t('macro.ffmpeg.filterInputFile', { number: filterIndex + 1 })"
+              :label="$t('macro.ffmpeg.filterInputFile', { number: Number(filterIndex) + 1 })"
               :placeholder="$t('macro.ffmpeg.filterInputFilePlaceholder')"
               prepend-inner-icon="mdi-file-import-outline"
               clearable
@@ -107,8 +107,8 @@
               <template #item="{ props, item }">
                 <v-list-item
                   v-bind="props"
-                  :prepend-icon="item?.raw?.icon ?? 'mdi-file-outline'"
-                  :title="item?.raw?.title ?? String(item?.value ?? '')"
+                  :prepend-icon="item?.icon ?? 'mdi-file-outline'"
+                  :title="item?.title ?? String(item?.value ?? '')"
                 />
               </template>
             </v-combobox>
@@ -118,7 +118,7 @@
             <v-text-field
               v-model="filterInput.variable"
               :label="$t('macro.ffmpeg.filterInputVariable')"
-              :placeholder="filterVariablePlaceholder(filterIndex)"
+              :placeholder="filterVariablePlaceholder(Number(filterIndex))"
               prepend-inner-icon="mdi-variable"
               hide-details="auto"
               variant="outlined"
@@ -127,7 +127,7 @@
             >
               <template #append-inner>
                 <span class="text-caption text-medium-emphasis">
-                  {{ filterVariablePlaceholder(filterIndex) }}
+                  {{ filterVariablePlaceholder(Number(filterIndex)) }}
                 </span>
               </template>
             </v-text-field>
@@ -139,7 +139,7 @@
               size="small"
               variant="text"
               :title="$t('macro.ffmpeg.removeFilterInput')"
-              @click="removeFilterInput(filterIndex)"
+              @click="removeFilterInput(Number(filterIndex))"
             />
           </v-col>
         </v-row>

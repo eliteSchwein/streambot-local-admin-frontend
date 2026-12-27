@@ -65,11 +65,12 @@
 </template>
 
 <script lang="ts">
+import type { PropType } from 'vue'
 export default {
   name: 'MacroTaskPresetTree',
 
   props: {
-    nodes: { type: Array, default: () => [] },
+    nodes: { type: Array as PropType<any[]>, default: () => [] },
     expanded: { type: Object, required: true },
     depth: { type: Number, default: 0 },
   },
