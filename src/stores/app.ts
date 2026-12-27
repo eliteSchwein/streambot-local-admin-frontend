@@ -96,7 +96,9 @@ export const useAppStore = defineStore('app', {
     },
     throttled: false,
     scene: {} as Record<string, any>,
-    connections: {} as Record<string, any>,
+    connections: {} as Record<string, string[]>,
+    /** Names of the clients that gave themselves one, by the same key as `connections`. */
+    connectionNames: {} as Record<string, string | null>,
     backendConfig: '',
     parsedBackendConfig: {} as Record<string, any>,
     testMode: false,
@@ -159,6 +161,7 @@ export const useAppStore = defineStore('app', {
     isThrottled: (state) => state.throttled,
     getScene: (state) => state.scene,
     getConnections: (state) => state.connections,
+    getConnectionNames: (state) => state.connectionNames,
     getBackendConfig: (state) => state.backendConfig,
     getParsedBackendConfig: (state) => state.parsedBackendConfig,
     getObsSceneData: (state) => state.obsSceneData,
@@ -450,9 +453,12 @@ export const useAppStore = defineStore('app', {
       this.scene = scene
       this.$patch(state => state.scene = scene)
     },
-    setConnections(connections: {}) {
+    setConnections(connections: Record<string, string[]>) {
       this.connections = connections
       this.$patch(state => state.connections = connections)
+    },
+    setConnectionNames(names: Record<string, string | null>) {
+      this.connectionNames = names
     },
     setBackendConfig(config: string, parsedConfig: any) {
       this.backendConfig = config

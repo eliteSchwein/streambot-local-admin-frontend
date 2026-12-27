@@ -92,7 +92,7 @@ async function reconnectLoop() {
       }
 
       if(!getWebsocketClient()) {
-        setWebsocketClient(new WebsocketClient(appOption.getWebsocket + '/?dashboard=true', appOption))
+        setWebsocketClient(new WebsocketClient(appOption.getWebsocket + '/?dashboard=true&name=admin-panel', appOption))
       }
 
       if(

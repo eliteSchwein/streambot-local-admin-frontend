@@ -9,6 +9,7 @@ import NotifyAudioUpdateMessage from "@/plugins/websocketEvents/websocketMessage
 import NotifySystemInfoMessage from "@/plugins/websocketEvents/websocketMessage/NotifySystemInfoMessage.ts";
 import NotifySceneMessage from "@/plugins/websocketEvents/websocketMessage/NotifySceneMessage.ts";
 import NotifyConnectionMessage from "@/plugins/websocketEvents/websocketMessage/NotifyConnectionMessage.ts";
+import NotifyConnectionNamesMessage from "@/plugins/websocketEvents/websocketMessage/NotifyConnectionNamesMessage.ts";
 import NotifyConfigUpdateMessage from "@/plugins/websocketEvents/websocketMessage/NotifyConfigUpdateMessage.ts";
 import NotifyObsSceneUpdateMessage from "@/plugins/websocketEvents/websocketMessage/NotifyObsSceneUpdateMessage.ts";
 import NotifyObsSceneUpdateNamedMessage from "@/plugins/websocketEvents/websocketMessage/NotifyObsSceneUpdateNamedMessage.ts";
@@ -67,6 +68,7 @@ const MESSAGE_TYPES = [
   NotifySystemInfoMessage,
   NotifySceneMessage,
   NotifyConnectionMessage,
+  NotifyConnectionNamesMessage,
   NotifyConfigUpdateMessage,
   NotifyObsSceneUpdateMessage,
   NotifyObsSceneUpdateNamedMessage,
@@ -131,6 +133,7 @@ const STATEFUL_METHODS = new Set<string>([
   'notify_timer',
   'notify_visible_element',
   'notify_connection',
+  'notify_connection_names',
   'notify_connection_update',
   'notify_config_update',
   'notify_obs_scene_update',

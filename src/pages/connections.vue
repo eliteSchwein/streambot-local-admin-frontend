@@ -6,7 +6,7 @@
     elevation="0"
     color="transparent"
   >
-    <template v-if="getConnections.length === 0">
+    <template v-if="entries.length === 0">
       <v-alert
         class="mt-5 mx-5"
         type="info"
@@ -20,10 +20,14 @@
         <v-expansion-panels
         >
           <v-expansion-panel
-            v-for="(connection, client) in getConnections"
+            v-for="{ client, name, endpoints } in entries"
+            :key="client"
             color="grey-darken-3"
-            :title="'Connection: ' + client"
           >
+            <v-expansion-panel-title>
+              <span>{{ name || client }}</span>
+              <span v-if="name" class="ml-2 text-caption text-medium-emphasis">{{ client }}</span>
+            </v-expansion-panel-title>
             <v-expansion-panel-text class="pa-0">
               <v-table>
                 <thead>
@@ -35,7 +39,13 @@
                 </thead>
                 <tbody>
                 <tr>
-                  <td>{{connection}}</td>
+                  <td>
+                    <div class="d-flex flex-wrap ga-1 py-2">
+                      <v-chip v-for="endpoint in endpoints" :key="endpoint" size="small" variant="tonal">
+                        {{ endpoint }}
+                      </v-chip>
+                    </div>
+                  </td>
                 </tr>
                 </tbody>
               </v-table>
@@ -65,7 +75,15 @@ import { getWebsocketClient } from "@/plugins/websocketInstance";
 
 export default {
   computed: {
-    ...mapState(useAppStore, ['getConnections']),
+    ...mapState(useAppStore, ['getConnections', 'getConnectionNames']),
+    /** Named clients first, so the overlays and panels are easy to find. */
+    entries(): Array<{ client: string; name: string; endpoints: string[] }> {
+      return Object.entries(this.getConnections)
+        .map(([client, endpoints]) => ({ client, name: this.getConnectionNames[client] ?? '', endpoints }))
+        .sort((a, b) => Number(!a.name) - Number(!b.name)
+          || a.name.localeCompare(b.name)
+          || a.client.localeCompare(b.client, undefined, { numeric: true }))
+    },
   },
   methods: {
     disconnectClient(client: string) {
