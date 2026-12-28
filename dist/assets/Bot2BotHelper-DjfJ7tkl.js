@@ -1,0 +1,1 @@
+function e(e,t,n){let r=`events.items.${e}`;return n(r)?t(r):e}function t(e){let t=e,n=typeof t?.error==`string`?t.error:t?.error?.message;return String(n??t?.message??e)}export{e as n,t};

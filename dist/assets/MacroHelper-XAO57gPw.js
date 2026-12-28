@@ -1,0 +1,1 @@
+var e=[`channel_point_`,`event_`,`command_`];function t(t){let n=String(t??``).trim().toLowerCase();return e.some(e=>n.startsWith(e))}function n(e){return Array.from(new Set(e.map(e=>String(e??``).trim()).filter(e=>e&&!t(e))))}export{t as n,n as t};
