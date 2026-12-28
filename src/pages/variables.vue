@@ -21,6 +21,17 @@
         class="mb-4"
       />
 
+      <v-alert
+        v-if="errorMessage"
+        type="error"
+        variant="tonal"
+        density="compact"
+        class="mb-4"
+        closable
+        :text="errorMessage"
+        @click:close="errorMessage = ''"
+      />
+
       <section>
         <div class="d-flex align-center ga-2 mb-1">
           <v-icon icon="mdi-content-save" />
@@ -74,6 +85,8 @@
                   size="small"
                   variant="text"
                   color="primary"
+                  :aria-label="$t('variables.save')"
+                  :loading="pendingKeys.includes(variable.key)"
                   @click.stop="saveVariable(variable)"
                 />
 
@@ -82,6 +95,8 @@
                   size="small"
                   variant="text"
                   color="red"
+                  :aria-label="$t('variables.delete')"
+                  :disabled="pendingKeys.includes(variable.key)"
                   @click.stop="deleteVariable(variable)"
                 />
               </div>
@@ -145,6 +160,8 @@
                   size="small"
                   variant="text"
                   color="primary"
+                  :aria-label="$t('variables.save')"
+                  :loading="pendingKeys.includes(variable.key)"
                   @click.stop="saveVariable(variable)"
                 />
 
@@ -153,6 +170,8 @@
                   size="small"
                   variant="text"
                   color="red"
+                  :aria-label="$t('variables.delete')"
+                  :disabled="pendingKeys.includes(variable.key)"
                   @click.stop="deleteVariable(variable)"
                 />
               </div>
@@ -167,6 +186,7 @@
 <script lang="ts">
 import { mapState } from 'pinia'
 import { useAppStore } from '@/stores/app'
+import { getWebsocketClient } from '@/plugins/websocketInstance'
 
 type VariableItem = {
   key: string
@@ -179,7 +199,10 @@ export default {
   data() {
     return {
       searchQuery: '',
+      /** Unsaved input by variable; without a draft the field follows the live value. */
       draftValues: {} as Record<string, string>,
+      pendingKeys: [] as string[],
+      errorMessage: '',
     }
   },
 
@@ -234,16 +257,6 @@ export default {
     },
   },
 
-  watch: {
-    variablePayload: {
-      immediate: true,
-      deep: true,
-      handler() {
-        this.syncDraftsFromStore()
-      },
-    },
-  },
-
   methods: {
     filterVariables(variables: VariableItem[]): VariableItem[] {
       const query = String(this.searchQuery ?? '').trim().toLowerCase()
@@ -255,51 +268,56 @@ export default {
       )
     },
 
-    syncDraftsFromStore(force = false) {
-      const nextDraftValues: Record<string, string> = {}
-
-      for (const variable of this.variableList) {
-        nextDraftValues[variable.key] = force
-          ? this.valueToInput(variable.value)
-          : this.draftValues[variable.key] ?? this.valueToInput(variable.value)
+    /** Sends a change to the bot; `false` when it failed, the reason is shown to the user. */
+    async sendChange(method: string, key: string, params: Record<string, unknown>): Promise<boolean> {
+      this.errorMessage = ''
+      this.pendingKeys.push(key)
+      try {
+        const client = getWebsocketClient()
+        if (!client || !useAppStore().isWebsocketConnected) throw new Error(String(this.$t('variables.notConnected')))
+        const response = await client.request(method, { key, ...params })
+        if (response?.params?.error) throw response.params
+        return true
+      } catch (error: any) {
+        const reason = error?.error?.message ?? error?.error ?? error?.message ?? error
+        this.errorMessage = String(this.$t('variables.changeFailed', { key, reason: String(reason) }))
+        return false
+      } finally {
+        this.pendingKeys = this.pendingKeys.filter(pending => pending !== key)
       }
-
-      this.draftValues = nextDraftValues
     },
 
-    saveVariable(variable: VariableItem) {
-      if (!variable.key) return
+    async saveVariable(variable: VariableItem) {
+      const { key } = variable
+      const draft = this.draftValues[key]
+      // Without a draft there is nothing to save.
+      if (draft === undefined || this.pendingKeys.includes(key)) return
 
-      const value = this.inputToValue(
-        this.draftValues[variable.key] ?? this.valueToInput(variable.value)
-      )
+      const value = this.inputToValue(draft, variable.value)
+      const persistent = this.persistentKeys.has(key)
+      if (!await this.sendChange('variables_set', key, { value, to_file: persistent })) return
 
-      const store = useAppStore()
-
-      store.setVariables({
-        values: {
-          ...this.variableValues,
-          [variable.key]: value,
-        },
+      // The reply can arrive before the update: show the new value right away.
+      useAppStore().setVariables({
+        values: { ...this.variableValues, [key]: value },
         persistent_keys: [...this.persistentKeys],
       })
-
-      this.draftValues[variable.key] = this.valueToInput(value)
+      // Keep what was typed while the request was running.
+      if (this.draftValues[key] === draft) delete this.draftValues[key]
     },
 
-    deleteVariable(variable: VariableItem) {
-      if (!variable.key) return
+    async deleteVariable(variable: VariableItem) {
+      const { key } = variable
+      if (this.pendingKeys.includes(key)) return
+      if (!await this.sendChange('variables_delete', key, { from_file: this.persistentKeys.has(key) })) return
 
       const values = { ...this.variableValues }
-      delete values[variable.key]
-
-      const store = useAppStore()
-      store.setVariables({
+      delete values[key]
+      useAppStore().setVariables({
         values,
-        persistent_keys: [...this.persistentKeys].filter(key => key !== variable.key),
+        persistent_keys: [...this.persistentKeys].filter(other => other !== key),
       })
-
-      delete this.draftValues[variable.key]
+      delete this.draftValues[key]
     },
 
     valueToInput(value: any): string {
@@ -307,14 +325,15 @@ export default {
       return JSON.stringify(value, null, 2)
     },
 
-    inputToValue(value: string): any {
-      const trimmed = String(value ?? '').trim()
-      if (trimmed === '') return ''
+    /** Text stays text (`"007"` must not become a number); any other value is read as JSON. */
+    inputToValue(input: string, current: unknown): any {
+      if (typeof current === 'string') return input
 
       try {
-        return JSON.parse(trimmed)
+        // The bot ignores `null`, so it is kept as text.
+        return JSON.parse(input) ?? input
       } catch {
-        return value
+        return input
       }
     },
   },

@@ -2352,7 +2352,9 @@
     "runtimeTitle": "Runtime variables",
     "runtimeDescription": "Stored only in memory/Redis and not written to disk.",
     "emptyPersistent": "No persistent variables found",
-    "emptyRuntime": "No runtime variables found"
+    "emptyRuntime": "No runtime variables found",
+    "notConnected": "No connection to the bot",
+    "changeFailed": "{key} was not changed: {reason}"
   },
   "overlay": {
     "title": "Overlays",

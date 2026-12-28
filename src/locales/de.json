@@ -2352,7 +2352,9 @@
     "runtimeTitle": "Laufzeitvariablen",
     "runtimeDescription": "Werden nur im Speicher/Redis gehalten und nicht auf die Festplatte geschrieben.",
     "emptyPersistent": "Keine persistenten Variablen gefunden",
-    "emptyRuntime": "Keine Laufzeitvariablen gefunden"
+    "emptyRuntime": "Keine Laufzeitvariablen gefunden",
+    "notConnected": "Keine Verbindung zum Bot",
+    "changeFailed": "{key} wurde nicht geändert: {reason}"
   },
   "overlay": {
     "title": "Overlays",
