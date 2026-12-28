@@ -57,6 +57,7 @@ import NotifyTwitchUserListMessage from "@/plugins/websocketEvents/websocketMess
 import NotifyThrottledMessage from "@/plugins/websocketEvents/websocketMessage/NotifyThrottledMessage.ts";
 import NotifyMcpActivityMessage from "@/plugins/websocketEvents/websocketMessage/NotifyMcpActivityMessage.ts";
 import NotifyCloudModeratorsMessage from "@/plugins/websocketEvents/websocketMessage/NotifyCloudModeratorsMessage.ts";
+import NotifyBot2BotUpdateMessage from "@/plugins/websocketEvents/websocketMessage/NotifyBot2BotUpdateMessage.ts";
 
 const MESSAGE_TYPES = [
   NotifyDisconnectMessage,
@@ -114,6 +115,7 @@ const MESSAGE_TYPES = [
   NotifyTwitchUserListMessage,
   NotifyThrottledMessage,
   NotifyCloudModeratorsMessage,
+  NotifyBot2BotUpdateMessage,
   NotifyMcpActivityMessage,
 ] as const
 
@@ -174,6 +176,7 @@ const STATEFUL_METHODS = new Set<string>([
   'notify_twitch_user_list',
   'notify_currencies_update',
   'notify_cloud_moderators',
+  'notify_bot2bot_update',
   'notify_mcp_activity',
 ])
 

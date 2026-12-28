@@ -215,7 +215,8 @@ export default {
         users: 'users',
         money: 'money',
         log: 'log',
-        devicestreaming: 'devicestreaming'
+        devicestreaming: 'devicestreaming',
+        bot2bot: 'bot2bot'
       };
 
       const titleKey = titleMap[firstPathPart] || firstPathPart;
@@ -732,6 +733,11 @@ export default {
         :title="$t('navigation.tabs.integrations')"
         color=""
         to="/integrations"></v-list-item>
+      <v-list-item
+        prepend-icon="mdi-robot-outline"
+        :title="$t('navigation.tabs.bot2bot')"
+        color=""
+        to="/bot2bot"></v-list-item>
       <v-list-item
         prepend-icon="mdi-webhook"
         :title="$t('navigation.tabs.connections')"

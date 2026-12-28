@@ -3,6 +3,7 @@ import { animationMacroTaskPresets } from './animation'
 import { apiMacroTaskPresets } from './api'
 import { audioMacroTaskPresets } from './audio'
 import { autoMacroMacroTaskPresets } from './auto-macro'
+import { bot2botMacroTaskPresets } from './bot2bot'
 import { channelPointMacroTaskPresets } from './channel-point'
 import { commandMacroTaskPresets } from './command'
 import { cssMacroTaskPresets } from './css'
@@ -37,6 +38,7 @@ const registrations: MacroTaskPresetRegistration[] = [
   ...apiMacroTaskPresets,
   ...audioMacroTaskPresets,
   ...autoMacroMacroTaskPresets,
+  ...bot2botMacroTaskPresets,
   ...channelPointMacroTaskPresets,
   ...commandMacroTaskPresets,
   ...cssMacroTaskPresets,

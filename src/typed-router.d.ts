@@ -59,6 +59,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/bot2bot': RouteRecordInfo<
+      '/bot2bot',
+      '/bot2bot',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/categories': RouteRecordInfo<
       '/categories',
       '/categories',
@@ -253,6 +260,14 @@ declare module 'vue-router/auto-routes' {
     'src/pages/automacros.vue': {
       routes:
         | '/automacros'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/bot2bot.vue': {
+      routes:
+        | '/bot2bot'
       views:
         | never
       pathParamNames:

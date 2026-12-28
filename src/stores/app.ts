@@ -19,6 +19,25 @@ export interface CloudModerator {
   display_name: string
 }
 
+/** Another bot of the streamer and what it may do on this one. */
+export interface Bot2BotPeer {
+  id: string
+  name: string
+  online: boolean
+  /** `false`: only the stored rules, the cloud does not list this bot right now. */
+  known: boolean
+  allow_alerts: boolean
+  allowed_macros: string[]
+  allowed_events: string[]
+  forward_events: string[]
+}
+
+export interface Bot2BotState {
+  peers: Bot2BotPeer[]
+  /** Events that can be sent to other bots. */
+  events: string[]
+}
+
 interface BackendStatus {
   ready: boolean
   dashboardReady: boolean
@@ -88,6 +107,8 @@ export const useAppStore = defineStore('app', {
     /** `null` until the backend sent them. */
     dashboardCards: null as DashboardCard[] | null,
     cloudModerators: { moderators: [] as CloudModerator[], kicked: [] as CloudModerator[] },
+    /** `null` until the backend sent it. */
+    bot2bot: null as Bot2BotState | null,
     currentGame: {} as Record<string, any>,
     dynamicData: {} as Record<string, any>,
     systemInfo: {
@@ -154,6 +175,7 @@ export const useAppStore = defineStore('app', {
     isShieldActive: (state) => state.shieldMode,
     getTwitchData: (state) => state.twitchData,
     getCloudModerators: (state) => state.cloudModerators,
+    getBot2Bot: (state) => state.bot2bot,
     getTwitchUserList: (state) => state.twitchUserList,
     getChannelPoints: (state) => state.channelPoints,
     getAudioData: (state) => state.audioData,
@@ -413,6 +435,12 @@ export const useAppStore = defineStore('app', {
     setCloudModerators(data: any) {
       const list = (value: unknown) => Array.isArray(value) ? value as CloudModerator[] : []
       this.cloudModerators = { moderators: list(data?.moderators), kicked: list(data?.kicked) }
+    },
+    setBot2Bot(data: Partial<Bot2BotState> | null | undefined) {
+      this.bot2bot = {
+        peers: Array.isArray(data?.peers) ? data.peers : [],
+        events: Array.isArray(data?.events) ? data.events : [],
+      }
     },
     setTwitchUserList(userList: any) {
       const normalized = userList && typeof userList === 'object' ? userList : {}

@@ -55,7 +55,8 @@
       "users": "Benutzer",
       "money": "Währungssysteme",
       "log": "Protokoll",
-      "devicestreaming": "Geräte-Streaming"
+      "devicestreaming": "Geräte-Streaming",
+      "bot2bot": "Bot2Bot"
     },
     "routes": {
       "dashboard": "Dashboard",
@@ -1059,6 +1060,12 @@
       },
       "currency": {
         "title": "Währung"
+      },
+      "bot2bot": {
+        "title": "Bot2Bot",
+        "alert": "Alert auf anderen Bots",
+        "macro": "Makro auf anderen Bots",
+        "event": "Ereignis auf anderen Bots"
       }
     },
     "core": {
@@ -1747,6 +1754,24 @@
       "decimalsHint": "Leer = automatisch",
       "locale": "Sprache",
       "localeAuto": "Bot-Sprache"
+    },
+    "bot2bot": {
+      "target": "Senden an",
+      "allBots": "Alle Bots",
+      "noTarget": "Kein Bot ausgewählt oder ein leerer Eintrag: Es wird nichts gesendet.",
+      "assetHint": "Name des Assets auf dem empfangenden Bot. Vorgeschlagen werden die Assets dieses Bots.",
+      "duration": "Dauer in Sekunden",
+      "alertEmpty": "Gib eine Nachricht oder ein Asset an.",
+      "alertHint": "Der empfangende Bot zeigt den Alert nur, wenn er Alerts von diesem Bot erlaubt.",
+      "macroName": "Makro auf dem anderen Bot",
+      "macroHint": "Vorgeschlagen werden die Makros dieses Bots. Der empfangende Bot muss das Makro erlauben.",
+      "noMacro": "Gib einen Makronamen ein.",
+      "eventName": "Ereignis",
+      "noEvent": "Wähle ein Ereignis aus.",
+      "variables": "Variablen",
+      "addVariable": "Variable hinzufügen",
+      "variableName": "Name",
+      "variableValue": "Wert"
     }
   },
   "giveaway": {
@@ -3787,5 +3812,34 @@
       "hint": "Der Streambot läuft weiter und versucht es automatisch erneut. PostgreSQL wird auf dem Pi mit scripts/install_postgres.sh installiert.",
       "reconnect": "Jetzt neu versuchen"
     }
+  },
+  "bot2bot": {
+    "title": "Bot2Bot",
+    "intro": "Deine Bots können sich über die Cloud Alerts, Makro-Auslöser und Ereignisse schicken. Hier legst du fest, was jeder andere Bot auf diesem Bot darf.",
+    "notes": {
+      "nothingAllowed": "Nichts ist erlaubt, bis du es hier einstellst.",
+      "variables": "Ein Makro findet die gesendeten Variablen in ${'{'}bot2bot.variables.{'<'}name{'>'}{'}'} und den Absender in ${'{'}bot2bot.from{'}'}.",
+      "eventRuns": "Ein erlaubtes Ereignis führt auf diesem Bot das gleichnamige Makro oder Asset aus.",
+      "forwardNeedsAllow": "Ein weitergeleitetes Ereignis muss auch auf dem anderen Bot erlaubt sein.",
+      "twitchSkipped": "Twitch-Ereignisse eines Kanals, mit dem der empfangende Bot selbst verbunden ist, werden übersprungen, sonst würde der Alert doppelt erscheinen."
+    },
+    "cloudDisconnected": "Die Cloud ist nicht verbunden, daher kann nichts gesendet oder empfangen werden.",
+    "empty": "Noch keine anderen Bots. Verbinde einen weiteren deiner Bots mit der Cloud.",
+    "loading": "Andere Bots werden geladen",
+    "status": {
+      "online": "Online",
+      "offline": "Offline",
+      "unknown": "Der Cloud unbekannt"
+    },
+    "allowAlerts": "Darf Alerts auf diesem Bot zeigen",
+    "allowedMacros": "Erlaubte Makros",
+    "allowedMacrosHint": "Makros dieses Bots, die der andere Bot ausführen darf.",
+    "allowedEvents": "Erlaubte Ereignisse",
+    "forwardEvents": "Ereignisse, die der andere Bot bekommt",
+    "sendTest": "Test-Alert senden",
+    "testMessage": "Test-Alert von einem deiner anderen Bots",
+    "testSent": "Test-Alert gesendet.",
+    "removeTitle": "Regeln entfernen?",
+    "removeText": "Die für {name} gespeicherten Regeln werden gelöscht."
   }
 }

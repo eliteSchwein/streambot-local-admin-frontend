@@ -927,6 +927,12 @@ export default {
         return 'MacroAutoMacroStartTaskAccordion'
       }
 
+      if (item?.task?.channel === 'bot2bot') {
+        if (item?.task?.method === 'alert') return 'MacroBot2BotAlertTaskAccordion'
+        if (item?.task?.method === 'macro') return 'MacroBot2BotMacroTaskAccordion'
+        if (item?.task?.method === 'event') return 'MacroBot2BotEventTaskAccordion'
+      }
+
       if (item?.task?.channel === 'rotate_scene') {
         if (item?.task?.method === 'stop') return 'MacroRotateSceneStopTaskAccordion'
         return 'MacroRotateSceneStartTaskAccordion'

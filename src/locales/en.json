@@ -55,7 +55,8 @@
       "users": "Users",
       "money": "Money systems",
       "log": "Log",
-      "devicestreaming": "Device streaming"
+      "devicestreaming": "Device streaming",
+      "bot2bot": "Bot2Bot"
     },
     "routes": {
       "dashboard": "Dashboard",
@@ -1059,6 +1060,12 @@
       },
       "currency": {
         "title": "Money"
+      },
+      "bot2bot": {
+        "title": "Bot2Bot",
+        "alert": "Alert on other bots",
+        "macro": "Macro on other bots",
+        "event": "Event on other bots"
       }
     },
     "core": {
@@ -1747,6 +1754,24 @@
       "decimalsHint": "Empty = automatic",
       "locale": "Language",
       "localeAuto": "Bot language"
+    },
+    "bot2bot": {
+      "target": "Send to",
+      "allBots": "All bots",
+      "noTarget": "No bot selected or an empty entry: nothing is sent.",
+      "assetHint": "Asset name on the receiving bot. Suggestions are the assets of this bot.",
+      "duration": "Duration in seconds",
+      "alertEmpty": "Set a message or an asset.",
+      "alertHint": "The receiving bot only shows the alert when it allows alerts from this bot.",
+      "macroName": "Macro on the other bot",
+      "macroHint": "Suggestions are the macros of this bot. The receiving bot has to allow the macro.",
+      "noMacro": "Enter a macro name.",
+      "eventName": "Event",
+      "noEvent": "Select an event.",
+      "variables": "Variables",
+      "addVariable": "Add variable",
+      "variableName": "Name",
+      "variableValue": "Value"
     }
   },
   "giveaway": {
@@ -3787,5 +3812,34 @@
       "hint": "The streambot keeps running and retries automatically. Install PostgreSQL on the Pi with scripts/install_postgres.sh.",
       "reconnect": "Retry now"
     }
+  },
+  "bot2bot": {
+    "title": "Bot2Bot",
+    "intro": "Your bots can send each other alerts, macro triggers and events through the cloud. Set here what each other bot may do on this one.",
+    "notes": {
+      "nothingAllowed": "Nothing is allowed until it is set here.",
+      "variables": "A macro finds the sent variables in ${'{'}bot2bot.variables.{'<'}name{'>'}{'}'} and the sender in ${'{'}bot2bot.from{'}'}.",
+      "eventRuns": "An allowed event runs the macro or asset with the same name on this bot.",
+      "forwardNeedsAllow": "A forwarded event also has to be allowed on the other bot.",
+      "twitchSkipped": "Twitch events of a channel the receiving bot is connected to itself are skipped, otherwise the alert would show twice."
+    },
+    "cloudDisconnected": "The cloud is not connected, so nothing can be sent or received.",
+    "empty": "No other bots yet. Link another bot of yours to the cloud.",
+    "loading": "Loading other bots",
+    "status": {
+      "online": "Online",
+      "offline": "Offline",
+      "unknown": "Unknown to the cloud"
+    },
+    "allowAlerts": "May show alerts on this bot",
+    "allowedMacros": "Allowed macros",
+    "allowedMacrosHint": "Macros of this bot that the other bot may run.",
+    "allowedEvents": "Allowed events",
+    "forwardEvents": "Events sent to the other bot",
+    "sendTest": "Send test alert",
+    "testMessage": "Test alert from another of your bots",
+    "testSent": "Test alert sent.",
+    "removeTitle": "Remove rules?",
+    "removeText": "The rules stored for {name} are deleted."
   }
 }
