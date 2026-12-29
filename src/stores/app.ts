@@ -24,8 +24,12 @@ export interface Bot2BotPeer {
   id: string
   name: string
   online: boolean
-  /** `false`: only the stored rules, the cloud does not list this bot right now. */
+  /** `false`: only the stored rules, the bot is neither paired nor listed by the cloud right now. */
   known: boolean
+  /** Listed by the cloud. */
+  cloud?: boolean
+  /** Paired on the local network. */
+  lan?: { online: boolean, problem: string } | null
   allow_alerts: boolean
   allowed_macros: string[]
   allowed_events: string[]

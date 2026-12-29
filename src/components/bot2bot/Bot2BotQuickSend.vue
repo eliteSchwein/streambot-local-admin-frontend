@@ -65,6 +65,7 @@
       </div>
 
       <v-alert v-if="error" type="error" variant="tonal" density="compact" class="mt-3" :text="error" />
+      <v-alert v-else-if="sent && accepted" type="success" variant="tonal" density="compact" class="mt-3" closable :text="$t('bot2bot.quick.accepted', { what: label(sent), name })" @click:close="sent = null" />
       <v-alert v-else-if="sent" type="info" variant="tonal" density="compact" class="mt-3" closable @click:close="sent = null">
         {{ $t('bot2bot.quick.sent', { what: label(sent) }) }}
         {{ $t(`bot2bot.quick.nothing.${sent.kind}`, { name }) }}
@@ -75,6 +76,7 @@
 
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { backendRequest } from '@/plugins/backendRequest'
 import {
   addRecentAction, bot2botErrorText, loadRecentActions, type Bot2BotAction, type Bot2BotKind,
@@ -86,6 +88,10 @@ const KINDS: Record<Bot2BotKind, string> = {
   event: 'mdi-lightning-bolt',
 }
 
+/** `accepted` is null when it went through the cloud after all. */
+interface Answer { accepted: boolean | null, error: string | null }
+
+const { t } = useI18n()
 const props = defineProps<{
   id: string
   name: string
@@ -100,6 +106,8 @@ const recent = ref<Bot2BotAction[]>(loadRecentActions(props.id))
 const busy = ref(false)
 const error = ref('')
 const sent = ref<Bot2BotAction | null>(null)
+/** The other bot confirmed it. */
+const accepted = ref(false)
 
 function label(action: Bot2BotAction): string {
   return action.kind === 'event' ? props.events.find(event => event.value === action.value)?.title ?? action.value : action.value
@@ -113,7 +121,11 @@ async function send(action: Bot2BotAction) {
   sent.value = null
   const field = action.kind === 'alert' ? 'message' : action.kind
   try {
-    await backendRequest('bot2bot_send', { kind: action.kind, to: props.id, [field]: value })
+    const reply = await backendRequest<{ answers?: Answer[] }>('bot2bot_send', { kind: action.kind, to: props.id, [field]: value })
+    // Only a bot of the local network answers; the cloud just passes the message on.
+    const answer = reply.answers?.[0]
+    if (answer?.accepted === false) throw new Error(t('bot2bot.quick.refused', { name: props.name, reason: answer.error ?? '' }))
+    accepted.value = answer?.accepted === true
     sent.value = { kind: action.kind, value }
     recent.value = addRecentAction(props.id, sent.value)
   } catch (failure) {

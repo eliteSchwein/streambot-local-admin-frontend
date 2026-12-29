@@ -4,9 +4,14 @@
       <v-icon icon="mdi-robot-outline" />
       <span role="heading" aria-level="2" class="text-subtitle-1 font-weight-bold text-truncate">{{ name }}</span>
       <v-chip size="small" variant="tonal" :color="status.color">{{ $t(`bot2bot.status.${status.key}`) }}</v-chip>
+      <v-chip v-if="peer.lan" size="small" variant="tonal" prepend-icon="mdi-lan" :color="peer.lan.online ? 'success' : 'grey'">{{ $t('bot2bot.way.lan') }}</v-chip>
+      <v-chip v-if="peer.cloud" size="small" variant="tonal" prepend-icon="mdi-cloud-outline">{{ $t('bot2bot.way.cloud') }}</v-chip>
     </v-card-title>
 
     <v-card-text>
+      <v-alert v-if="peer.lan?.problem" type="warning" variant="tonal" density="compact" class="mb-4">
+        {{ $t('bot2bot.way.problem', { problem: peer.lan.problem }) }}
+      </v-alert>
       <template v-if="peer.known">
         <Bot2BotQuickSend :id="peer.id" :name="name" :online="peer.online" :macro-names="ownMacros" :events="eventItems([])" />
         <v-divider class="my-5" />
@@ -92,6 +97,9 @@
       >
         {{ $t('common.remove') }}
       </v-btn>
+      <v-btn v-if="peer.lan" prepend-icon="mdi-lan-disconnect" variant="text" :disabled="Boolean(busy)" @click="confirmUnpair = true">
+        {{ $t('bot2bot.unpair.action') }}
+      </v-btn>
       <v-spacer />
       <span v-if="changed" class="text-body-2 text-warning mr-2">{{ $t('bot2bot.unsaved') }}</span>
       <v-btn
@@ -105,6 +113,16 @@
         {{ $t('common.save') }}
       </v-btn>
     </v-card-actions>
+
+    <v-dialog v-model="confirmUnpair" max-width="420">
+      <v-card :title="$t('bot2bot.unpair.title', { name })" :text="$t(peer.cloud ? 'bot2bot.unpair.textCloud' : 'bot2bot.unpair.text')">
+        <v-card-actions>
+          <v-spacer />
+          <v-btn variant="text" @click="confirmUnpair = false">{{ $t('common.cancel') }}</v-btn>
+          <v-btn color="error" variant="flat" @click="unpair">{{ $t('bot2bot.unpair.action') }}</v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
 
     <v-dialog v-model="confirmRemove" max-width="420">
       <v-card :title="$t('bot2bot.removeTitle')" :text="$t('bot2bot.removeText', { name: name })">
@@ -142,6 +160,7 @@ const draft = defineModel<Bot2BotDraft>('draft')
 const busy = ref<'' | 'save' | 'remove'>('')
 const error = ref('')
 const confirmRemove = ref(false)
+const confirmUnpair = ref(false)
 const name = computed(() => props.peer.name || props.peer.id)
 
 /** Edits are applied to the live list, so they never bring back what another panel removed. */
@@ -241,6 +260,13 @@ function save() {
   return run('save', async () => {
     // The bot notifies every panel of the new rules; this answer could be older than the last notify.
     await backendRequest('bot2bot_peer_save', { id: props.peer.id, ...values.value })
+  })
+}
+
+function unpair() {
+  confirmUnpair.value = false
+  return run('remove', async () => {
+    await backendRequest('bot2bot_lan_unpair', { id: props.peer.id })
   })
 }
 

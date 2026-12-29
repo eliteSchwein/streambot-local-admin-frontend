@@ -3837,13 +3837,13 @@
       "eventRuns": "Ein erlaubtes Ereignis führt auf diesem Bot das gleichnamige Makro oder Asset aus.",
       "twitchSkipped": "Twitch-Ereignisse eines Kanals, mit dem der empfangende Bot selbst verbunden ist, werden übersprungen, sonst würde der Alert doppelt erscheinen."
     },
-    "cloudDisconnected": "Die Cloud ist nicht verbunden, daher kann nichts gesendet oder empfangen werden.",
-    "empty": "Noch keine anderen Bots. Verbinde einen weiteren deiner Bots mit der Cloud.",
+    "cloudDisconnected": "Die Cloud ist nicht verbunden. Bots im selben Netzwerk lassen sich auch ohne sie verbinden.",
+    "empty": "Noch keine anderen Bots. Verbinde oben einen in deinem Netzwerk oder verbinde ihn mit der Cloud.",
     "loading": "Andere Bots werden geladen",
     "status": {
       "online": "Online",
       "offline": "Offline",
-      "unknown": "Der Cloud unbekannt"
+      "unknown": "Nicht verbunden"
     },
     "allowAlerts": "Darf hier Alerts und Nachrichten zeigen",
     "allowedMacros": "Makros, die er hier starten darf",
@@ -3855,7 +3855,7 @@
     "howTitle": "Wie funktioniert das?",
     "notesTitle": "Gut zu wissen",
     "steps": {
-      "link": "Verbinde beide Bots mit der Cloud, mit deinem Account. Sie erscheinen dann von selbst hier.",
+      "link": "Verbinde die Bots in deinem Netzwerk mit einem Code, oder beide mit der Cloud über deinen Account.",
       "allow": "Öffne das Admin-Panel des Bots, der reagieren soll, und erlaube dort, was dieser Bot darf.",
       "send": "Schicke ihm von hier aus eine Nachricht, starte ein Makro oder löse ein Ereignis aus.",
       "automatic": "Damit es automatisch passiert, nutze die Bot2Bot-Aufgaben in einem Makro oder wähle unten Ereignisse, die immer weitergegeben werden."
@@ -3898,7 +3898,35 @@
         "alert": "Nichts zu sehen? Erlaube im Admin-Panel von {name} Alerts von diesem Bot.",
         "macro": "Passiert nichts? Das Makro muss es auf {name} geben und dort im Admin-Panel für diesen Bot erlaubt sein.",
         "event": "Passiert nichts? Das Ereignis muss im Admin-Panel von {name} für diesen Bot erlaubt sein und dort ein Makro oder einen Alert haben. Twitch-Ereignisse werden übersprungen, wenn {name} mit demselben Kanal verbunden ist."
-      }
+      },
+      "accepted": "{name} hat „{what}“ angenommen.",
+      "refused": "{name} hat es nicht ausgeführt: {reason}"
+    },
+    "way": {
+      "lan": "Lokales Netzwerk",
+      "cloud": "Cloud",
+      "problem": "Lokales Netzwerk: {problem}"
+    },
+    "unpair": {
+      "action": "Lokal trennen",
+      "title": "{name} trennen?",
+      "text": "Die lokale Verbindung und die Regeln dieses Bots werden gelöscht. Um ihn wieder zu nutzen, verbinde ihn mit einem neuen Code.",
+      "textCloud": "Die lokale Verbindung wird gelöscht. Der Bot bleibt über die Cloud verbunden und behält seine Regeln."
+    },
+    "pairing": {
+      "title": "Bot in deinem Netzwerk verbinden",
+      "intro": "Ohne Cloud, schneller, und du siehst, ob es geklappt hat.",
+      "open": "Verbinden",
+      "showTitle": "Hier einen Code anzeigen",
+      "showHint": "Erstelle einen Code und gib ihn auf der Bot2Bot-Seite des anderen Bots ein.",
+      "create": "Code erstellen",
+      "code": "Kopplungscode",
+      "valid": "10 Minuten und für einen Bot gültig. Gib ihn nicht weiter.",
+      "or": "oder",
+      "enterTitle": "Code des anderen Bots eingeben",
+      "enterHint": "Erstelle ihn auf der Bot2Bot-Seite des anderen Bots.",
+      "join": "Verbinden",
+      "done": "{name} ist verbunden. Lege jetzt fest, was er auf diesem Bot darf, und mach dasselbe auf dem anderen."
     }
   }
 }

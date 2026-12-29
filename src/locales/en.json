@@ -3837,13 +3837,13 @@
       "eventRuns": "An allowed event runs the macro or asset with the same name on this bot.",
       "twitchSkipped": "Twitch events of a channel the receiving bot is connected to itself are skipped, otherwise the alert would show twice."
     },
-    "cloudDisconnected": "The cloud is not connected, so nothing can be sent or received.",
-    "empty": "No other bots yet. Link another bot of yours to the cloud.",
+    "cloudDisconnected": "The cloud is not connected. Bots on the same network can be connected without it.",
+    "empty": "No other bots yet. Connect one on your network above, or link it to the cloud.",
     "loading": "Loading other bots",
     "status": {
       "online": "Online",
       "offline": "Offline",
-      "unknown": "Unknown to the cloud"
+      "unknown": "Not connected"
     },
     "allowAlerts": "May show alerts and messages here",
     "allowedMacros": "Macros it may run here",
@@ -3855,7 +3855,7 @@
     "howTitle": "How does it work?",
     "notesTitle": "Good to know",
     "steps": {
-      "link": "Link both bots to the cloud under your account. They then show up here by themselves.",
+      "link": "Connect the bots on your network with a code, or link both to the cloud under your account.",
       "allow": "Open the admin panel of the bot that should react and allow there what this bot may do.",
       "send": "Come back here and send a message, run a macro or trigger an event on it.",
       "automatic": "To do it automatically, use the Bot2Bot tasks in a macro, or pick events below that are always passed on."
@@ -3898,7 +3898,35 @@
         "alert": "Nothing to see? Allow alerts from this bot in the admin panel of {name}.",
         "macro": "Nothing happens? The macro has to exist on {name} and be allowed for this bot in the admin panel there.",
         "event": "Nothing happens? The event has to be allowed for this bot in the admin panel of {name} and have a macro or alert there. Twitch events are skipped if {name} is connected to the same channel."
-      }
+      },
+      "accepted": "{name} accepted “{what}”.",
+      "refused": "{name} did not run it: {reason}"
+    },
+    "way": {
+      "lan": "Local network",
+      "cloud": "Cloud",
+      "problem": "Local network: {problem}"
+    },
+    "unpair": {
+      "action": "Disconnect locally",
+      "title": "Disconnect {name}?",
+      "text": "The local connection and the rules of this bot are deleted. To use it again, connect it with a new code.",
+      "textCloud": "The local connection is deleted. The bot stays connected through the cloud and keeps its rules."
+    },
+    "pairing": {
+      "title": "Connect a bot on your network",
+      "intro": "Without the cloud, faster, and you see whether it worked.",
+      "open": "Connect",
+      "showTitle": "Show a code here",
+      "showHint": "Create a code and enter it on the Bot2Bot page of the other bot.",
+      "create": "Create code",
+      "code": "Pairing code",
+      "valid": "Valid for 10 minutes and for one bot. Keep it to yourself.",
+      "or": "or",
+      "enterTitle": "Enter the code of the other bot",
+      "enterHint": "Create it on the Bot2Bot page of the other bot.",
+      "join": "Connect",
+      "done": "{name} is connected. Now choose what it may do on this bot, and do the same over there."
     }
   }
 }

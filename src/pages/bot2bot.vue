@@ -21,7 +21,7 @@
         </v-expansion-panel>
       </v-expansion-panels>
 
-      <v-alert v-if="cloudConnected === false" type="warning" variant="tonal" density="comfortable" class="mb-4">
+      <v-alert v-if="cloudConnected === false && !hasLanPeer" type="info" variant="tonal" density="comfortable" class="mb-4">
         {{ $t('bot2bot.cloudDisconnected') }}
         <RouterLink to="/integrations">{{ $t('navigation.tabs.integrations') }}</RouterLink>
       </v-alert>
@@ -31,6 +31,8 @@
           <v-btn variant="text" :loading="loading" @click="load">{{ $t('common.refresh') }}</v-btn>
         </template>
       </v-alert>
+
+      <Bot2BotPairing />
 
       <v-progress-linear v-if="!state && loading" indeterminate color="primary" :aria-label="$t('bot2bot.loading')" />
 
@@ -53,6 +55,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useAppStore, type Bot2BotState } from '@/stores/app'
 import { backendRequest } from '@/plugins/backendRequest'
 import { bot2botErrorText, type Bot2BotDraft } from '@/helper/Bot2BotHelper'
+import Bot2BotPairing from '@/components/bot2bot/Bot2BotPairing.vue'
 import Bot2BotPeerCard from '@/components/bot2bot/Bot2BotPeerCard.vue'
 
 const STEPS = ['link', 'allow', 'send', 'automatic'] as const
@@ -63,6 +66,7 @@ const store = useAppStore()
 const state = computed(() => store.getBot2Bot)
 /** Unsaved input by bot id. */
 const drafts = ref<Record<string, Bot2BotDraft | undefined>>({})
+const hasLanPeer = computed(() => state.value?.peers.some(peer => peer.lan) ?? false)
 const loading = ref(false)
 const error = ref('')
 /** `null` while unknown. */

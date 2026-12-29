@@ -22,6 +22,7 @@ declare module 'vue' {
     AutoMacroEditorDialog: typeof import('./components/dialogs/AutoMacroEditorDialog.vue')['default']
     AutoMacroSelect: typeof import('./components/accordions/macro/auto-macro/AutoMacroSelect.vue')['default']
     BlurInstallProgress: typeof import('./components/BlurInstallProgress.vue')['default']
+    Bot2BotPairing: typeof import('./components/bot2bot/Bot2BotPairing.vue')['default']
     Bot2BotPeerCard: typeof import('./components/bot2bot/Bot2BotPeerCard.vue')['default']
     Bot2BotQuickSend: typeof import('./components/bot2bot/Bot2BotQuickSend.vue')['default']
     Bot2BotTargetSelect: typeof import('./components/accordions/macro/bot2bot/Bot2BotTargetSelect.vue')['default']
