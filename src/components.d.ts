@@ -23,6 +23,7 @@ declare module 'vue' {
     AutoMacroSelect: typeof import('./components/accordions/macro/auto-macro/AutoMacroSelect.vue')['default']
     BlurInstallProgress: typeof import('./components/BlurInstallProgress.vue')['default']
     Bot2BotPeerCard: typeof import('./components/bot2bot/Bot2BotPeerCard.vue')['default']
+    Bot2BotQuickSend: typeof import('./components/bot2bot/Bot2BotQuickSend.vue')['default']
     Bot2BotTargetSelect: typeof import('./components/accordions/macro/bot2bot/Bot2BotTargetSelect.vue')['default']
     CategoryLibraryEditorDialog: typeof import('./components/dialogs/CategoryLibraryEditorDialog.vue')['default']
     CategoryMediaSlotsDialog: typeof import('./components/dialogs/CategoryMediaSlotsDialog.vue')['default']

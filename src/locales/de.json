@@ -3831,12 +3831,10 @@
   },
   "bot2bot": {
     "title": "Bot2Bot",
-    "intro": "Deine Bots können sich über die Cloud Alerts, Makro-Auslöser und Ereignisse schicken. Hier legst du fest, was jeder andere Bot auf diesem Bot darf.",
+    "intro": "Steuere von hier aus deine anderen Bots, zeige zum Beispiel eine Nachricht auf deinem zweiten PC. Jeder Bot legt selbst fest, was die anderen dürfen.",
     "notes": {
-      "nothingAllowed": "Nichts ist erlaubt, bis du es hier einstellst.",
       "variables": "Ein Makro findet die gesendeten Variablen in ${'{'}bot2bot.variables.{'<'}name{'>'}{'}'} und den Absender in ${'{'}bot2bot.from{'}'}.",
       "eventRuns": "Ein erlaubtes Ereignis führt auf diesem Bot das gleichnamige Makro oder Asset aus.",
-      "forwardNeedsAllow": "Ein weitergeleitetes Ereignis muss auch auf dem anderen Bot erlaubt sein.",
       "twitchSkipped": "Twitch-Ereignisse eines Kanals, mit dem der empfangende Bot selbst verbunden ist, werden übersprungen, sonst würde der Alert doppelt erscheinen."
     },
     "cloudDisconnected": "Die Cloud ist nicht verbunden, daher kann nichts gesendet oder empfangen werden.",
@@ -3847,15 +3845,60 @@
       "offline": "Offline",
       "unknown": "Der Cloud unbekannt"
     },
-    "allowAlerts": "Darf Alerts auf diesem Bot zeigen",
-    "allowedMacros": "Erlaubte Makros",
-    "allowedMacrosHint": "Makros dieses Bots, die der andere Bot ausführen darf.",
-    "allowedEvents": "Erlaubte Ereignisse",
-    "forwardEvents": "Ereignisse, die der andere Bot bekommt",
-    "sendTest": "Test-Alert senden",
-    "testMessage": "Test-Alert von einem deiner anderen Bots",
-    "testSent": "Test-Alert gesendet.",
+    "allowAlerts": "Darf hier Alerts und Nachrichten zeigen",
+    "allowedMacros": "Makros, die er hier starten darf",
+    "allowedMacrosHint": "Nur diese Makros dieses Bots. Später erstellte Makros sind nicht dabei.",
+    "allowedEvents": "Ereignisse, die er hier auslösen darf",
+    "forwardEvents": "Ereignisse zum Weitergeben",
     "removeTitle": "Regeln entfernen?",
-    "removeText": "Die für {name} gespeicherten Regeln werden gelöscht."
+    "removeText": "Die für {name} gespeicherten Regeln werden gelöscht.",
+    "howTitle": "Wie funktioniert das?",
+    "notesTitle": "Gut zu wissen",
+    "steps": {
+      "link": "Verbinde beide Bots mit der Cloud, mit deinem Account. Sie erscheinen dann von selbst hier.",
+      "allow": "Öffne das Admin-Panel des Bots, der reagieren soll, und erlaube dort, was dieser Bot darf.",
+      "send": "Schicke ihm von hier aus eine Nachricht, starte ein Makro oder löse ein Ereignis aus.",
+      "automatic": "Damit es automatisch passiert, nutze die Bot2Bot-Aufgaben in einem Makro oder wähle unten Ereignisse, die immer weitergegeben werden."
+    },
+    "allowedEventsHint": "Startet das Makro oder den Alert dieses Bots, der zum Ereignis gehört.",
+    "forwardEventsHint": "{name} muss dieselben Ereignisse im eigenen Admin-Panel erlauben.",
+    "nothingSelected": "Nichts ausgewählt",
+    "unsaved": "Noch nicht gespeichert",
+    "rules": {
+      "title": "Was {name} auf diesem Bot darf",
+      "hint": "Nichts ist erlaubt, bis du es hier auswählst und speicherst.",
+      "allowAll": "Alles erlauben",
+      "blockAll": "Alles sperren"
+    },
+    "forward": {
+      "title": "Automatisch an {name} weitergeben",
+      "hint": "Passiert hier eines dieser Ereignisse, erfährt {name} davon."
+    },
+    "groups": {
+      "label": "Schnellauswahl:",
+      "support": "Follows, Subs, Bits, Raids",
+      "twitch": "Alles von Twitch",
+      "music": "Musik",
+      "obs": "OBS"
+    },
+    "quick": {
+      "title": "Jetzt etwas auf {name} machen",
+      "what": "Was gesendet wird",
+      "offline": "{name} ist offline. Starte ihn, um etwas zu senden.",
+      "alert": "Nachricht",
+      "macro": "Makro",
+      "event": "Ereignis",
+      "message": "Nachricht, die gezeigt wird",
+      "macroHint": "Gib den Namen eines Makros auf dem anderen Bot ein. Vorgeschlagen werden die Makros dieses Bots.",
+      "eventHint": "Wird ohne Daten wie einen Benutzernamen gesendet.",
+      "send": "Senden",
+      "again": "Nochmal:",
+      "sent": "„{what}“ wurde gesendet.",
+      "nothing": {
+        "alert": "Nichts zu sehen? Erlaube im Admin-Panel von {name} Alerts von diesem Bot.",
+        "macro": "Passiert nichts? Das Makro muss es auf {name} geben und dort im Admin-Panel für diesen Bot erlaubt sein.",
+        "event": "Passiert nichts? Das Ereignis muss im Admin-Panel von {name} für diesen Bot erlaubt sein und dort ein Makro oder einen Alert haben. Twitch-Ereignisse werden übersprungen, wenn {name} mit demselben Kanal verbunden ist."
+      }
+    }
   }
 }

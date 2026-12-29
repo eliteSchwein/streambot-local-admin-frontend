@@ -6,12 +6,20 @@
     </v-card-title>
 
     <v-card-text>
-      <v-alert type="info" variant="tonal" density="comfortable" class="mb-4">
-        <div>{{ $t('bot2bot.intro') }}</div>
-        <ul class="pl-4 mt-2">
-          <li v-for="note in NOTES" :key="note">{{ $t(`bot2bot.notes.${note}`) }}</li>
-        </ul>
-      </v-alert>
+      <p class="mb-3">{{ $t('bot2bot.intro') }}</p>
+      <v-expansion-panels class="mb-4">
+        <v-expansion-panel :title="$t('bot2bot.howTitle')">
+          <v-expansion-panel-text>
+            <ol class="pl-4">
+              <li v-for="step in STEPS" :key="step">{{ $t(`bot2bot.steps.${step}`) }}</li>
+            </ol>
+            <h2 class="text-subtitle-2 mt-4">{{ $t('bot2bot.notesTitle') }}</h2>
+            <ul class="pl-4">
+              <li v-for="note in NOTES" :key="note">{{ $t(`bot2bot.notes.${note}`) }}</li>
+            </ul>
+          </v-expansion-panel-text>
+        </v-expansion-panel>
+      </v-expansion-panels>
 
       <v-alert v-if="cloudConnected === false" type="warning" variant="tonal" density="comfortable" class="mb-4">
         {{ $t('bot2bot.cloudDisconnected') }}
@@ -47,7 +55,8 @@ import { backendRequest } from '@/plugins/backendRequest'
 import { bot2botErrorText, type Bot2BotDraft } from '@/helper/Bot2BotHelper'
 import Bot2BotPeerCard from '@/components/bot2bot/Bot2BotPeerCard.vue'
 
-const NOTES = ['nothingAllowed', 'variables', 'eventRuns', 'forwardNeedsAllow', 'twitchSkipped'] as const
+const STEPS = ['link', 'allow', 'send', 'automatic'] as const
+const NOTES = ['eventRuns', 'twitchSkipped', 'variables'] as const
 const CLOUD_POLL_MS = 10_000
 
 const store = useAppStore()

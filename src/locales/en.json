@@ -3831,12 +3831,10 @@
   },
   "bot2bot": {
     "title": "Bot2Bot",
-    "intro": "Your bots can send each other alerts, macro triggers and events through the cloud. Set here what each other bot may do on this one.",
+    "intro": "Control your other bots from here, for example show a message on your second PC. Each bot decides itself what the others may do.",
     "notes": {
-      "nothingAllowed": "Nothing is allowed until it is set here.",
       "variables": "A macro finds the sent variables in ${'{'}bot2bot.variables.{'<'}name{'>'}{'}'} and the sender in ${'{'}bot2bot.from{'}'}.",
       "eventRuns": "An allowed event runs the macro or asset with the same name on this bot.",
-      "forwardNeedsAllow": "A forwarded event also has to be allowed on the other bot.",
       "twitchSkipped": "Twitch events of a channel the receiving bot is connected to itself are skipped, otherwise the alert would show twice."
     },
     "cloudDisconnected": "The cloud is not connected, so nothing can be sent or received.",
@@ -3847,15 +3845,60 @@
       "offline": "Offline",
       "unknown": "Unknown to the cloud"
     },
-    "allowAlerts": "May show alerts on this bot",
-    "allowedMacros": "Allowed macros",
-    "allowedMacrosHint": "Macros of this bot that the other bot may run.",
-    "allowedEvents": "Allowed events",
-    "forwardEvents": "Events sent to the other bot",
-    "sendTest": "Send test alert",
-    "testMessage": "Test alert from another of your bots",
-    "testSent": "Test alert sent.",
+    "allowAlerts": "May show alerts and messages here",
+    "allowedMacros": "Macros it may run here",
+    "allowedMacrosHint": "Only these macros of this bot. Macros you create later are not included.",
+    "allowedEvents": "Events it may trigger here",
+    "forwardEvents": "Events to pass on",
     "removeTitle": "Remove rules?",
-    "removeText": "The rules stored for {name} are deleted."
+    "removeText": "The rules stored for {name} are deleted.",
+    "howTitle": "How does it work?",
+    "notesTitle": "Good to know",
+    "steps": {
+      "link": "Link both bots to the cloud under your account. They then show up here by themselves.",
+      "allow": "Open the admin panel of the bot that should react and allow there what this bot may do.",
+      "send": "Come back here and send a message, run a macro or trigger an event on it.",
+      "automatic": "To do it automatically, use the Bot2Bot tasks in a macro, or pick events below that are always passed on."
+    },
+    "allowedEventsHint": "Runs the macro or alert of this bot that belongs to the event.",
+    "forwardEventsHint": "{name} has to allow the same events in its own admin panel.",
+    "nothingSelected": "Nothing selected",
+    "unsaved": "Not saved yet",
+    "rules": {
+      "title": "What {name} may do on this bot",
+      "hint": "Nothing is allowed until you choose it here and save.",
+      "allowAll": "Allow everything",
+      "blockAll": "Block everything"
+    },
+    "forward": {
+      "title": "Pass on to {name} automatically",
+      "hint": "When one of these events happens here, {name} is told about it."
+    },
+    "groups": {
+      "label": "Quick select:",
+      "support": "Follows, subs, bits, raids",
+      "twitch": "All Twitch",
+      "music": "Music",
+      "obs": "OBS"
+    },
+    "quick": {
+      "title": "Do something on {name} now",
+      "what": "What to send",
+      "offline": "{name} is offline. Start it to send something.",
+      "alert": "Message",
+      "macro": "Macro",
+      "event": "Event",
+      "message": "Message to show",
+      "macroHint": "Type the name of a macro on the other bot. Suggested are the macros of this bot.",
+      "eventHint": "Sent without data such as a user name.",
+      "send": "Send",
+      "again": "Again:",
+      "sent": "“{what}” was sent.",
+      "nothing": {
+        "alert": "Nothing to see? Allow alerts from this bot in the admin panel of {name}.",
+        "macro": "Nothing happens? The macro has to exist on {name} and be allowed for this bot in the admin panel there.",
+        "event": "Nothing happens? The event has to be allowed for this bot in the admin panel of {name} and have a macro or alert there. Twitch events are skipped if {name} is connected to the same channel."
+      }
+    }
   }
 }
