@@ -3596,6 +3596,7 @@
     "backends": {
       "coral": "Coral Edge TPU",
       "rknn": "Rockchip NPU",
+      "xdna": "AMD NPU",
       "cpu": "CPU",
       "gpu": "GPU"
     },
@@ -3617,8 +3618,8 @@
       "removeConfirm": "Remove the privacy blur (models, Python environment, GPU/Coral runtimes)? Cameras with blur enabled stop streaming until it is installed again.",
       "faceAccelerator": "Face detection hardware",
       "plateAccelerator": "License plate detection hardware",
-      "faceAcceleratorHint": "Each Coral serves one camera; GPU and Rockchip NPU are shared.",
-      "plateAcceleratorHint": "GPU or CPU (no Coral/NPU model for plates). Automatic uses the GPU when available."
+      "faceAcceleratorHint": "Each Coral serves one camera; GPU and NPUs are shared. A camera that uses the AMD NPU cannot use the GPU for plates.",
+      "plateAcceleratorHint": "GPU, AMD NPU or CPU (no model for Coral and Rockchip NPU). Automatic uses the GPU when available, then XDNA2."
     },
     "addCamera": "Add camera",
     "cloudConnected": "Cloud connected",
@@ -3657,7 +3658,11 @@
     "coralCount": "{count} Coral(s)",
     "anyCoral": "Any free Coral",
     "coralNumber": "Coral #{number} ({type})",
-    "gpuNeedsInstall": "reinstall the privacy blur"
+    "gpuNeedsInstall": "reinstall the privacy blur",
+    "gpuNeedsRocm": "needs ROCm in /opt/rocm",
+    "experimental": "experimental",
+    "xdnaNeedsRuntime": "runtime not installed, see README",
+    "xdnaNoAccess": "no access to the device"
   },
   "microphones": {
     "title": "Microphones",

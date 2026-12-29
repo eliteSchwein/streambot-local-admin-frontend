@@ -3596,6 +3596,7 @@
     "backends": {
       "coral": "Coral Edge TPU",
       "rknn": "Rockchip NPU",
+      "xdna": "AMD NPU",
       "cpu": "CPU",
       "gpu": "GPU"
     },
@@ -3617,8 +3618,8 @@
       "removeConfirm": "Privatsphäre-Unschärfe entfernen (Modelle, Python-Umgebung, GPU-/Coral-Laufzeiten)? Kameras mit aktivierter Unschärfe streamen nicht mehr, bis sie wieder installiert ist.",
       "faceAccelerator": "Hardware für Gesichtserkennung",
       "plateAccelerator": "Hardware für Kennzeichenerkennung",
-      "faceAcceleratorHint": "Jeder Coral bedient eine Kamera; GPU und Rockchip-NPU werden geteilt.",
-      "plateAcceleratorHint": "GPU oder CPU (kein Coral-/NPU-Modell für Kennzeichen). Automatisch nutzt die GPU, wenn vorhanden."
+      "faceAcceleratorHint": "Jeder Coral bedient eine Kamera; GPU und NPUs werden geteilt. Eine Kamera, die die AMD-NPU nutzt, kann die GPU nicht für Kennzeichen nutzen.",
+      "plateAcceleratorHint": "GPU, AMD-NPU oder CPU (kein Modell für Coral und Rockchip-NPU). Automatisch nutzt die GPU, wenn vorhanden, danach XDNA2."
     },
     "addCamera": "Kamera hinzufügen",
     "cloudConnected": "Cloud verbunden",
@@ -3657,7 +3658,11 @@
     "coralCount": "{count} Coral",
     "anyCoral": "Beliebiger freier Coral",
     "coralNumber": "Coral #{number} ({type})",
-    "gpuNeedsInstall": "Privatsphäre-Unschärfe neu installieren"
+    "gpuNeedsInstall": "Privatsphäre-Unschärfe neu installieren",
+    "gpuNeedsRocm": "benötigt ROCm in /opt/rocm",
+    "experimental": "experimentell",
+    "xdnaNeedsRuntime": "Laufzeit nicht installiert, siehe README",
+    "xdnaNoAccess": "kein Zugriff auf das Gerät"
   },
   "microphones": {
     "title": "Mikrofone",

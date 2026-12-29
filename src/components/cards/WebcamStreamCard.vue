@@ -46,6 +46,9 @@
         <v-chip v-if="webcam.accelerators?.rockchip_npu" size="small" variant="tonal" color="info">
           {{ $t('webcam.backends.rknn') }} ({{ webcam.accelerators.rockchip_npu }})
         </v-chip>
+        <v-chip v-if="webcam.accelerators?.xdna" size="small" variant="tonal" color="info">
+          {{ xdnaItem.title }}
+        </v-chip>
       </div>
 
       <v-alert
@@ -562,12 +565,37 @@ export default {
       const gpu = this.webcam?.accelerators?.gpu ?? {}
       let gpuSuffix = ` (${this.$t('webcam.notDetected')})`
       if (gpu.runtime) gpuSuffix = ` (${this.gpuRuntimeLabel})`
-      else if (gpu.vendor) gpuSuffix = ` (${this.$t('webcam.gpuNeedsInstall')})`
+      else if (gpu.vendor) gpuSuffix = ` (${this.gpuSetupHint})`
       return [
         { title: String(this.$t('webcam.auto')), value: 'auto' },
         { title: `${this.$t('webcam.backends.gpu')}${gpuSuffix}`, value: 'gpu', props: { disabled: !gpu.runtime } },
+        this.xdnaItem,
         { title: String(this.$t('webcam.backends.cpu')), value: 'cpu' },
       ]
+    },
+
+    // Why a detected GPU cannot be used. The installer only sets up AMD GPUs when ROCm is there.
+    gpuSetupHint(): string {
+      const vendor = this.webcam?.accelerators?.gpu?.vendor
+      return String(this.$t(vendor === 'amd' ? 'webcam.gpuNeedsRocm' : 'webcam.gpuNeedsInstall'))
+    },
+
+    // AMD NPU, for faces and plates. Backends without XDNA support do not report `xdna`.
+    xdnaItem(): { title: string; value: string; props: { disabled: boolean } } {
+      const npu = this.webcam?.accelerators?.xdna
+      const notes: string[] = []
+      if (!npu) notes.push(String(this.$t('webcam.notDetected')))
+      else {
+        notes.push(`XDNA${npu.generation}`)
+        if (npu.generation === 1) notes.push(String(this.$t('webcam.experimental')))
+        if (!npu.runtime) notes.push(String(this.$t('webcam.xdnaNeedsRuntime')))
+        else if (!npu.accessible) notes.push(String(this.$t('webcam.xdnaNoAccess')))
+      }
+      return {
+        title: `${this.$t('webcam.backends.xdna')} (${notes.join(', ')})`,
+        value: 'xdna',
+        props: { disabled: !npu?.runtime },
+      }
     },
 
     gpuRuntimeLabel(): string {
@@ -754,7 +782,7 @@ export default {
       })
     },
 
-    // Face detection hardware (Corals, GPU, Rockchip NPU, CPU).
+    // Face detection hardware (Corals, GPU, Rockchip and AMD NPUs, CPU).
     acceleratorItems(camera: any): Array<{ title: string; value: string; props?: any }> {
       const accelerators = this.webcam?.accelerators ?? {}
       const cameras = this.webcam?.cameras ?? []
@@ -763,7 +791,7 @@ export default {
 
       let gpuSuffix = ''
       if (gpu.runtime) gpuSuffix = ` (${this.gpuRuntimeLabel})`
-      else if (gpu.vendor) gpuSuffix = ` (${this.$t('webcam.gpuNeedsInstall')})`
+      else if (gpu.vendor) gpuSuffix = ` (${this.gpuSetupHint})`
       else gpuSuffix = notDetected
 
       const items: Array<{ title: string; value: string; props?: any }> = [
@@ -802,6 +830,7 @@ export default {
           value: 'rknn',
           props: { disabled: !accelerators.rockchip_npu },
         },
+        this.xdnaItem,
         { title: String(this.$t('webcam.backends.cpu')), value: 'cpu' },
       )
       return items
