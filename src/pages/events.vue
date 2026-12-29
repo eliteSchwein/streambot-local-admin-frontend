@@ -517,6 +517,7 @@ export default {
       if (channel === 'obs') return 'mdi-video-outline'
       if (channel === 'yolobox') return 'mdi-video-wireless-outline'
       if (channel === 'kofi') return 'mdi-coffee-outline'
+      if (channel === 'bot2bot') return 'mdi-robot-outline'
       return 'mdi-lightning-bolt'
     },
   },
