@@ -3676,7 +3676,6 @@
       "failed": "The last installation failed:",
       "details": "Downloads AMD's Ryzen AI runtime (about 3 to 4.5 GB) and needs 15 GB of free space.",
       "experimental": "AMD does not support this NPU generation on Linux. If it does not work, the detection runs on the CPU.",
-      "oneFilter": "XDNA1 runs one filter of all cameras at a time: the first camera first, faces before license plates. The others use the CPU.",
       "license": "AMD license terms",
       "accept": "I have read and accept the AMD license terms",
       "cancel": "Cancel",

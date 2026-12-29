@@ -511,7 +511,7 @@
                     :model-value="camera.face_accelerator"
                     :items="acceleratorItems(camera)"
                     :label="$t('webcam.privacy.faceAccelerator')"
-                    :hint="acceleratorHint(camera.face_accelerator, 'webcam.privacy.faceAcceleratorHint')"
+                    :hint="$t('webcam.privacy.faceAcceleratorHint')"
                     persistent-hint
                     density="compact"
                     variant="outlined"
@@ -524,7 +524,7 @@
                     :model-value="camera.plate_accelerator"
                     :items="plateAcceleratorItems"
                     :label="$t('webcam.privacy.plateAccelerator')"
-                    :hint="acceleratorHint(camera.plate_accelerator, 'webcam.privacy.plateAcceleratorHint')"
+                    :hint="$t('webcam.privacy.plateAcceleratorHint')"
                     persistent-hint
                     density="compact"
                     variant="outlined"
@@ -742,11 +742,6 @@ export default {
       } finally {
         this.removingBlur = false
       }
-    },
-
-    acceleratorHint(setting: string, hint: string): string {
-      const isXdna1 = setting === 'xdna' && this.webcam?.accelerators?.xdna?.generation === 1
-      return String(this.$t(isXdna1 ? 'webcam.xdna.oneFilter' : hint))
     },
 
     openXdnaDialog() {

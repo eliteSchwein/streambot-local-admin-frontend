@@ -3676,7 +3676,6 @@
       "failed": "Die letzte Installation ist fehlgeschlagen:",
       "details": "Lädt die Ryzen-AI-Laufzeit von AMD herunter (etwa 3 bis 4,5 GB) und braucht 15 GB freien Speicherplatz.",
       "experimental": "AMD unterstützt diese NPU-Generation unter Linux nicht. Wenn sie nicht funktioniert, läuft die Erkennung auf der CPU.",
-      "oneFilter": "XDNA1 führt nur einen Filter aller Kameras gleichzeitig aus: die erste Kamera zuerst, Gesichter vor Kennzeichen. Die übrigen nutzen die CPU.",
       "license": "Lizenzbedingungen von AMD",
       "accept": "Ich habe die Lizenzbedingungen von AMD gelesen und akzeptiere sie",
       "cancel": "Abbrechen",
