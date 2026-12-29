@@ -531,12 +531,13 @@
                       variant="outlined"
                       density="comfortable"
                       hide-details="auto"
+                      @keydown.enter="addCavaTarget"
                     />
                   </v-col>
 
                   <v-col cols="12" md="3">
                     <v-btn
-                      :disabled="settingsLocked"
+                      :disabled="settingsLocked || !canAddCavaTarget"
                       block
                       prepend-icon="mdi-plus"
                       color="primary"
@@ -863,6 +864,13 @@ const defaultForm = (): SettingsForm => ({
   },
 })
 
+/** JSON with sorted keys: the bot returns objects in another order than they were edited. */
+function stableJson(value: unknown): string {
+  return JSON.stringify(value, (_key, item) => item && typeof item === 'object' && !Array.isArray(item)
+    ? Object.fromEntries(Object.entries(item).sort(([a], [b]) => a < b ? -1 : 1))
+    : item)
+}
+
 export default {
   name: 'Settings',
 
@@ -877,7 +885,6 @@ export default {
       errorMessage: '',
       autoSaveTimer: undefined as ReturnType<typeof setTimeout> | undefined,
       syncingFromStore: false,
-      waitingForReload: false,
       lastSavedSnapshot: '',
       form: defaultForm(),
       voiceSearch: '',
@@ -917,11 +924,8 @@ export default {
     },
 
     settingsLocked(): boolean {
-      return Boolean(
-        (this as any).saving ||
-        (this as any).waitingForReload ||
-        !(this as any).reloadFinished
-      )
+      // Not while saving: a disabled field loses the focus in the middle of typing.
+      return !(this as any).reloadFinished
     },
 
 
@@ -990,6 +994,11 @@ export default {
       return Object.keys((this as any).form?.cava?.targets || {}).sort()
     },
 
+    canAddCavaTarget(): boolean {
+      const name = this.normalizeCavaTargetName(this.newCavaTargetName)
+      return Boolean(name) && name !== 'default' && !this.form.cava.targets?.[name]
+    },
+
     cavaSourceItems(): any[] {
       return [
         { title: this.$t('settings.cavaSources.music'), value: 'music' },
@@ -1048,36 +1057,19 @@ export default {
     form: {
       deep: true,
       handler() {
-        if (this.syncingFromStore || this.settingsLocked) return
         if (this.giveawayCommandChecking || this.giveawayCommandExists || !this.normalizeGiveawayCommand(this.form.giveaway.giveawayCommand)) return
 
-        const snapshot = this.getFormSnapshot()
-        if (snapshot === this.lastSavedSnapshot) return
-
-        if (this.autoSaveTimer) {
-          clearTimeout(this.autoSaveTimer)
-        }
-
-        this.autoSaveTimer = setTimeout(() => {
-          this.autoSaveTimer = undefined
-
-          if (this.getFormSnapshot() === this.lastSavedSnapshot) return
-
-          void this.saveSettings()
-        }, 500)
+        this.scheduleAutoSave()
       },
-    },
-
-    reloadFinished(finished: boolean) {
-      if (finished && this.waitingForReload) {
-        this.waitingForReload = false
-      }
     },
   },
 
   beforeUnmount() {
     if (this.autoSaveTimer) {
+      // Leaving right after a change must not lose it.
       clearTimeout(this.autoSaveTimer)
+      this.autoSaveTimer = undefined
+      void this.saveSettings()
     }
     if (this.giveawayCommandCheckTimer) {
       clearTimeout(this.giveawayCommandCheckTimer)
@@ -1085,6 +1077,16 @@ export default {
   },
 
   methods: {
+    scheduleAutoSave() {
+      if (this.getFormSnapshot() === this.lastSavedSnapshot) return
+      if (this.autoSaveTimer) clearTimeout(this.autoSaveTimer)
+
+      this.autoSaveTimer = setTimeout(() => {
+        this.autoSaveTimer = undefined
+        if (this.getFormSnapshot() !== this.lastSavedSnapshot) void this.saveSettings()
+      }, 500)
+    },
+
     normalizeGiveawayCommand(value: any): string {
       return String(value ?? '').trim().replace(/^!+/, '').toLowerCase()
     },
@@ -1171,7 +1173,8 @@ export default {
       this.syncingFromStore = true
 
       const defaults = defaultForm()
-      const settings: any = this.settings || {}
+      // A copy: the form must never edit the objects of the store.
+      const settings: any = JSON.parse(JSON.stringify(this.settings || {}))
       const assetTune = settings.asset_tune || {}
       const tts = settings.tts || {}
       const theme = settings.theme || {}
@@ -1195,10 +1198,8 @@ export default {
       const { input: legacyCavaInput, ...cavaSettings } = cava
 
       this.savedGiveawayCommand = this.normalizeGiveawayCommand(giveaway.giveawayCommand ?? legacyGiveawayCommand ?? defaults.giveaway.giveawayCommand)
-      this.giveawayCommandExists = false
-      this.giveawayCommandConflictName = ''
 
-      this.form = {
+      const incoming: SettingsForm = {
         ...defaults,
         ...settings,
         language: settings.language || defaults.language,
@@ -1291,17 +1292,40 @@ export default {
         },
       }
 
+      this.applyIncoming(incoming)
       this.ensureCavaTargetSettingDrafts()
 
       this.$nextTick(() => {
-        this.lastSavedSnapshot = this.getFormSnapshot()
         this.syncingFromStore = false
       })
     },
 
+    /** Takes over the sections that changed on the bot, but none with input that is not saved yet. */
+    applyIncoming(incoming: SettingsForm) {
+      const saved: Partial<SavedSettings> | null = this.lastSavedSnapshot ? JSON.parse(this.lastSavedSnapshot) : null
+      const current = this.normalizeForm()
+      const next = this.normalizeForm(incoming)
+      const equal = (a: unknown, b: unknown) => stableJson(a) === stableJson(b)
+
+      if (saved) {
+        for (const key of Object.keys(next) as (keyof SavedSettings)[]) {
+          const unsaved = !equal(current[key], saved[key])
+          // An equal section stays as well: the field may be empty while a new value is typed.
+          if (unsaved || equal(current[key], next[key])) Object.assign(incoming, { [key]: this.form[key] })
+        }
+      }
+
+      if (incoming.giveaway !== this.form.giveaway) {
+        this.giveawayCommandExists = false
+        this.giveawayCommandConflictName = ''
+      }
+      this.form = incoming
+      this.lastSavedSnapshot = stableJson(next)
+    },
+
 
     getFormSnapshot(): string {
-      return JSON.stringify(this.normalizeForm())
+      return stableJson(this.normalizeForm())
     },
 
 
@@ -1368,8 +1392,8 @@ export default {
       const raw = String(value ?? '').trim()
       const normalized = raw.toLowerCase()
 
-      if (['true', '1', 'yes', 'on'].includes(normalized)) return true
-      if (['false', '0', 'no', 'off'].includes(normalized)) return false
+      if (['true', 'yes', 'on'].includes(normalized)) return true
+      if (['false', 'no', 'off'].includes(normalized)) return false
 
       const numericValue = Number(raw)
 
@@ -1431,21 +1455,18 @@ export default {
     },
 
     addCavaTarget() {
-      if (this.settingsLocked) return
+      if (this.settingsLocked || !this.canAddCavaTarget) return
       const targetName = this.normalizeCavaTargetName(this.newCavaTargetName)
-
-      if (!targetName || targetName === 'default') return
 
       this.form.cava.targets = {
         ...(this.form.cava.targets || {}),
         [targetName]: {
           enabled: true,
-          ...(this.form.cava.targets?.[targetName] || {}),
         },
       }
 
       this.newCavaTargetSettings[targetName] = { key: '', value: '' }
-      this.newCavaTargetName = '' 
+      this.newCavaTargetName = ''
     },
 
     removeCavaTarget(targetName: string) {
@@ -1557,27 +1578,29 @@ export default {
     },
 
     normalizeNumber(value: any, fallback: number) {
-      const number = Number(value)
+      // Number('') is 0, but an emptied field has no value.
+      const number = value === '' || value === null ? NaN : Number(value)
 
       return Number.isFinite(number) ? number : fallback
     },
 
-    normalizeForm(): SavedSettings {
+    normalizeForm(source?: SettingsForm): SavedSettings {
+      const form = source ?? this.form
       const defaults = defaultForm()
 
       return {
-        language: String(this.form.language || defaults.language).trim().toLowerCase(),
-        command_language: String(this.form.command_language ?? '').trim().toLowerCase(),
+        language: String(form.language || defaults.language).trim().toLowerCase(),
+        command_language: String(form.command_language ?? '').trim().toLowerCase(),
         asset_tune: {
-          codec: String(this.form.asset_tune.codec || defaults.asset_tune.codec).trim().toLowerCase(),
-          auto_compress_upload: Boolean(this.form.asset_tune.auto_compress_upload),
-          image_compress_level: Number(this.form.asset_tune.image_compress_level),
-          image_compress_percent: Number(this.form.asset_tune.image_compress_percent),
+          codec: String(form.asset_tune.codec || defaults.asset_tune.codec).trim().toLowerCase(),
+          auto_compress_upload: Boolean(form.asset_tune.auto_compress_upload),
+          image_compress_level: Number(form.asset_tune.image_compress_level),
+          image_compress_percent: Number(form.asset_tune.image_compress_percent),
         },
         tts: {
-          enabled: Boolean(this.form.tts.enabled),
+          enabled: Boolean(form.tts.enabled),
           voices: Object.fromEntries(
-            Object.entries(this.form.tts.voices || {})
+            Object.entries(form.tts.voices || {})
               .map(([locale, value]: [string, any]): [string, string[]] => [
                 String(locale).trim(),
                 (Array.isArray(value) ? value : [value])
@@ -1588,9 +1611,9 @@ export default {
           ),
         },
         theme: {
-          default_color: this.normalizeHexColor(this.form.theme.default_color || defaults.theme.default_color),
+          default_color: this.normalizeHexColor(form.theme.default_color || defaults.theme.default_color),
         },
-        virtual_audio_cables: (this.form.virtual_audio_cables ?? [])
+        virtual_audio_cables: (form.virtual_audio_cables ?? [])
           .map((cable: any, index: number) => ({
             id: String(cable?.id ?? `overlay-${index + 1}`)
               .trim()
@@ -1607,38 +1630,38 @@ export default {
           }))
           .filter((cable: any) => cable.id),
         category_library: {
-          enabled: Boolean(this.form.category_library.enabled),
-          auto_create: Boolean(this.form.category_library.auto_create),
-          fetch_cover: Boolean(this.form.category_library.fetch_cover),
-          fetch_steam_wallpaper: Boolean(this.form.category_library.fetch_steam_wallpaper),
-          auto_theme_color: Boolean(this.form.category_library.auto_theme_color),
-          apply_theme_color: Boolean(this.form.category_library.apply_theme_color),
-          apply_media: Boolean(this.form.category_library.apply_media),
-          apply_custom_css: Boolean(this.form.category_library.apply_custom_css),
-          apply_obs_filters: Boolean(this.form.category_library.apply_obs_filters),
-          apply_channel_points: Boolean(this.form.category_library.apply_channel_points),
+          enabled: Boolean(form.category_library.enabled),
+          auto_create: Boolean(form.category_library.auto_create),
+          fetch_cover: Boolean(form.category_library.fetch_cover),
+          fetch_steam_wallpaper: Boolean(form.category_library.fetch_steam_wallpaper),
+          auto_theme_color: Boolean(form.category_library.auto_theme_color),
+          apply_theme_color: Boolean(form.category_library.apply_theme_color),
+          apply_media: Boolean(form.category_library.apply_media),
+          apply_custom_css: Boolean(form.category_library.apply_custom_css),
+          apply_obs_filters: Boolean(form.category_library.apply_obs_filters),
+          apply_channel_points: Boolean(form.category_library.apply_channel_points),
         },
         giveaway: {
-          giveawayCommand: this.normalizeGiveawayCommand(this.form.giveaway.giveawayCommand) || defaults.giveaway.giveawayCommand,
-          progress_interval_seconds: Math.max(0, Math.floor(this.normalizeNumber(this.form.giveaway.progress_interval_seconds, defaults.giveaway.progress_interval_seconds))),
-          require_follower: Boolean(this.form.giveaway.require_follower),
-          minimum_follow_seconds: Math.max(0, Math.floor(this.normalizeNumber(this.form.giveaway.minimum_follow_seconds, defaults.giveaway.minimum_follow_seconds))),
-          require_subscriber: Boolean(this.form.giveaway.require_subscriber),
-          minimum_sub_tier: Math.max(0, Math.floor(this.normalizeNumber(this.form.giveaway.minimum_sub_tier, defaults.giveaway.minimum_sub_tier))),
-          minimum_sub_months: Math.max(0, Math.floor(this.normalizeNumber(this.form.giveaway.minimum_sub_months, defaults.giveaway.minimum_sub_months))),
-          require_vip: Boolean(this.form.giveaway.require_vip),
-          require_moderator: Boolean(this.form.giveaway.require_moderator),
+          giveawayCommand: this.normalizeGiveawayCommand(form.giveaway.giveawayCommand) || defaults.giveaway.giveawayCommand,
+          progress_interval_seconds: Math.max(0, Math.floor(this.normalizeNumber(form.giveaway.progress_interval_seconds, defaults.giveaway.progress_interval_seconds))),
+          require_follower: Boolean(form.giveaway.require_follower),
+          minimum_follow_seconds: Math.max(0, Math.floor(this.normalizeNumber(form.giveaway.minimum_follow_seconds, defaults.giveaway.minimum_follow_seconds))),
+          require_subscriber: Boolean(form.giveaway.require_subscriber),
+          minimum_sub_tier: Math.max(0, Math.floor(this.normalizeNumber(form.giveaway.minimum_sub_tier, defaults.giveaway.minimum_sub_tier))),
+          minimum_sub_months: Math.max(0, Math.floor(this.normalizeNumber(form.giveaway.minimum_sub_months, defaults.giveaway.minimum_sub_months))),
+          require_vip: Boolean(form.giveaway.require_vip),
+          require_moderator: Boolean(form.giveaway.require_moderator),
         },
         cava: {
-          bars: Math.max(1, Math.min(512, Math.round(this.normalizeNumber(this.form.cava.bars, defaults.cava.bars)))),
-          framerate: Math.max(1, Math.round(this.normalizeNumber(this.form.cava.framerate, defaults.cava.framerate))),
-          source: this.normalizeCavaSource(this.form.cava.source),
+          bars: Math.max(1, Math.min(512, Math.round(this.normalizeNumber(form.cava.bars, defaults.cava.bars)))),
+          framerate: Math.max(1, Math.round(this.normalizeNumber(form.cava.framerate, defaults.cava.framerate))),
+          source: this.normalizeCavaSource(form.cava.source),
           output: {
             ...defaults.cava.output,
-            ...(this.form.cava.output || {}),
+            ...(form.cava.output || {}),
           },
           targets: Object.fromEntries(
-            Object.entries(this.form.cava.targets || {})
+            Object.entries(form.cava.targets || {})
               .map(([targetName, targetConfig]: [string, any]) => {
                 const normalized: Record<string, any> = {
                   ...targetConfig,
@@ -1658,38 +1681,18 @@ export default {
       }
     },
 
-    requiresBackendReload(settings: SavedSettings): boolean {
-      if (!this.lastSavedSnapshot) return true
-
-      try {
-        const previous = JSON.parse(this.lastSavedSnapshot)
-        const current = JSON.parse(JSON.stringify(settings))
-
-        delete previous.tts
-        delete current.tts
-        delete previous.virtual_audio_cables
-        delete current.virtual_audio_cables
-        delete previous.local_admin_panel
-        delete current.local_admin_panel
-
-        return JSON.stringify(previous) !== JSON.stringify(current)
-      } catch {
-        return true
-      }
-    },
-
     async saveSettings() {
-      const commandValid = await this.validateGiveawayCommand()
-      if (!commandValid) return
-
+      // One request at a time; what changes meanwhile is saved afterwards.
+      if (this.saving) return
       this.saving = true
-      this.errorMessage = ''
+      let saved = false
 
       try {
-        const settings = this.normalizeForm()
-        const waitForReload = this.requiresBackendReload(settings)
-        this.waitingForReload = waitForReload
+        if (!await this.validateGiveawayCommand()) return
+        this.errorMessage = ''
 
+        const settings = this.normalizeForm()
+        const snapshot = stableJson(settings)
         const response = await this.requestWebsocket('settings_save', settings)
         const savedSettings = this.unwrapWebsocketResponse(response, 'settings_save') || settings
 
@@ -1697,20 +1700,18 @@ export default {
           throw new Error(savedSettings.error)
         }
 
-        this.lastSavedSnapshot = this.getFormSnapshot()
+        this.lastSavedSnapshot = snapshot
         this.savedGiveawayCommand = this.normalizeGiveawayCommand(settings.giveaway.giveawayCommand)
         this.giveawayCommandExists = false
         this.giveawayCommandConflictName = ''
-
-        if (!waitForReload) {
-          this.waitingForReload = false
-        }
+        saved = true
       } catch (error: any) {
-        this.waitingForReload = false
         this.errorMessage = error?.message || 'Failed to save settings'
       } finally {
         this.saving = false
       }
+
+      if (saved && !this.autoSaveTimer) this.scheduleAutoSave()
     },
   },
 }
