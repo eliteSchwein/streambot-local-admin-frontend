@@ -15,6 +15,7 @@
       />
       <div class="text-caption mt-1">
         {{ percent }} % · {{ gigabytes(progress.done) }} / {{ gigabytes(progress.total) }} GB
+        <template v-if="eta !== null">· {{ $t('components.downloadEta', { time: formatEta(eta) }) }}</template>
       </div>
     </template>
   </div>
@@ -22,6 +23,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { formatEta, useDownloadEta } from '@/composables/useDownloadEta'
 
 const props = defineProps<{
   install: {
@@ -32,6 +34,7 @@ const props = defineProps<{
 }>()
 
 const progress = computed(() => props.install.progress ?? null)
+const eta = useDownloadEta(() => progress.value)
 const percent = computed(() => progress.value ? Math.floor(progress.value.done / progress.value.total * 100) : 0)
 
 function gigabytes(bytes: number): string {

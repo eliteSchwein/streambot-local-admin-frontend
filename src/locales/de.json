@@ -3166,6 +3166,7 @@
     "commandLanguageSameAsGlobal": "Wie globale Sprache ({language})"
   },
   "components": {
+    "downloadEta": "noch etwa {time}",
     "storageCard": {},
     "uploadCard": {},
     "macro": {

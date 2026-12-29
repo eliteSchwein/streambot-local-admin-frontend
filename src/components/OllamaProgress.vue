@@ -49,6 +49,7 @@
 
 <script lang="ts">
 import type { PropType } from 'vue'
+import { formatEta, useDownloadEta } from '@/composables/useDownloadEta'
 
 export type OllamaProgress = {
   stage: string
@@ -77,6 +78,15 @@ export default {
     },
   },
 
+  setup(props) {
+    const eta = useDownloadEta(() => {
+      const progress = props.progress
+      if (progress?.unit !== 'bytes' || !progress.total || progress.completed === undefined) return null
+      return { done: progress.completed, total: progress.total }
+    })
+    return { eta }
+  },
+
   computed: {
     title(): string {
       const stage = this.progress?.stage
@@ -96,7 +106,8 @@ export default {
       if (!progress?.total || progress.completed === undefined) return ''
 
       if (progress.unit === 'bytes') {
-        return `${this.formatBytes(progress.completed)} / ${this.formatBytes(progress.total)}`
+        const size = `${this.formatBytes(progress.completed)} / ${this.formatBytes(progress.total)}`
+        return this.eta === null ? size : `${size} · ${this.$t('components.downloadEta', { time: formatEta(this.eta) })}`
       }
 
       return `${progress.completed} / ${progress.total}`
