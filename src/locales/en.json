@@ -3659,9 +3659,20 @@
     "anyCoral": "Any free Coral",
     "coralNumber": "Coral #{number} ({type})",
     "gpuNeedsInstall": "reinstall the privacy blur",
+    "xdna": {
+      "available": "This device has an AMD NPU (XDNA{generation}). It can detect faces and license plates once its runtime is installed.",
+      "install": "Install AMD NPU support",
+      "failed": "The last installation failed:",
+      "details": "Downloads AMD's Ryzen AI runtime (about 3 to 4.5 GB) and needs 15 GB of free space.",
+      "experimental": "AMD does not support this NPU generation on Linux. If it does not work, the detection runs on the CPU.",
+      "license": "AMD license terms",
+      "accept": "I have read and accept the AMD license terms",
+      "cancel": "Cancel",
+      "confirm": "Install"
+    },
     "gpuNeedsRocm": "needs ROCm in /opt/rocm",
     "experimental": "experimental",
-    "xdnaNeedsRuntime": "runtime not installed, see README",
+    "xdnaNeedsRuntime": "runtime not installed",
     "xdnaNoAccess": "no access to the device"
   },
   "microphones": {

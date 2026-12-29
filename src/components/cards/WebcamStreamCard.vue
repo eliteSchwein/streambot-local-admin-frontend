@@ -111,7 +111,7 @@
             size="small"
             prepend-icon="mdi-download"
             :loading="installing"
-            @click="installBlur"
+            @click="installBlur()"
           >
             {{ $t('webcam.privacy.install') }}
           </v-btn>
@@ -138,11 +138,60 @@
           size="small"
           prepend-icon="mdi-update"
           :loading="installing"
-          @click="installBlur"
+          @click="installBlur()"
         >
           {{ $t('webcam.privacy.update') }}
         </v-btn>
       </v-alert>
+
+      <v-alert
+        v-if="anyBlur && webcam.blur_installed && webcam.accelerators?.xdna && !webcam.accelerators.xdna.runtime"
+        type="info"
+        variant="tonal"
+        density="compact"
+        class="mb-3"
+      >
+        <div>{{ $t('webcam.xdna.available', { generation: webcam.accelerators.xdna.generation }) }}</div>
+        <div v-if="webcam.blur_install" class="d-flex align-center ga-2 mt-2">
+          <v-progress-circular indeterminate size="16" />
+          {{ $t('webcam.privacy.installing', { step: webcam.blur_install.stage }) }}
+        </div>
+        <template v-else>
+          <div v-if="webcam.accelerators.xdna.error" class="mt-1 text-caption webcam-card__error" role="alert">
+            {{ $t('webcam.xdna.failed') }}
+            {{ webcam.accelerators.xdna.error }}
+          </div>
+          <v-btn
+            class="mt-2"
+            color="secondary"
+            variant="tonal"
+            size="small"
+            prepend-icon="mdi-download"
+            :loading="installing"
+            @click="openXdnaDialog"
+          >
+            {{ $t('webcam.xdna.install') }}
+          </v-btn>
+        </template>
+      </v-alert>
+
+      <v-dialog v-model="xdnaDialog" max-width="560">
+        <v-card :title="$t('webcam.xdna.install')">
+          <v-card-text>
+            <p class="mb-3">{{ $t('webcam.xdna.details') }}</p>
+            <p v-if="webcam.accelerators?.xdna?.generation === 1" class="mb-3">{{ $t('webcam.xdna.experimental') }}</p>
+            <a :href="xdnaLicenseUrl" target="_blank" rel="noopener noreferrer">{{ $t('webcam.xdna.license') }}</a>
+            <v-checkbox v-model="xdnaAccepted" :label="$t('webcam.xdna.accept')" color="primary" hide-details />
+          </v-card-text>
+          <v-card-actions>
+            <v-spacer />
+            <v-btn variant="text" @click="xdnaDialog = false">{{ $t('webcam.xdna.cancel') }}</v-btn>
+            <v-btn color="primary" variant="tonal" :disabled="!xdnaAccepted" @click="installXdna">
+              {{ $t('webcam.xdna.confirm') }}
+            </v-btn>
+          </v-card-actions>
+        </v-card>
+      </v-dialog>
 
       <div
         v-if="webcam.blur_installed && !webcam.blur_install"
@@ -541,6 +590,9 @@ export default {
       store: useAppStore(),
       busy: false,
       installing: false,
+      xdnaDialog: false,
+      xdnaAccepted: false,
+      xdnaLicenseUrl: 'https://ryzenai.docs.amd.com/en/latest/licenses.html',
       requestError: '',
       removingBlur: false,
       openPanels: [] as string[],
@@ -701,10 +753,21 @@ export default {
       }
     },
 
-    async installBlur() {
+    openXdnaDialog() {
+      // The license is accepted anew for each installation.
+      this.xdnaAccepted = false
+      this.xdnaDialog = true
+    },
+
+    async installXdna() {
+      this.xdnaDialog = false
+      await this.installBlur({ accept_xdna_eula: true })
+    },
+
+    async installBlur(options: { accept_xdna_eula?: boolean } = {}) {
       this.installing = true
       try {
-        await this.request('webcam_install_blur')
+        await this.request('webcam_install_blur', options)
       } finally {
         this.installing = false
       }
@@ -842,6 +905,10 @@ export default {
 <style scoped>
 .webcam-card__panel-title {
   min-width: 0;
+}
+
+.webcam-card__error {
+  white-space: pre-line;
 }
 
 .webcam-card__command :deep(input) {

@@ -3659,9 +3659,20 @@
     "anyCoral": "Beliebiger freier Coral",
     "coralNumber": "Coral #{number} ({type})",
     "gpuNeedsInstall": "Privatsphäre-Unschärfe neu installieren",
+    "xdna": {
+      "available": "Dieses Gerät hat eine AMD-NPU (XDNA{generation}). Sie kann Gesichter und Kennzeichen erkennen, sobald ihre Laufzeit installiert ist.",
+      "install": "AMD-NPU-Unterstützung installieren",
+      "failed": "Die letzte Installation ist fehlgeschlagen:",
+      "details": "Lädt die Ryzen-AI-Laufzeit von AMD herunter (etwa 3 bis 4,5 GB) und braucht 15 GB freien Speicherplatz.",
+      "experimental": "AMD unterstützt diese NPU-Generation unter Linux nicht. Wenn sie nicht funktioniert, läuft die Erkennung auf der CPU.",
+      "license": "Lizenzbedingungen von AMD",
+      "accept": "Ich habe die Lizenzbedingungen von AMD gelesen und akzeptiere sie",
+      "cancel": "Abbrechen",
+      "confirm": "Installieren"
+    },
     "gpuNeedsRocm": "benötigt ROCm in /opt/rocm",
     "experimental": "experimentell",
-    "xdnaNeedsRuntime": "Laufzeit nicht installiert, siehe README",
+    "xdnaNeedsRuntime": "Laufzeit nicht installiert",
     "xdnaNoAccess": "kein Zugriff auf das Gerät"
   },
   "microphones": {
