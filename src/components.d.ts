@@ -21,6 +21,7 @@ declare module 'vue' {
     AutoMacroDeleteConfirmDialog: typeof import('./components/dialogs/AutoMacroDeleteConfirmDialog.vue')['default']
     AutoMacroEditorDialog: typeof import('./components/dialogs/AutoMacroEditorDialog.vue')['default']
     AutoMacroSelect: typeof import('./components/accordions/macro/auto-macro/AutoMacroSelect.vue')['default']
+    BlurInstallProgress: typeof import('./components/BlurInstallProgress.vue')['default']
     Bot2BotPeerCard: typeof import('./components/bot2bot/Bot2BotPeerCard.vue')['default']
     Bot2BotTargetSelect: typeof import('./components/accordions/macro/bot2bot/Bot2BotTargetSelect.vue')['default']
     CategoryLibraryEditorDialog: typeof import('./components/dialogs/CategoryLibraryEditorDialog.vue')['default']

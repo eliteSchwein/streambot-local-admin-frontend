@@ -99,10 +99,7 @@
           <div v-if="webcam.blur_install_error" class="mt-1 text-caption">
             {{ webcam.blur_install_error }}
           </div>
-          <div v-if="webcam.blur_install" class="d-flex align-center ga-2 mt-2">
-            <v-progress-circular indeterminate size="16" />
-            {{ $t('webcam.privacy.installing', { step: webcam.blur_install.stage }) }}
-          </div>
+          <BlurInstallProgress v-if="webcam.blur_install" :install="webcam.blur_install" />
           <v-btn
             v-else
             class="mt-2"
@@ -126,10 +123,7 @@
         class="mb-3"
       >
         <div>{{ $t('webcam.privacy.updateAvailable') }}</div>
-        <div v-if="webcam.blur_install" class="d-flex align-center ga-2 mt-2">
-          <v-progress-circular indeterminate size="16" />
-          {{ $t('webcam.privacy.installing', { step: webcam.blur_install.stage }) }}
-        </div>
+        <BlurInstallProgress v-if="webcam.blur_install" :install="webcam.blur_install" />
         <v-btn
           v-else
           class="mt-2"
@@ -152,10 +146,7 @@
         class="mb-3"
       >
         <div>{{ $t('webcam.xdna.available', { generation: webcam.accelerators.xdna.generation }) }}</div>
-        <div v-if="webcam.blur_install" class="d-flex align-center ga-2 mt-2">
-          <v-progress-circular indeterminate size="16" />
-          {{ $t('webcam.privacy.installing', { step: webcam.blur_install.stage }) }}
-        </div>
+        <BlurInstallProgress v-if="webcam.blur_install" :install="webcam.blur_install" />
         <template v-else>
           <div v-if="webcam.accelerators.xdna.error" class="mt-1 text-caption webcam-card__error" role="alert">
             {{ $t('webcam.xdna.failed') }}
