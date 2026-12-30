@@ -3699,6 +3699,8 @@
     "unmute": "Stummschaltung von {name} aufheben",
     "noiseReduction": "Rauschunterdrückung",
     "restartHint": "Ein anderes Gerät oder die Rauschunterdrückung unterbricht den Stream kurz.",
+    "cloudControl": "Mods dürfen es steuern",
+    "cloudControlHint": "Moderatoren können dann im Cloud-Panel Lautstärke und Klang ändern und dieses Mikrofon auch stummschalten und die Stummschaltung aufheben.",
     "unused": "von keiner Kamera benutzt",
     "removeConfirm": "\"{name}\" entfernen? Es wird auch aus seinen Kameras entfernt.",
     "levelIn": "Eingang",

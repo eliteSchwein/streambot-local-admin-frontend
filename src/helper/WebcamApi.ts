@@ -25,6 +25,8 @@ export interface Microphone {
   treble: number
   /** ms */
   delay: number
+  /** Moderators may change it through the cloud. Missing on older bots. */
+  cloud_control?: boolean
   device_present: boolean
 }
 

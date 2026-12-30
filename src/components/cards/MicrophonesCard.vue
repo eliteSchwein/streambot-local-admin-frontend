@@ -129,6 +129,20 @@
         </div>
         <div class="text-caption text-medium-emphasis">{{ $t('microphones.restartHint') }}</div>
 
+        <v-switch
+          v-if="microphone.cloud_control !== undefined"
+          :model-value="microphone.cloud_control"
+          :label="$t('microphones.cloudControl')"
+          :hint="$t('microphones.cloudControlHint')"
+          persistent-hint
+          color="primary"
+          density="compact"
+          inset
+          class="mt-2"
+          :disabled="busy"
+          @update:model-value="update(microphone, { cloud_control: Boolean($event) })"
+        />
+
         <v-expansion-panels class="mt-3" variant="accordion">
           <v-expansion-panel bg-color="grey-darken-4" elevation="0">
             <v-expansion-panel-title class="px-3">

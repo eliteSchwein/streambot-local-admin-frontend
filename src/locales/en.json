@@ -3699,6 +3699,8 @@
     "unmute": "Unmute {name}",
     "noiseReduction": "Noise reduction",
     "restartHint": "Changing the device or the noise reduction briefly interrupts the stream.",
+    "cloudControl": "Mods may control this",
+    "cloudControlHint": "Moderators can then change volume and sound in the cloud panel, and also mute and unmute this microphone.",
     "unused": "not used by a camera",
     "removeConfirm": "Remove \"{name}\"? It is also removed from its cameras.",
     "levelIn": "Input",
