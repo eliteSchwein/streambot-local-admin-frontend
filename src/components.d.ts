@@ -26,6 +26,7 @@ declare module 'vue' {
     Bot2BotPeerCard: typeof import('./components/bot2bot/Bot2BotPeerCard.vue')['default']
     Bot2BotQuickSend: typeof import('./components/bot2bot/Bot2BotQuickSend.vue')['default']
     Bot2BotTargetSelect: typeof import('./components/accordions/macro/bot2bot/Bot2BotTargetSelect.vue')['default']
+    BotAudioCard: typeof import('./components/audio/BotAudioCard.vue')['default']
     BotAudioDialog: typeof import('./components/dialogs/BotAudioDialog.vue')['default']
     CategoryLibraryEditorDialog: typeof import('./components/dialogs/CategoryLibraryEditorDialog.vue')['default']
     CategoryMediaSlotsDialog: typeof import('./components/dialogs/CategoryMediaSlotsDialog.vue')['default']

@@ -70,7 +70,7 @@
                 <th class="text-left audio-name-column">{{ $t('audio.name') }}</th>
                 <th class="text-left audio-volume-column">{{ $t('audio.volumeControl') }}</th>
                 <th
-                  v-for="output in audioOutputList"
+                  v-for="output in localOutputs"
                   :key="outputKey(output)"
                   class="text-center audio-output-column"
                 >
@@ -92,11 +92,9 @@
               </thead>
 
               <tbody>
-              <tr v-for="(device, key) in getAudioData" :key="key">
+              <tr v-for="(device, key) in localChannels" :key="key">
                 <td class="audio-name-column">
-                  <div class="font-weight-medium">
-                    <v-icon v-if="device.remote_bot" icon="mdi-robot-outline" size="small" start />{{ channelLabel(String(key), device) }}
-                  </div>
+                  <div class="font-weight-medium">{{ key }}</div>
                   <div class="text-caption text-medium-emphasis">
                     {{
                       isPerLinkControl(device)
@@ -207,14 +205,12 @@
                 </td>
 
                 <td
-                  v-for="output in audioOutputList"
+                  v-for="output in localOutputs"
                   :key="`${key}-${outputKey(output)}`"
                   class="text-center"
                 >
-                  <!-- Sound of a bot is never sent to a bot, that would be a loop. -->
-                  <span v-if="device.remote_bot && output.remote_bot" class="text-disabled">—</span>
                   <v-checkbox-btn
-                    v-else-if="isVirtualAudioOutput(output) && isPipewireSink(device)"
+                    v-if="isVirtualAudioOutput(output) && isPipewireSink(device)"
                     :model-value="virtualCableHasChannel(output, String(key))"
                     :loading="isVirtualCableMappingSaving(output, String(key))"
                     density="compact"
@@ -255,7 +251,7 @@
 
                     <v-card min-width="280" class="pa-2">
                       <div class="text-caption text-medium-emphasis px-1">
-                        {{ channelLabel(String(key), device) }} → {{ outputLabel(output) }}
+                        {{ key }} → {{ outputLabel(output) }}
                       </div>
                       <div class="audio-control-row">
                         <v-btn
@@ -293,7 +289,7 @@
               </tr>
 
               <tr
-                v-for="output in audioOutputList"
+                v-for="output in localOutputs"
                 :key="`output-volume-${outputKey(output)}`"
                 class="audio-output-volume-row"
               >
@@ -304,7 +300,6 @@
                       icon="mdi-star-circle"
                       size="small"
                     />
-                    <v-icon v-else-if="output.remote_bot" icon="mdi-robot-outline" size="small" />
                     <span>{{ outputLabel(output) }}</span>
                   </div>
                   <div class="text-caption text-medium-emphasis">
@@ -381,13 +376,13 @@
                 </td>
 
                 <td
-                  v-if="audioOutputList.length > 0"
-                  :colspan="audioOutputList.length"
+                  v-if="localOutputs.length > 0"
+                  :colspan="localOutputs.length"
                   class="audio-output-route-cell"
                 >
                   <svg
                     class="audio-output-route-svg"
-                    :viewBox="`0 0 ${audioOutputList.length * 100} 48`"
+                    :viewBox="`0 0 ${localOutputs.length * 100} 48`"
                     preserveAspectRatio="none"
                     aria-hidden="true"
                   >
@@ -413,6 +408,24 @@
               </tbody>
             </v-table>
           </div>
+
+          <section v-if="botRoutes.length" class="mt-6" :aria-label="$t('audio.bots.title')">
+            <h2 class="text-subtitle-1 mb-2">{{ $t('audio.bots.title') }}</h2>
+            <v-row density="comfortable">
+              <v-col v-for="route in botRoutes" :key="route.key" cols="12" md="6" xl="4">
+                <BotAudioCard
+                  :route="route"
+                  @volume="withOutput(route.key, output => queueOutputVolume(output, $event))"
+                  @mute="withOutput(route.key, output => setOutputMute(output, $event))"
+                  @send="(channel, linked) => withOutput(route.key, output => toggleSinkLink(channel, output, linked))"
+                  @send-volume="(channel, volume) => withOutput(route.key, output => queueLinkVolume(channel, output, volume))"
+                  @incoming-volume="queueVolume(route.incoming?.key ?? '', $event)"
+                  @incoming-mute="muteIncoming(route.incoming?.key ?? '', $event)"
+                  @play="(output, linked) => playIncoming(route.incoming?.key ?? '', output, linked)"
+                />
+              </v-col>
+            </v-row>
+          </section>
         </v-card-text>
       </v-card>
 
@@ -460,6 +473,8 @@ import AudioPresetSaveDialog from '@/components/dialogs/AudioPresetSaveDialog.vu
 import AudioPresetDeleteConfirmDialog from '@/components/dialogs/AudioPresetDeleteConfirmDialog.vue'
 import { prettySinkName } from '@/helper/AudioOutputHelper'
 import { getWebsocketClient } from '@/plugins/websocketInstance'
+import BotAudioCard from '@/components/audio/BotAudioCard.vue'
+import { incomingChannelKey, type BotAudioRoute } from '@/helper/BotAudioHelper'
 import BotAudioDialog from '@/components/dialogs/BotAudioDialog.vue'
 import VirtualAudioCableSettingsDialog from '@/components/dialogs/VirtualAudioCableSettingsDialog.vue'
 import YoloboxAudio from "@/components/yolobox/YoloboxAudio.vue";
@@ -470,6 +485,7 @@ export default {
   components: {
     AudioPresetSaveDialog,
     AudioPresetDeleteConfirmDialog,
+    BotAudioCard,
     BotAudioDialog,
     VirtualAudioCableSettingsDialog,
     YoloboxAudio,
@@ -519,6 +535,47 @@ export default {
     /** Older bots have no sound for other bots. */
     hasBotAudio(): boolean {
       return (this.getBot2Bot?.peers ?? []).some(peer => peer.audio !== undefined)
+    },
+
+    /** The sound of other bots has its own cards, the grid would get too wide with them. */
+    localOutputs(): AudioOutput[] {
+      return this.audioOutputList.filter(output => !output.remote_bot)
+    },
+
+    localChannels(): Record<string, any> {
+      return Object.fromEntries(Object.entries(this.getAudioData ?? {}).filter(([, device]: [string, any]) => !device?.remote_bot))
+    },
+
+    botRoutes(): BotAudioRoute[] {
+      return this.audioOutputList.filter(output => output.remote_bot).map(output => {
+        const key = this.outputIdentifier(output)
+        const peer = this.getBot2Bot?.peers.find(peer => peer.audio_output === key)
+        const incomingKey = incomingChannelKey(key)
+        const incoming = (this.getAudioData as Record<string, any> | null)?.[incomingKey]
+        return {
+          key,
+          name: String(output.remote_bot),
+          online: Boolean(peer?.lan?.online),
+          problem: peer?.audio?.problem ?? '',
+          volume: this.getOutputVolumeValue(output),
+          muted: this.isOutputMuted(output),
+          channels: Object.entries(this.localChannels).filter(([, device]) => this.isPipewireSink(device)).map(([channel, device]) => {
+            const linked = this.isSinkLinked(device, output, channel)
+            return { key: channel, linked, linkVolume: linked && this.isPerLinkControl(device) ? this.getLinkVolumeValue(channel, device, output) : null }
+          }),
+          incoming: incoming ? {
+            key: incomingKey,
+            volume: this.getVolumeValue(incomingKey, incoming),
+            muted: Boolean(incoming.muted),
+            outputs: this.localOutputs.map(local => ({
+              key: this.outputIdentifier(local),
+              label: this.outputLabel(local),
+              linked: this.isVirtualAudioOutput(local) ? this.virtualCableHasChannel(local, incomingKey) : this.isSinkLinked(incoming, local, incomingKey),
+              saving: this.isVirtualAudioOutput(local) && this.isVirtualCableMappingSaving(local, incomingKey),
+            })),
+          } : null,
+        }
+      })
     },
 
     audioOutputList(): AudioOutput[] {
@@ -853,7 +910,7 @@ export default {
     getOutputIndex(output: AudioOutput): number {
       const key = this.outputKey(output)
 
-      return this.audioOutputList.findIndex((item: AudioOutput) => this.outputKey(item) === key)
+      return this.localOutputs.findIndex((item: AudioOutput) => this.outputKey(item) === key)
     },
 
     getRouteColumnX(index: number): number {
@@ -871,7 +928,7 @@ export default {
 
       if (start < 0) return []
 
-      return this.audioOutputList
+      return this.localOutputs
         .map((_output: AudioOutput, index: number) => index)
         .filter((index: number) => index >= start)
     },
@@ -1119,8 +1176,22 @@ export default {
       )
     },
 
-    channelLabel(key: string, device: any): string {
-      return device?.remote_bot ? String(this.$t('audio.bots.from', { name: device.remote_bot })) : key
+    /** Calls `action` with the output a bot card names. */
+    withOutput(key: string, action: (output: AudioOutput) => void) {
+      const output = this.audioOutputList.find(output => this.outputIdentifier(output) === key)
+      if (output) action(output)
+    },
+
+    muteIncoming(key: string, muted: boolean) {
+      if (muted) this.setVolume(key, 0)
+      else this.unmute(key, (this.getAudioData as Record<string, any>)[key])
+    },
+
+    playIncoming(key: string, outputKey: string, linked: boolean) {
+      this.withOutput(outputKey, output => {
+        if (this.isVirtualAudioOutput(output)) void this.toggleVirtualCableChannel(output, key, linked)
+        else this.toggleSinkLink(key, output, linked)
+      })
     },
 
     outputKey(output: AudioOutput): string {
@@ -1142,7 +1213,6 @@ export default {
 
 
     outputNumberLabel(output: AudioOutput): string {
-      if (output.remote_bot) return String(output.remote_bot)
       const index = this.getOutputIndex(output)
 
       return `${this.$t('audio.output')} ${index >= 0 ? index + 1 : ''}`.trim()

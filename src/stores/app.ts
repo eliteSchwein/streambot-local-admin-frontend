@@ -41,6 +41,8 @@ export interface Bot2BotPeer {
   /** What it sends, by the ids there. */
   received_microphones?: { id: string, name: string }[]
   audio?: { sending: boolean, problem: string, receiving: { kind: 'mix' | 'microphone', name?: string }[] } | null
+  /** Name of the output that sends to it. */
+  audio_output?: string | null
   /** The search for it on the local network. */
   search?: { searching: boolean, problem: string } | null
 }
