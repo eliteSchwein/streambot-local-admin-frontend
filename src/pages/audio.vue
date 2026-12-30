@@ -7,6 +7,17 @@
 
           <div class="d-flex align-center ga-2 flex-grow-1 justify-end preset-toolbar">
             <v-btn
+              v-if="hasBotAudio"
+              prepend-icon="mdi-robot-outline"
+              color="secondary"
+              variant="tonal"
+              size="small"
+              @click="botAudioDialogOpen = true"
+            >
+              {{ $t('audio.bots.title') }}
+            </v-btn>
+
+            <v-btn
               prepend-icon="mdi-access-point-network"
               color="secondary"
               variant="tonal"
@@ -83,7 +94,9 @@
               <tbody>
               <tr v-for="(device, key) in getAudioData" :key="key">
                 <td class="audio-name-column">
-                  <div class="font-weight-medium">{{ key }}</div>
+                  <div class="font-weight-medium">
+                    <v-icon v-if="device.remote_bot" icon="mdi-robot-outline" size="small" start />{{ channelLabel(String(key), device) }}
+                  </div>
                   <div class="text-caption text-medium-emphasis">
                     {{
                       isPerLinkControl(device)
@@ -198,8 +211,10 @@
                   :key="`${key}-${outputKey(output)}`"
                   class="text-center"
                 >
+                  <!-- Sound of a bot is never sent to a bot, that would be a loop. -->
+                  <span v-if="device.remote_bot && output.remote_bot" class="text-disabled">—</span>
                   <v-checkbox-btn
-                    v-if="isVirtualAudioOutput(output) && isPipewireSink(device)"
+                    v-else-if="isVirtualAudioOutput(output) && isPipewireSink(device)"
                     :model-value="virtualCableHasChannel(output, String(key))"
                     :loading="isVirtualCableMappingSaving(output, String(key))"
                     density="compact"
@@ -240,7 +255,7 @@
 
                     <v-card min-width="280" class="pa-2">
                       <div class="text-caption text-medium-emphasis px-1">
-                        {{ key }} → {{ outputLabel(output) }}
+                        {{ channelLabel(String(key), device) }} → {{ outputLabel(output) }}
                       </div>
                       <div class="audio-control-row">
                         <v-btn
@@ -289,6 +304,7 @@
                       icon="mdi-star-circle"
                       size="small"
                     />
+                    <v-icon v-else-if="output.remote_bot" icon="mdi-robot-outline" size="small" />
                     <span>{{ outputLabel(output) }}</span>
                   </div>
                   <div class="text-caption text-medium-emphasis">
@@ -425,6 +441,7 @@
     @confirm="confirmDeletePreset"
   />
 
+  <BotAudioDialog v-model="botAudioDialogOpen" />
   <VirtualAudioCableSettingsDialog
     v-model="virtualCableDialogOpen"
     :settings="getSettings"
@@ -443,6 +460,7 @@ import AudioPresetSaveDialog from '@/components/dialogs/AudioPresetSaveDialog.vu
 import AudioPresetDeleteConfirmDialog from '@/components/dialogs/AudioPresetDeleteConfirmDialog.vue'
 import { prettySinkName } from '@/helper/AudioOutputHelper'
 import { getWebsocketClient } from '@/plugins/websocketInstance'
+import BotAudioDialog from '@/components/dialogs/BotAudioDialog.vue'
 import VirtualAudioCableSettingsDialog from '@/components/dialogs/VirtualAudioCableSettingsDialog.vue'
 import YoloboxAudio from "@/components/yolobox/YoloboxAudio.vue";
 
@@ -452,6 +470,7 @@ export default {
   components: {
     AudioPresetSaveDialog,
     AudioPresetDeleteConfirmDialog,
+    BotAudioDialog,
     VirtualAudioCableSettingsDialog,
     YoloboxAudio,
   },
@@ -473,6 +492,7 @@ export default {
       presetVolumeTracks: [] as string[],
       presetSaveAllMappings: true,
       presetMappings: {} as Record<string, string[]>,
+      botAudioDialogOpen: false,
       virtualCableDialogOpen: false,
       virtualCableSaving: false,
       virtualCableError: '',
@@ -487,6 +507,7 @@ export default {
 
     ...mapState(useAppStore, [
       'getAudioData',
+      'getBot2Bot',
       'getAudioOutput',
       'getAudioOutputs',
       'getAudioPresets',
@@ -494,6 +515,11 @@ export default {
       'getParsedBackendConfig',
       'getYoloboxData',
     ]),
+
+    /** Older bots have no sound for other bots. */
+    hasBotAudio(): boolean {
+      return (this.getBot2Bot?.peers ?? []).some(peer => peer.audio !== undefined)
+    },
 
     audioOutputList(): AudioOutput[] {
       const payload = this.getAudioOutputs ?? this.getAudioOutput ?? {}
@@ -1093,6 +1119,10 @@ export default {
       )
     },
 
+    channelLabel(key: string, device: any): string {
+      return device?.remote_bot ? String(this.$t('audio.bots.from', { name: device.remote_bot })) : key
+    },
+
     outputKey(output: AudioOutput): string {
       return this.outputIdentifier(output)
     },
@@ -1112,6 +1142,7 @@ export default {
 
 
     outputNumberLabel(output: AudioOutput): string {
+      if (output.remote_bot) return String(output.remote_bot)
       const index = this.getOutputIndex(output)
 
       return `${this.$t('audio.output')} ${index >= 0 ? index + 1 : ''}`.trim()

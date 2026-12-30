@@ -34,6 +34,15 @@ export interface Bot2BotPeer {
   allowed_macros: string[]
   allowed_events: string[]
   forward_events: string[]
+  /** The sound between the bots. All of it is missing on older bots. */
+  refuse_audio?: boolean
+  /** Ids of the microphones of this bot that it gets. */
+  send_microphones?: string[]
+  /** What it sends, by the ids there. */
+  received_microphones?: { id: string, name: string }[]
+  audio?: { sending: boolean, problem: string, receiving: { kind: 'mix' | 'microphone', name?: string }[] } | null
+  /** The search for it on the local network. */
+  search?: { searching: boolean, problem: string } | null
 }
 
 export interface Bot2BotState {
